@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alkane Naming | Chemistry Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/chemistry.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark chemistry-mark">C</span><span>chemistry practice</span></a><span class="session">practice / 04</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow chemistry-eyebrow">Carbon compounds / homologous series</p><h1>Name the alkane.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <section class="trainer chemistry-trainer" aria-label="Alkane naming practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <div class="prompt-area chemistry-prompt">
+          <p class="prompt-label">What is the name of this compound?</p>
+          <div class="molecule-wrap"><svg id="molecule" class="molecule" role="img" aria-label="Structural formula of a straight-chain alkane"></svg></div>
+          <p class="question-note" id="question-note">Count the carbon atoms, then type the alkane name.</p>
+          <form class="alkane-answer" id="answer-form">
+            <label class="visually-hidden" for="answer-entry">Alkane name</label>
+            <input id="answer-entry" type="text" maxlength="30" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type the alkane name" required>
+            <button class="alkane-submit" type="submit">Check name</button>
+          </form>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+    </main>
+    <footer><span>straight-chain alkanes / C1-C10</span><span>type the name, then press Enter</span></footer>
+  </div>
+  <script src="js/alkane-naming.js"></script>
+</body>
+</html>
