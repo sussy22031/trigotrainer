@@ -21,6 +21,7 @@
             <option value="all">All name types</option>
             <option value="alkanes">Alkanes</option>
             <option value="branchedAlkanes">Branched alkanes</option>
+            <option value="multiplicativePrefixes">Repeated patterns (di-, tri-, tetra-)</option>
             <option value="alkenes">Alkenes</option>
             <option value="alkynes">Alkynes</option>
             <option value="alcohols">Alcohols</option>
@@ -35,15 +36,36 @@
         </div>
         <div class="naming-prompt">
           <div class="naming-question-heading">
-            <div><p class="prompt-label">Write the systematic name</p><p class="question-note" id="question-note">Identify the parent chain, number it, then build the name.</p><p class="diagram-view-hint" id="diagram-view-hint" aria-live="polite">Skeletal formula · press Tab to show structural formula</p></div>
-            <div class="naming-question-tools"><span class="question-name" id="question-category"></span><button class="diagram-theme-toggle" id="diagram-theme-toggle" type="button" aria-pressed="true">Light diagram</button></div>
+            <div><p class="prompt-label">Name the compound or draw its structure</p><p class="question-note" id="question-note">Identify the parent chain, number it, then build the name.</p><p class="diagram-view-hint" id="diagram-view-hint" aria-live="polite">Skeletal question · press Tab to draw the structural formula</p></div>
+            <div class="naming-question-tools"><span class="question-name" id="question-category"></span><button class="diagram-zoom" id="diagram-zoom-out" type="button" aria-label="Zoom out" aria-keyshortcuts="-" title="Zoom out (−)">−</button><button class="diagram-zoom" id="diagram-zoom-in" type="button" aria-label="Zoom in" aria-keyshortcuts="+" title="Zoom in (+)">+</button><button class="diagram-theme-toggle" id="diagram-theme-toggle" type="button" aria-pressed="true">Light diagram</button></div>
           </div>
-          <div class="naming-skeletal-frame diagram-dark"><svg id="skeletal-diagram" viewBox="0 0 1000 540" role="img" aria-label="Skeletal formula"></svg></div>
+          <div class="naming-skeletal-frame diagram-dark" id="skeletal-view"><svg id="skeletal-diagram" viewBox="0 0 1000 540" tabindex="0" role="img" aria-label="Skeletal formula"></svg></div>
           <form class="naming-answer" id="answer-form">
             <label class="visually-hidden" for="answer-entry">Systematic compound name</label>
             <input id="answer-entry" type="text" maxlength="80" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. 3-methylbut-1-ene" required>
             <button class="naming-submit" type="submit">Check name</button>
           </form>
+          <section class="naming-drawer" id="drawing-view" hidden aria-label="Structural formula drawing workspace">
+            <div class="naming-drawer-toolbar">
+              <span class="drawer-label">Draw the structural formula</span>
+              <div class="naming-drawer-actions">
+                <button id="drawer-place-atom" type="button" aria-label="Add element to drawing">+ Element</button>
+                <button id="drawer-clear" type="button">Clear canvas</button>
+                <button id="drawer-theme-toggle" type="button" aria-pressed="true">Light drawing</button>
+              </div>
+            </div>
+            <div class="naming-drawer-wrap" id="drawer-wrap">
+              <canvas id="naming-structure-canvas" width="1000" height="540" tabindex="0" aria-label="Structural formula drawing canvas. Right-click to add or edit an atom. Select atoms to create bonds, use arrow keys to navigate, and middle-click to pan."></canvas>
+              <div class="naming-arrow-listen" id="drawer-arrow-listen" aria-hidden="true" hidden><span>Direction</span></div>
+              <form class="drawer-atom-prompt" id="drawer-atom-prompt" hidden>
+                <label for="drawer-prompt-element">Atom or group (e.g. CH3)</label>
+                <div><input id="drawer-prompt-element" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="C or CH3" required><button type="submit">Place</button></div>
+                <button id="drawer-prompt-cancel" class="drawer-prompt-cancel" type="button">Cancel</button>
+              </form>
+            </div>
+            <div class="naming-drawer-status"><p id="drawer-status" aria-live="polite">Right-click to place or edit an atom. Select an atom; arrows navigate or extend (Shift+arrow forces a new atom), Backspace deletes, . adds a return bond, and , removes one. Shift-click removes a bond; middle-click pans.</p><span id="drawer-counts">0 atoms / 0 bonds</span></div>
+            <button class="naming-submit drawer-check" id="drawer-check" type="button">Check drawing</button>
+          </section>
           <div class="feedback" id="feedback" aria-live="polite"></div>
           <div class="naming-bottom"><div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div><button id="skip-question" class="naming-skip" type="button">Skip question</button></div>
         </div>
@@ -70,7 +92,7 @@
         <details class="reference-details">
           <summary>Locants, multiple bonds, and repeated groups</summary>
           <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Feature</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead><tbody>
-            <tr><th scope="row">Double bond</th><td>parent-locant-ene</td><td>but-2-ene</td></tr><tr><th scope="row">Triple bond</th><td>parent-locant-yne</td><td>pent-1-yne</td></tr><tr><th scope="row">Alcohol</th><td>parent-locant-ol</td><td>propan-2-ol</td></tr><tr><th scope="row">Two same branches</th><td>locant,locant-dimethyl</td><td>2,2-dimethylpropane</td></tr><tr><th scope="row">Different branches</th><td>alphabetical prefixes</td><td>4-ethyl-3-methylheptane or 3-ethyl-4-methylheptane</td></tr><tr><th scope="row">Ring parent</th><td>cyclo + parent</td><td>methylcyclohexane</td></tr>
+            <tr><th scope="row">Double bond</th><td>parent-locant-ene</td><td>but-2-ene</td></tr><tr><th scope="row">Triple bond</th><td>parent-locant-yne</td><td>pent-1-yne</td></tr><tr><th scope="row">Alcohol</th><td>parent-locant-ol</td><td>propan-2-ol</td></tr><tr><th scope="row">Two same branches</th><td>locant,locant-dimethyl</td><td>2,2-dimethylpropane</td></tr><tr><th scope="row">Different branches</th><td>alphabetical prefixes</td><td>4-ethyl-3-methylheptane or 3-ethyl-4-methylheptane</td></tr><tr><th scope="row">Different halogens</th><td>alphabetical prefixes + locants</td><td>1-bromo-2-chloroethane</td></tr><tr><th scope="row">Ring parent</th><td>cyclo + parent</td><td>methylcyclohexane</td></tr>
           </tbody></table></div>
           <p class="reference-note">Commas separate numbers; hyphens separate numbers from words. Keep the locant attached to the feature it describes.</p>
         </details>
@@ -83,7 +105,7 @@
         </details>
       </section>
     </main>
-    <footer><span>skeletal formulae / systematic names</span><span>type a name / N skips question</span></footer>
+    <footer><span>skeletal formulae / systematic names</span><span>Tab switches views / + and − zoom / N skips question</span></footer>
   </div>
   <script src="js/skeletal-naming.js"></script>
 </body>
