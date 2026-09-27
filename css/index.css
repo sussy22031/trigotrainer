@@ -1,0 +1,6 @@
+.mode-card{min-height:310px}
+.mode-metadata{display:grid;gap:5px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.metadata-display-name{color:var(--ink);font:500 12px 'DM Mono',monospace}
+.metadata-effectiveness{color:var(--aqua);font:11px 'DM Mono',monospace}
+.metadata-description{color:var(--muted);font-size:12px;line-height:1.45}
+@media(max-width:620px){.mode-card{min-height:255px}}

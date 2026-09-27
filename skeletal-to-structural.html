@@ -26,15 +26,15 @@
           <label><input type="checkbox" value="aromatics" checked><span>Aromatic hydrocarbons</span></label>
         </fieldset>
         <div class="skeletal-question">
-          <div class="question-heading"><div><p class="builder-label">Convert this skeletal formula</p><p class="question-note" id="question-note">Each corner and line end represents a carbon. Hydrogens are omitted.</p></div><span class="question-name" id="question-category"></span></div>
-          <div class="skeletal-frame"><svg id="skeletal-diagram" viewBox="0 0 1000 540" role="img" aria-label="Skeletal formula"></svg></div>
+          <div class="question-heading"><div><p class="builder-label">Convert this skeletal formula</p><p class="question-note" id="question-note">Each corner and line end represents a carbon. Hydrogens are omitted.</p></div><div class="skeletal-tools"><span class="question-name" id="question-category"></span><button class="skeletal-zoom" id="skeletal-zoom-out" type="button" aria-label="Zoom out skeletal formula" title="Zoom out">-</button><button class="skeletal-zoom" id="skeletal-zoom-in" type="button" aria-label="Zoom in skeletal formula" title="Zoom in">+</button></div></div>
+          <div class="skeletal-frame"><svg id="skeletal-diagram" viewBox="0 0 1000 540" role="img" tabindex="0" aria-label="Skeletal formula"></svg></div>
         </div>
         <div class="drawing-toolbar">
           <span class="canvas-label">Structural formula</span>
           <div class="drawing-actions"><button id="add-element-mode" class="drawing-tool" type="button" aria-label="Add element to drawing">+ Element</button><button id="clear-structure" class="drawing-tool" type="button">Clear canvas</button><button id="drawing-theme-toggle" class="drawing-tool" type="button" aria-pressed="true">Light drawing</button></div>
         </div>
         <div class="drawing-canvas-wrap" id="canvas-wrap">
-          <canvas id="structure-canvas" width="1000" height="540" aria-label="Canvas for drawing atoms and bonds"></canvas>
+          <canvas id="structure-canvas" width="1000" height="540" tabindex="0" aria-label="Canvas for drawing atoms and bonds"></canvas>
           <div class="arrow-listen" id="arrow-listen" aria-hidden="true" hidden>
             <svg viewBox="0 0 40 40"><circle class="countdown-track" cx="20" cy="20" r="15"></circle><circle class="countdown-progress" cx="20" cy="20" r="15"></circle></svg>
             <span>Direction</span>
@@ -53,12 +53,12 @@
         </form>
         <div class="drawing-bottom">
           <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
-          <div class="question-actions"><button id="check-structure" class="check-structure" type="button">Check answer</button><button id="skip-question" class="skip-question" type="button">Skip question</button></div>
+          <div class="question-actions"><button id="check-structure" class="check-structure" type="button">Check answer</button><button id="skip-question" class="skip-question" type="button" aria-keyshortcuts="N" title="Skip question (N)">Skip question</button></div>
         </div>
         <div class="drawing-feedback" id="feedback" aria-live="polite"></div>
       </section>
     </main>
-    <footer><span>hydrocarbons / alkane, alkene, alcohol, acid, cyclic, aromatic</span><span>draw the structure or type its name</span></footer>
+    <footer><span>hydrocarbons / alkane, alkene, alcohol, acid, cyclic, aromatic</span><span>Tab: switch diagrams / draw the structure or type its name</span></footer>
   </div>
   <script src="js/skeletal-to-structural.js"></script>
 </body>

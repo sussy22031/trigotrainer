@@ -83,7 +83,7 @@ const questionBank = {
   alkanoicAcids: [
     makeLinearQuestion({ family: 'alkanoicAcids', name: 'methanoic acid', carbonCount: 1, acid: true }),
     makeLinearQuestion({ family: 'alkanoicAcids', name: 'ethanoic acid', aliases: ['acetic acid'], carbonCount: 2, acid: true }),
-    makeLinearQuestion({ family: 'alkanoicAcids', name: 'propanoic acid', carbonCount: 3, acid: true }),
+    makeLinearQuestion({ family: 'alkanoicAcids', name: 'propanoic acid', aliases: ['propionic acid'], carbonCount: 3, acid: true }),
     makeLinearQuestion({ family: 'alkanoicAcids', name: 'butanoic acid', carbonCount: 4, acid: true }),
     makeLinearQuestion({ family: 'alkanoicAcids', name: '2-methylpropanoic acid', carbonCount: 3, branches: [{ at: 2, length: 1, side: -1 }], acid: true }),
   ],
@@ -109,6 +109,8 @@ const drawingThemeToggle = document.querySelector('#drawing-theme-toggle');
 const nameAnswerForm = document.querySelector('#name-answer-form');
 const compoundNameEntry = document.querySelector('#compound-name-entry');
 const skipQuestionButton = document.querySelector('#skip-question');
+const skeletalZoomIn = document.querySelector('#skeletal-zoom-in');
+const skeletalZoomOut = document.querySelector('#skeletal-zoom-out');
 
 const familyLabels = {
   alkanes: 'Chain alkane',
@@ -149,6 +151,8 @@ let arrowOriginId = null;
 let cameraX = 0;
 let cameraY = 0;
 let panStart = null;
+let skeletalViewBox = null;
+let skeletalZoom = 1;
 
 function shuffled(items) {
   return [...items].sort(() => Math.random() - 0.5);
@@ -190,6 +194,15 @@ questionBank.aromatics = [
   makeAromaticQuestion('1,4-dimethylbenzene', [0, 3]),
 ];
 
+function updateSkeletalViewBox() {
+  if (!skeletalViewBox) return;
+  const width = skeletalViewBox.width / skeletalZoom;
+  const height = skeletalViewBox.height / skeletalZoom;
+  const x = skeletalViewBox.x + (skeletalViewBox.width - width) / 2;
+  const y = skeletalViewBox.y + (skeletalViewBox.height - height) / 2;
+  skeletalDiagram.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+}
+
 function drawSkeletalFormula(item) {
   const segments = item.bonds.map((bond) => {
     const first = item.atoms[bond.a];
@@ -197,8 +210,8 @@ function drawSkeletalFormula(item) {
     const dx = second.x - first.x;
     const dy = second.y - first.y;
     const length = Math.hypot(dx, dy) || 1;
-    const offsetX = (-dy / length) * 4;
-    const offsetY = (dx / length) * 4;
+    const offsetX = (-dy / length) * 5;
+    const offsetY = (dx / length) * 5;
     const lines = bond.order === 1 ? [0] : Array.from({ length: bond.order }, (_, index) => index - (bond.order - 1) / 2);
     return lines.map((offset) => `<line x1="${first.x + offsetX * offset}" y1="${first.y + offsetY * offset}" x2="${second.x + offsetX * offset}" y2="${second.y + offsetY * offset}"/>`).join('');
   }).join('');
@@ -209,7 +222,9 @@ function drawSkeletalFormula(item) {
   const maxX = Math.max(...item.atoms.map((atom) => atom.x)) + padding;
   const minY = Math.min(...item.atoms.map((atom) => atom.y)) - padding;
   const maxY = Math.max(...item.atoms.map((atom) => atom.y)) + padding;
-  skeletalDiagram.setAttribute('viewBox', `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
+  skeletalViewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  skeletalZoom = 1;
+  updateSkeletalViewBox();
   const category = familyLabels[item.family].toLowerCase();
   const article = /^[aeiou]/.test(category) ? 'an' : 'a';
   skeletalDiagram.setAttribute('aria-label', `Skeletal formula for ${article} ${category} with ${item.carbons} carbon${item.carbons === 1 ? '' : 's'}`);
@@ -569,6 +584,7 @@ function nextQuestion() {
   compoundNameEntry.value = '';
   status.textContent = 'Right-click the canvas to place an atom.';
   drawCanvas();
+  skeletalDiagram.focus();
 }
 
 canvas.addEventListener('contextmenu', (event) => {
@@ -631,7 +647,18 @@ canvas.addEventListener('click', (event) => {
 
 document.addEventListener('keydown', (event) => {
   const target = event.target;
-  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable || !atomPrompt.hidden) return;
+  if (!atomPrompt.hidden) return;
+  if (event.key === 'Tab' && (target === skeletalDiagram || target === canvas)) {
+    event.preventDefault();
+    (target === skeletalDiagram ? canvas : skeletalDiagram).focus();
+    return;
+  }
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) return;
+  if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    if (!event.repeat) nextQuestion();
+    return;
+  }
   if (event.key === 'Backspace' && selectedAtomId !== null) {
     event.preventDefault();
     const deletedAtomId = selectedAtomId;
@@ -746,54 +773,74 @@ syllabus.addEventListener('change', (event) => {
 });
 
 document.querySelector('#check-structure').addEventListener('click', () => {
-  if (locked) return;
+  const roundAlreadyScored = locked;
   const expected = makeExpectedStructure(question);
-  answered += 1;
+  if (!roundAlreadyScored) answered += 1;
   if (sameStructure({ nodes, bonds }, expected)) {
-    locked = true;
-    score += 1;
-    streak += 1;
-    feedback.textContent = streak > 1 ? `Correct. ${streak} in a row. Skip when ready for the next question.` : 'Correct. Structure matches. Skip when ready for the next question.';
+    if (!roundAlreadyScored) {
+      locked = true;
+      score += 1;
+      streak += 1;
+    }
+    feedback.textContent = roundAlreadyScored
+      ? 'Correct. Structure matches. This round was already scored.'
+      : streak > 1 ? `Correct. ${streak} in a row. Skip when ready for the next question.` : 'Correct. Structure matches. Skip when ready for the next question.';
     feedback.className = 'drawing-feedback good';
   } else {
-    streak = 0;
+    if (!roundAlreadyScored) streak = 0;
     const composition = expected.nodes.reduce((totals, node) => {
       totals[node.element] = (totals[node.element] ?? 0) + 1;
       return totals;
     }, {});
     const formula = ['C', 'H', 'O'].filter((element) => composition[element]).map((element) => `${element}${composition[element] === 1 ? '' : composition[element]}`).join('');
-    feedback.textContent = `Not yet. ${question.name} is ${formula}; check atom count, connections, and bond orders.`;
+    feedback.textContent = `Not yet. ${question.name} is ${formula}; check atom count, connections, and bond orders.${roundAlreadyScored ? ' This round was already scored.' : ''}`;
     feedback.className = 'drawing-feedback bad';
     status.textContent = 'You can keep editing, then check again.';
   }
-  document.querySelector('#score').textContent = score;
-  document.querySelector('#streak').textContent = streak;
-  document.querySelector('#accuracy').textContent = `${Math.round((score / answered) * 100)}%`;
+  if (!roundAlreadyScored) {
+    document.querySelector('#score').textContent = score;
+    document.querySelector('#streak').textContent = streak;
+    document.querySelector('#accuracy').textContent = `${Math.round((score / answered) * 100)}%`;
+  }
 });
 
 nameAnswerForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (locked) return;
-  answered += 1;
+  const roundAlreadyScored = locked;
+  if (!roundAlreadyScored) answered += 1;
   const normaliseName = (name) => name.trim().toLowerCase().replace(/[\s-]/g, '');
   const submittedName = normaliseName(compoundNameEntry.value);
   const acceptedNames = [question.name, ...(question.aliases ?? [])].map(normaliseName);
   if (acceptedNames.includes(submittedName)) {
-    locked = true;
-    score += 1;
-    streak += 1;
-    feedback.textContent = streak > 1 ? `Correct name. ${streak} in a row. Skip when ready for the next question.` : 'Correct compound name. Skip when ready for the next question.';
+    if (!roundAlreadyScored) {
+      locked = true;
+      score += 1;
+      streak += 1;
+    }
+    feedback.textContent = roundAlreadyScored
+      ? 'Correct compound name. This round was already scored.'
+      : streak > 1 ? `Correct name. ${streak} in a row. Skip when ready for the next question.` : 'Correct compound name. Skip when ready for the next question.';
     feedback.className = 'drawing-feedback good';
   } else {
-    streak = 0;
+    if (!roundAlreadyScored) streak = 0;
     feedback.textContent = `Not quite. The compound is ${question.name}. You can retry or skip.`;
     feedback.className = 'drawing-feedback bad';
   }
-  document.querySelector('#score').textContent = score;
-  document.querySelector('#streak').textContent = streak;
-  document.querySelector('#accuracy').textContent = `${Math.round((score / answered) * 100)}%`;
+  if (!roundAlreadyScored) {
+    document.querySelector('#score').textContent = score;
+    document.querySelector('#streak').textContent = streak;
+    document.querySelector('#accuracy').textContent = `${Math.round((score / answered) * 100)}%`;
+  }
 });
 
 skipQuestionButton.addEventListener('click', nextQuestion);
+skeletalZoomIn.addEventListener('click', () => {
+  skeletalZoom = Math.min(3, skeletalZoom * 1.25);
+  updateSkeletalViewBox();
+});
+skeletalZoomOut.addEventListener('click', () => {
+  skeletalZoom = Math.max(0.65, skeletalZoom / 1.25);
+  updateSkeletalViewBox();
+});
 
 nextQuestion();
