@@ -16,6 +16,15 @@
       <h1>Choose your challenge.</h1>
       <p class="lead">Switch between trigonometry drills, chemistry naming, and geometry recall. Pick a mode and build your recall.</p>
       <!-- <button class="mode-card"></button> -->
+      <div class="mode-sort" aria-label="Sort practice modes">
+        <label for="mode-sort-key">Sort by</label>
+        <select id="mode-sort-key">
+          <option value="number">Page number</option>
+          <option value="effectiveness">Effectiveness</option>
+          <option value="difficulty">Difficulty</option>
+        </select>
+        <button id="mode-sort-direction" type="button" aria-label="Sort ascending" title="Sort ascending"><span id="sort-direction-icon" aria-hidden="true">↑</span><span id="sort-direction-label">Ascending</span></button>
+      </div>
       <div class="mode-list">
         <a class="mode-card" href="ratio.html"><span class="mode-number">01 / ratio reflex</span><h2>Name the ratio.</h2><p>See a side ratio and choose whether it is sine, cosine, or tangent.</p><div class="mode-metadata"><strong class="metadata-display-name">Ratio Reflex</strong><span class="metadata-effectiveness">Effectiveness: 0.5/10</span><span class="metadata-difficulty">Difficulty: 1/10</span><span class="metadata-description">Identify sine, cosine, or tangent from a side ratio.</span></div><span class="mode-action">Press to play →</span></a>
         <a class="mode-card" href="product-to-sum.html"><span class="mode-number">02 / product → sum</span><h2>Build the identity.</h2><p>Turn a product of trig functions into its sum or difference form.</p><div class="mode-metadata"><strong class="metadata-display-name">Product to Sum</strong><span class="metadata-effectiveness">Effectiveness: N/A</span><span class="metadata-difficulty">Difficulty: 8/10</span><span class="metadata-description">Rewrite products of trigonometric functions as sums or differences.</span></div><span class="mode-action">Press to play →</span></a>
@@ -28,5 +37,6 @@
     </main>
     <footer><span>exact value training</span><span>make the pattern stick</span></footer>
   </div>
+  <script src="js/index.js"></script>
 </body>
 </html>

@@ -4,4 +4,12 @@
 .metadata-effectiveness{color:var(--aqua);font:11px 'DM Mono',monospace}
 .metadata-difficulty{color:var(--yellow);font:11px 'DM Mono',monospace}
 .metadata-description{color:var(--muted);font-size:12px;line-height:1.45}
+.mode-sort{display:flex;align-items:center;gap:9px;margin:0 0 16px}
+.mode-sort label{color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.mode-sort select,.mode-sort button{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);font:12px 'Space Grotesk',sans-serif}
+.mode-sort select{min-width:150px}
+.mode-sort button{display:flex;align-items:center;gap:7px;cursor:pointer}
+.mode-sort button span:first-child{color:var(--aqua);font:16px 'DM Mono',monospace}
+.mode-sort select:focus-visible,.mode-sort button:focus-visible{border-color:var(--lime);outline:2px solid rgba(215,241,113,.2)}
 @media(max-width:620px){.mode-card{min-height:255px}}
+@media(max-width:420px){.mode-sort{flex-wrap:wrap}.mode-sort select{flex:1;min-width:140px}.mode-sort button{margin-left:auto}}
