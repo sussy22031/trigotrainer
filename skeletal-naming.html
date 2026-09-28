@@ -16,23 +16,24 @@
       <section class="trainer naming-trainer" aria-label="Skeletal formula naming practice">
         <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
         <div class="naming-controls">
-          <label for="question-type">Practice set</label>
-          <select id="question-type">
-            <option value="all">All name types</option>
-            <option value="alkanes">Alkanes</option>
-            <option value="branchedAlkanes">Branched alkanes</option>
-            <option value="multiplicativePrefixes">Repeated patterns (di-, tri-, tetra-)</option>
-            <option value="alkenes">Alkenes</option>
-            <option value="alkynes">Alkynes</option>
-            <option value="alcohols">Alcohols</option>
-            <option value="acids">Carboxylic acids</option>
-            <option value="aldehydes">Aldehydes</option>
-            <option value="ketones">Ketones</option>
-            <option value="amines">Amines</option>
-            <option value="haloalkanes">Haloalkanes</option>
-            <option value="cycloalkanes">Cycloalkanes</option>
-            <option value="aromatics">Aromatic hydrocarbons</option>
-          </select>
+          <fieldset class="practice-set-options">
+            <legend>Practice set</legend>
+            <div class="practice-set-list">
+              <label><input type="checkbox" value="alkanes" checked> Alkanes</label>
+              <label><input type="checkbox" value="branchedAlkanes" checked> Branched alkanes</label>
+              <label><input type="checkbox" value="multiplicativePrefixes" checked> Repeated patterns (di-, tri-, tetra-)</label>
+              <label><input type="checkbox" value="alkenes" checked> Alkenes</label>
+              <label><input type="checkbox" value="alkynes" checked> Alkynes</label>
+              <label><input type="checkbox" value="alcohols" checked> Alcohols</label>
+              <label><input type="checkbox" value="acids" checked> Carboxylic acids</label>
+              <label><input type="checkbox" value="aldehydes" checked> Aldehydes</label>
+              <label><input type="checkbox" value="ketones" checked> Ketones</label>
+              <label><input type="checkbox" value="amines" checked> Amines</label>
+              <label><input type="checkbox" value="haloalkanes" checked> Haloalkanes</label>
+              <label><input type="checkbox" value="cycloalkanes" checked> Cycloalkanes</label>
+              <label><input type="checkbox" value="aromatics" checked> Aromatic hydrocarbons</label>
+            </div>
+          </fieldset>
         </div>
         <div class="naming-prompt">
           <div class="naming-question-heading">

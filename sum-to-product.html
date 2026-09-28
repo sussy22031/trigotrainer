@@ -16,10 +16,10 @@
           <div class="builder-content">
             <p class="builder-label">Convert this sum or difference</p>
             <div class="product-prompt" id="sum-prompt" aria-live="polite"></div>
-            <p class="builder-help">Use a and b as separate angles. The coefficient and half-angle notation are supplied.</p>
-            <textarea class="entry" id="equation-entry" rows="2" maxlength="80" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="e.g. [s[a+b]xc[a-b]]"></textarea>
+            <p class="builder-help">Use separate angles a and b. Include the coefficient and divide both angles by 2. Write functions as full names or s/c shorthand.</p>
+            <textarea class="entry" id="equation-entry" rows="2" maxlength="80" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="e.g. 2sin((a+b)/2)cos((a-b)/2)"></textarea>
             <div class="keypad" aria-label="Equation keypad">
-              <button class="token" data-token="s" type="button">s</button><button class="token" data-token="c" type="button">c</button><button class="token" data-token="t" type="button">t</button><button class="token" data-token="a" type="button">a</button><button class="token" data-token="b" type="button">b</button><button class="token" data-token="[" type="button">[</button><button class="token" data-token="]" type="button">]</button><button class="token" data-token="x" type="button">×</button><button class="token" data-token="+" type="button">+</button><button class="token" data-token="-" type="button">−</button>
+              <button class="token" data-token="sin" type="button">sin</button><button class="token" data-token="cos" type="button">cos</button><button class="token" data-token="t" type="button">t</button><button class="token" data-token="a" type="button">a</button><button class="token" data-token="b" type="button">b</button><button class="token" data-token="2" type="button">2</button><button class="token" data-token="(" type="button">(</button><button class="token" data-token=")" type="button">)</button><button class="token" data-token="/" type="button">/</button><button class="token" data-token="x" type="button">×</button><button class="token" data-token="+" type="button">+</button><button class="token" data-token="-" type="button">−</button>
             </div>
             <div class="builder-actions"><button class="check-button" id="check-equation" type="button">Check equation</button><button class="small-button" id="clear-equation" type="button">Clear</button></div>
             <div class="builder-feedback" id="builder-feedback" aria-live="polite"></div>

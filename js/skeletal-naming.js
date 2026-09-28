@@ -202,6 +202,12 @@ const questionBank = {
     makeLinearQuestion({ family: 'aldehydes', name: 'propanal', carbonCount: 3, carbonylAt: 3 }),
     makeLinearQuestion({ family: 'aldehydes', name: 'butanal', carbonCount: 4, carbonylAt: 4 }),
     makeLinearQuestion({ family: 'aldehydes', name: '2-methylpropanal', carbonCount: 3, branches: [{ at: 2, length: 1, side: -1 }], carbonylAt: 3 }),
+    makeLinearQuestion({ family: 'aldehydes', name: 'pentanal', carbonCount: 5, carbonylAt: 5 }),
+    makeLinearQuestion({ family: 'aldehydes', name: 'hexanal', carbonCount: 6, carbonylAt: 6 }),
+    makeLinearQuestion({ family: 'aldehydes', name: '2-methylbutanal', carbonCount: 4, branches: [{ at: 3, length: 1, side: -1 }], carbonylAt: 4 }),
+    makeLinearQuestion({ family: 'aldehydes', name: '3-methylbutanal', carbonCount: 4, branches: [{ at: 2, length: 1, side: 1 }], carbonylAt: 4 }),
+    makeLinearQuestion({ family: 'aldehydes', name: '2,2-dimethylpropanal', carbonCount: 3, branches: [{ at: 2, length: 1, side: -1 }, { at: 2, length: 1, side: 1 }], carbonylAt: 3 }),
+    makeLinearQuestion({ family: 'aldehydes', name: '3-methylpentanal', carbonCount: 5, branches: [{ at: 3, length: 1, side: -1 }], carbonylAt: 5 }),
   ],
   ketones: [
     makeLinearQuestion({ family: 'ketones', name: 'propanone', aliases: ['acetone'], carbonCount: 3, carbonylAt: 2 }),
@@ -209,6 +215,14 @@ const questionBank = {
     makeLinearQuestion({ family: 'ketones', name: 'pentan-2-one', carbonCount: 5, carbonylAt: 2 }),
     makeLinearQuestion({ family: 'ketones', name: 'pentan-3-one', carbonCount: 5, carbonylAt: 3 }),
     makeLinearQuestion({ family: 'ketones', name: '4-methylpentan-2-one', carbonCount: 5, carbonylAt: 2, branches: [{ at: 4, length: 1, side: 1 }] }),
+    makeLinearQuestion({ family: 'ketones', name: 'hexan-2-one', carbonCount: 6, carbonylAt: 2 }),
+    makeLinearQuestion({ family: 'ketones', name: 'hexan-3-one', carbonCount: 6, carbonylAt: 3 }),
+    makeLinearQuestion({ family: 'ketones', name: 'heptan-2-one', carbonCount: 7, carbonylAt: 2 }),
+    makeLinearQuestion({ family: 'ketones', name: 'heptan-3-one', carbonCount: 7, carbonylAt: 3 }),
+    makeLinearQuestion({ family: 'ketones', name: '3-methylbutan-2-one', carbonCount: 4, carbonylAt: 2, branches: [{ at: 3, length: 1, side: -1 }] }),
+    makeLinearQuestion({ family: 'ketones', name: '3-methylpentan-2-one', carbonCount: 5, carbonylAt: 2, branches: [{ at: 3, length: 1, side: 1 }] }),
+    makeLinearQuestion({ family: 'ketones', name: '3,3-dimethylbutan-2-one', carbonCount: 4, carbonylAt: 2, branches: [{ at: 3, length: 1, side: -1 }, { at: 3, length: 1, side: 1 }] }),
+    makeLinearQuestion({ family: 'ketones', name: '4-methylpentan-3-one', carbonCount: 5, carbonylAt: 3, branches: [{ at: 4, length: 1, side: -1 }] }),
   ],
   amines: [
     makeLinearQuestion({ family: 'amines', name: 'methanamine', aliases: ['methylamine'], carbonCount: 1, amineAt: 1 }),
@@ -244,13 +258,12 @@ const questionBank = {
   ],
 };
 
-const allQuestions = Object.values(questionBank).flat();
 const diagram = document.querySelector('#skeletal-diagram');
 const feedback = document.querySelector('#feedback');
 const note = document.querySelector('#question-note');
 const answerForm = document.querySelector('#answer-form');
 const answerEntry = document.querySelector('#answer-entry');
-const typeSelect = document.querySelector('#question-type');
+const typeCheckboxes = document.querySelectorAll('.practice-set-list input[type="checkbox"]');
 const skipButton = document.querySelector('#skip-question');
 const diagramViewHint = document.querySelector('#diagram-view-hint');
 const diagramFrame = document.querySelector('.naming-skeletal-frame');
@@ -420,8 +433,9 @@ function setZoom(direction) {
 function nextQuestion() {
   if (advanceTimer !== null) clearTimeout(advanceTimer);
   advanceTimer = null;
-  const selectedType = typeSelect.value;
-  const pool = selectedType === 'all' ? allQuestions : questionBank[selectedType];
+  const pool = [...typeCheckboxes]
+    .filter((checkbox) => checkbox.checked)
+    .flatMap((checkbox) => questionBank[checkbox.value]);
   const choices = pool.filter((item) => item.name !== lastQuestionName);
   const available = choices.length ? choices : pool;
   current = available[Math.floor(Math.random() * available.length)];
@@ -453,7 +467,7 @@ function nextQuestion() {
   drawDrawerCanvas();
   feedback.textContent = '';
   feedback.className = 'feedback';
-  note.textContent = selectedType === 'multiplicativePrefixes'
+  note.textContent = current.family === 'multiplicativePrefixes'
     ? 'Repeated groups: di- = 2, tri- = 3; repeated double bonds use -diene, -triene, or -tetraene. Include every locant.'
     : 'Identify the parent chain, number it, then build the name.';
   answerEntry.value = '';
@@ -1107,9 +1121,25 @@ answerForm.addEventListener('submit', (event) => {
   submitAnswer(answerEntry.value);
 });
 
-typeSelect.addEventListener('change', () => {
-  lastQuestionName = '';
-  nextQuestion();
+typeCheckboxes.forEach((checkbox) => {
+  let shiftClick = false;
+  checkbox.addEventListener('click', (event) => {
+    shiftClick = event.shiftKey;
+  });
+  checkbox.addEventListener('change', (event) => {
+    if (shiftClick) {
+      shiftClick = false;
+      typeCheckboxes.forEach((option) => {
+        option.checked = option === checkbox;
+      });
+    } else if (![...typeCheckboxes].some((option) => option.checked)) {
+      event.target.checked = true;
+      feedback.textContent = 'Select at least one practice set.';
+      return;
+    }
+    lastQuestionName = '';
+    nextQuestion();
+  });
 });
 
 skipButton.addEventListener('click', nextQuestion);
