@@ -1,4 +1,10 @@
 .balancing-prompt{padding:34px 24px}
+.randomizer-options{margin:0;padding:14px 24px;border:0;border-bottom:1px solid var(--line);background:var(--paper)}
+.randomizer-options legend{margin-bottom:10px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.randomizer-list{display:flex;gap:18px;flex-wrap:wrap}
+.randomizer-list label{display:flex;align-items:center;gap:8px;color:var(--ink);font:12px 'Space Grotesk',sans-serif;cursor:pointer}
+.randomizer-list input{width:15px;height:15px;margin:0;accent-color:var(--aqua)}
+.randomizer-list input:focus-visible{outline:2px solid rgba(120,214,202,.5);outline-offset:2px}
 .equation-form{display:grid;justify-items:center;gap:22px;margin:34px 0 18px}
 .equation{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,18px);flex-wrap:wrap;width:100%;padding:24px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.025)}
 .equation>label{display:inline-flex}
@@ -9,4 +15,4 @@
 .operator{color:var(--muted);font:20px 'DM Mono',monospace}
 .next-equation{display:block;min-height:40px;margin:8px 0 0 auto;padding:0 13px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:500 13px 'Space Grotesk',sans-serif;cursor:pointer}
 .next-equation:hover,.next-equation:focus-visible{border-color:var(--coral);color:var(--ink);outline:none}
-@media(max-width:520px){.balancing-prompt{padding:26px 14px}.equation{gap:7px;padding:18px 6px}.equation input{width:44px;height:40px}.equation-form>.alkane-submit{width:100%}}
+@media(max-width:520px){.balancing-prompt{padding:26px 14px}.randomizer-options{padding:14px 16px}.randomizer-list{display:grid;gap:10px}.equation{gap:7px;padding:18px 6px}.equation input{width:44px;height:40px}.equation-form>.alkane-submit{width:100%}}
