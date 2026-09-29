@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Practice | Language Studio</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/chemistry.css">
+  <link rel="stylesheet" href="css/writing-practice.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark language-mark">文</span><span>language studio</span></a><span class="session">practice / writing craft</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow language-eyebrow">Language / observation and voice</p><h1>Describe with intention.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <div class="writing-layout">
+        <section class="trainer writing-trainer" id="writing-trainer" aria-label="Writing practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> writing room</span><span id="draft-count">drafts 00</span></div>
+          <div class="writing-mode-switch" role="group" aria-label="Writing language">
+            <button type="button" data-language="chinese" aria-pressed="false">中文模式</button>
+            <button type="button" data-language="english" aria-pressed="true">English Mode</button>
+          </div>
+          <fieldset class="writing-type-options">
+            <legend id="type-filter-title">Exercise types</legend>
+            <div id="writing-type-list" class="writing-type-list"></div>
+          </fieldset>
+          <div class="writing-workspace">
+            <section id="writing-question" class="writing-question" tabindex="0" aria-live="polite">
+              <div class="writing-question-top"><span id="question-type" class="question-type"></span><span id="question-count" class="question-count"></span></div>
+              <blockquote id="writing-excerpt" class="writing-excerpt"></blockquote>
+              <p id="excerpt-credit" class="excerpt-credit"></p>
+              <div id="vocabulary-focus" class="vocabulary-focus" hidden><span id="vocabulary-word"></span><span id="vocabulary-definition"></span></div>
+              <p id="writing-prompt" class="writing-prompt"></p>
+              <details class="craft-note"><summary>Craft note and vocabulary</summary><p id="craft-note-text"></p></details>
+            </section>
+            <form id="writing-answer-form" class="writing-answer-form">
+              <label for="writing-answer" id="draft-label">Write a short response</label>
+              <textarea id="writing-answer" rows="5" minlength="20" required placeholder="Write a few sentences..."></textarea>
+              <fieldset class="draft-review">
+                <legend>Review your draft</legend>
+                <div id="draft-review-list"></div>
+              </fieldset>
+              <div class="writing-actions"><button class="write-submit" type="submit">Save draft for review</button><button id="next-writing-question" class="next-writing" type="button">Next exercise</button></div>
+            </form>
+            <p class="writing-feedback" id="writing-feedback" aria-live="polite"></p>
+          </div>
+        </section>
+        <aside class="interaction-guide" aria-labelledby="interaction-guide-title">
+          <p class="eyebrow language-eyebrow">Ways to practise</p>
+          <h2 id="interaction-guide-title">Try a different move.</h2>
+          <ol>
+            <li><strong>Close reading</strong><span>Find the detail that anchors the scene.</span></li>
+            <li><strong>Imitation by structure</strong><span>Borrow pacing or focus, never the exact wording.</span></li>
+            <li><strong>Vocabulary recall</strong><span>Infer a word, then use it in a fresh sentence.</span></li>
+            <li><strong>Subtext dialogue</strong><span>Let a reply reveal what a character avoids saying.</span></li>
+            <li><strong>Self-edit</strong><span>Check sensory detail, precision, and rhythm.</span></li>
+          </ol>
+          <p class="keyboard-hint"><kbd>Tab</kbd> moves to the next enabled exercise from the passage or draft.</p>
+        </aside>
+      </div>
+      <p class="writing-credit">Practice passages are original except for the credited public-domain quotations. The Chinese classical line is from Chang Jian’s “題破山寺後禪院”; the English line is from Shakespeare’s <cite>A Midsummer Night’s Dream</cite>, 2.1. No contemporary novel or screenplay text is reproduced.</p>
+    </main>
+    <footer><span id="writing-footer-subject">writing craft / Chinese and English</span><span id="writing-footer-help">observe / draft / review</span></footer>
+  </div>
+  <script src="js/writing-practice.js"></script>
+</body>
+</html>

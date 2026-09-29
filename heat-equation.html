@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1D Heat Equation | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/heat-equation.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark heat-mark">∂</span><span>mathematics practice</span></a><span class="session">practice / differential equations</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow heat-eyebrow">Partial differential equations / 1D diffusion</p><h1>Follow the heat.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <section class="trainer heat-trainer" aria-label="One-dimensional heat equation practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> problem set</span><span id="round-label">question 01</span></div>
+        <fieldset class="heat-type-options">
+          <legend>Question families</legend>
+          <div id="heat-type-list" class="heat-type-list"></div>
+        </fieldset>
+        <div class="heat-prompt">
+          <div class="heat-question-heading"><span id="question-family" class="question-family"></span><span id="question-count" class="question-count"></span></div>
+          <h2 id="question-title"></h2>
+          <p id="question-prompt" class="question-prompt"></p>
+          <dl id="heat-givens" class="heat-givens"></dl>
+          <form id="heat-answer-form" class="heat-answer-form">
+            <label for="heat-answer" id="heat-answer-label">Answer</label>
+            <div class="heat-answer-row">
+              <input id="heat-answer" type="number" step="any" inputmode="decimal" required>
+              <select id="heat-choice" required hidden aria-label="Select your answer"></select>
+              <span id="heat-answer-unit"></span>
+              <button type="submit">Check answer</button>
+            </div>
+          </form>
+          <p id="heat-feedback" class="heat-feedback" aria-live="polite"></p>
+          <button id="next-heat-question" class="next-heat-question" type="button">Next question</button>
+        </div>
+        <div class="heat-stats"><div><strong id="heat-score">0</strong><span>correct</span></div><div><strong id="heat-streak">0</strong><span>streak</span></div><div><strong id="heat-accuracy">0%</strong><span>accuracy</span></div></div>
+      </section>
+      <section class="heat-reference" aria-labelledby="heat-reference-title">
+        <div class="reference-heading"><p class="eyebrow heat-eyebrow">Formula sheet</p><h2 id="heat-reference-title">One equation, many questions.</h2></div>
+        <p class="heat-equation">u<sub>t</sub> = κu<sub>xx</sub>, &nbsp; 0 &lt; x &lt; L, &nbsp; t &gt; 0</p>
+        <div class="heat-reference-grid">
+          <div><h3>Separated modes</h3><p>With zero-temperature ends, each mode has the form <em>B<sub>n</sub> sin(nπx/L)e<sup>−κ(nπ/L)²t</sup></em>.</p></div>
+          <div><h3>Fourier number</h3><p><em>Fo = κt/L²</em> compares diffusion time with the length scale.</p></div>
+          <div><h3>Flux and stability</h3><p>Heat flux is <em>q = −K u<sub>x</sub></em>. For explicit FTCS, a common 1D stability bound is <em>Δt ≤ Δx²/(2κ)</em>.</p></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>heat equation / twelve question families</span><span>keep units consistent</span></footer>
+  </div>
+  <script src="js/heat-equation.js"></script>
+</body>
+</html>

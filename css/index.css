@@ -1,4 +1,16 @@
 .mode-card{min-height:310px}
+.mode-card[hidden]{display:none}
+.mode-subject{align-self:flex-start;margin-top:9px;padding:3px 6px;border:1px solid var(--line);color:var(--muted);font:9px 'DM Mono',monospace;text-transform:uppercase}
+.mode-subject[data-subject="mathematics"]{border-color:rgba(120,214,202,.35);color:var(--aqua)}
+.mode-subject[data-subject="chemistry"]{border-color:rgba(215,241,113,.35);color:var(--lime)}
+.mode-subject[data-subject="language"]{border-color:rgba(255,128,109,.4);color:var(--coral)}
+.subject-filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 20px;padding:12px 14px;border:1px solid var(--line);background:var(--paper)}
+.subject-filters legend{padding:0 5px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.subject-filter-list{display:flex;gap:16px;flex-wrap:wrap}
+.subject-filter-list label{display:flex;align-items:center;gap:7px;color:var(--ink);font:12px 'Space Grotesk',sans-serif;cursor:pointer}
+.subject-filter-list input{width:15px;height:15px;margin:0;accent-color:var(--lime)}
+.subject-filter-list input:focus-visible{outline:2px solid rgba(215,241,113,.5);outline-offset:2px}
+#subject-filter-status{margin-left:auto;color:var(--muted);font:10px 'DM Mono',monospace}
 .mode-metadata{display:grid;gap:5px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .metadata-display-name{color:var(--ink);font:500 12px 'DM Mono',monospace}
 .metadata-effectiveness{color:var(--aqua);font:11px 'DM Mono',monospace}
@@ -12,4 +24,4 @@
 .mode-sort button span:first-child{color:var(--aqua);font:16px 'DM Mono',monospace}
 .mode-sort select:focus-visible,.mode-sort button:focus-visible{border-color:var(--lime);outline:2px solid rgba(215,241,113,.2)}
 @media(max-width:620px){.mode-card{min-height:255px}}
-@media(max-width:420px){.mode-sort{flex-wrap:wrap}.mode-sort select{flex:1;min-width:140px}.mode-sort button{margin-left:auto}}
+@media(max-width:420px){.subject-filters{align-items:flex-start;flex-direction:column;gap:10px}.subject-filter-list{display:grid;grid-template-columns:1fr 1fr;width:100%}#subject-filter-status{margin-left:0}.mode-sort{flex-wrap:wrap}.mode-sort select{flex:1;min-width:140px}.mode-sort button{margin-left:auto}}

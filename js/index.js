@@ -4,6 +4,27 @@ const sortDirectionButton = document.querySelector('#mode-sort-direction');
 const sortDirectionIcon = document.querySelector('#sort-direction-icon');
 const sortDirectionLabel = document.querySelector('#sort-direction-label');
 const modeCards = [...modeList.querySelectorAll(':scope > .mode-card')];
+const subjectCheckboxes = [...document.querySelectorAll('.subject-filter-list input[type="checkbox"]')];
+const subjectByPage = {
+  'product-to-sum.html': 'mathematics',
+  'sum-to-product.html': 'mathematics',
+  'alkane-naming.html': 'chemistry',
+  'polygon-naming.html': 'mathematics',
+  'skeletal-naming.html': 'chemistry',
+  'trig-shifts.html': 'mathematics',
+  'balancing-chemical-equations.html': 'chemistry',
+  'titration.html': 'chemistry',
+  'writing-practice.html': 'language',
+  'heat-equation.html': 'mathematics',
+};
+modeCards.forEach((card) => {
+  card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';
+  const subjectBadge = document.createElement('span');
+  subjectBadge.className = 'mode-subject';
+  subjectBadge.dataset.subject = card.dataset.subject;
+  subjectBadge.textContent = card.dataset.subject;
+  card.querySelector('.mode-number').after(subjectBadge);
+});
 const originalOrder = new Map(modeCards.map((card, index) => [card, index]));
 let sortDirection = 1;
 
@@ -29,6 +50,16 @@ function sortModes() {
   sortedCards.forEach((card) => modeList.append(card));
 }
 
+function filterSubjects() {
+  const selectedSubjects = new Set(subjectCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value));
+  let visibleCount = 0;
+  modeCards.forEach((card) => {
+    card.hidden = !selectedSubjects.has(card.dataset.subject);
+    if (!card.hidden) visibleCount += 1;
+  });
+  document.querySelector('#subject-filter-status').textContent = `${visibleCount} practice ${visibleCount === 1 ? 'mode' : 'modes'}`;
+}
+
 function updateSortDirection() {
   const ascending = sortDirection === 1;
   const label = ascending ? 'Ascending' : 'Descending';
@@ -39,6 +70,7 @@ function updateSortDirection() {
 }
 
 sortKeySelect.addEventListener('change', sortModes);
+subjectCheckboxes.forEach((checkbox) => checkbox.addEventListener('change', filterSubjects));
 sortDirectionButton.addEventListener('click', () => {
   sortDirection *= -1;
   updateSortDirection();
@@ -46,3 +78,4 @@ sortDirectionButton.addEventListener('click', () => {
 });
 
 sortModes();
+filterSubjects();
