@@ -30,6 +30,13 @@
 .diagram-theme-toggle[aria-pressed="true"]{border-color:var(--aqua);color:var(--aqua);background:rgba(120,214,202,.1)}
 .naming-answer{display:flex;justify-content:center;gap:10px;max-width:650px;margin:18px auto 0}
 .naming-answer[hidden],.naming-drawer[hidden]{display:none}
+.atom-count-answer[hidden]{display:none}
+.atom-count-answer{max-width:650px;margin:18px auto 0;text-align:center}
+.atom-count-answer>.prompt-label{margin:0 0 12px}
+.atom-count-fields{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.atom-count-field{display:grid;grid-template-columns:auto 74px;align-items:center;gap:8px;min-height:48px;padding:6px 8px;border:1px solid var(--line);color:var(--aqua);font:12px 'DM Mono',monospace}
+.atom-count-field input{width:74px;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:14px 'DM Mono',monospace}
+.atom-count-field input:focus-visible{border-color:var(--lime);outline:2px solid rgba(215,241,113,.22)}
 .naming-answer input{flex:1;min-width:0;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:16px 'Space Grotesk',sans-serif}
 .naming-answer input:focus-visible{border-color:var(--lime);outline:2px solid rgba(215,241,113,.22)}
 .naming-submit{min-height:50px;padding:0 17px;border:1px solid var(--lime);border-radius:2px;background:transparent;color:var(--ink);font:500 14px 'Space Grotesk',sans-serif;cursor:pointer}

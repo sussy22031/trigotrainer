@@ -1,0 +1,12 @@
+.balancing-prompt{padding:34px 24px}
+.equation-form{display:grid;justify-items:center;gap:22px;margin:34px 0 18px}
+.equation{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,18px);flex-wrap:wrap;width:100%;padding:24px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.025)}
+.equation>label{display:inline-flex}
+.equation input{width:54px;height:44px;padding:0 5px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--lime);font:16px 'DM Mono',monospace;text-align:center}
+.equation input:focus-visible{border-color:var(--aqua);outline:2px solid rgba(120,214,202,.24)}
+.formula{color:var(--ink);font:500 clamp(18px,3vw,26px) 'DM Mono',monospace;white-space:nowrap}
+.formula sub{color:var(--aqua);font-size:.68em}
+.operator{color:var(--muted);font:20px 'DM Mono',monospace}
+.next-equation{display:block;min-height:40px;margin:8px 0 0 auto;padding:0 13px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:500 13px 'Space Grotesk',sans-serif;cursor:pointer}
+.next-equation:hover,.next-equation:focus-visible{border-color:var(--coral);color:var(--ink);outline:none}
+@media(max-width:520px){.balancing-prompt{padding:26px 14px}.equation{gap:7px;padding:18px 6px}.equation input{width:44px;height:40px}.equation-form>.alkane-submit{width:100%}}

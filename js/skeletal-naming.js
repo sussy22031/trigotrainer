@@ -131,7 +131,7 @@ const longAlkylBranchQuestions = [3, 4, 6, 8, 10, 12].map((branchLength) => {
 });
 
 const questionBank = {
-  alkanes: parentRoots.map((root, index) => makeLinearQuestion({ family: 'alkanes', name: `${root}ane`, carbonCount: index + 1 })),
+  alkanes: HydrocarbonRandomizer.alkanes.map(({ name, carbons }) => makeLinearQuestion({ family: 'alkanes', name, carbonCount: carbons })),
   branchedAlkanes: [
     makeLinearQuestion({ family: 'branchedAlkanes', name: '2-methylpropane', carbonCount: 3, branches: [{ at: 2, length: 1, side: -1 }] }),
     makeLinearQuestion({ family: 'branchedAlkanes', name: '2-methylbutane', carbonCount: 4, branches: [{ at: 2, length: 1, side: -1 }] }),
@@ -263,6 +263,8 @@ const feedback = document.querySelector('#feedback');
 const note = document.querySelector('#question-note');
 const answerForm = document.querySelector('#answer-form');
 const answerEntry = document.querySelector('#answer-entry');
+const atomCountForm = document.querySelector('#atom-count-form');
+const atomCountFields = document.querySelector('#atom-count-fields');
 const typeCheckboxes = document.querySelectorAll('.practice-set-list input[type="checkbox"]');
 const skipButton = document.querySelector('#skip-question');
 const diagramViewHint = document.querySelector('#diagram-view-hint');
@@ -293,6 +295,7 @@ let roundNumber = 0;
 let locked = false;
 let answeredThisRound = false;
 let lastQuestionName = '';
+let answerMode = 'name';
 let advanceTimer = null;
 let drawerNodes = [];
 let drawerBonds = [];
@@ -436,17 +439,18 @@ function nextQuestion() {
   const pool = [...typeCheckboxes]
     .filter((checkbox) => checkbox.checked)
     .flatMap((checkbox) => questionBank[checkbox.value]);
-  const choices = pool.filter((item) => item.name !== lastQuestionName);
-  const available = choices.length ? choices : pool;
-  current = available[Math.floor(Math.random() * available.length)];
+  current = HydrocarbonRandomizer.pick(pool, (item) => item.name, lastQuestionName);
   lastQuestionName = current.name;
   roundNumber += 1;
   zoomLevel = 1;
   drawerZoomFocus = { x: drawerCanvas.width / 2, y: drawerCanvas.height / 2 };
   skeletalView.hidden = false;
   answerForm.hidden = false;
+  atomCountForm.hidden = true;
   drawingView.hidden = true;
+  answerMode = 'name';
   drawQuestion(current);
+  renderAtomCountFields(current);
   drawerNodes = [];
   drawerBonds = [];
   nextDrawerNodeId = 1;
@@ -479,6 +483,80 @@ function nextQuestion() {
 
 function normaliseName(value) {
   return value.trim().toLowerCase().replace(/[\s-]/g, '');
+}
+
+function countAtoms(question) {
+  const counts = {};
+  let hydrogens = 0;
+  question.atoms.forEach((atom, atomIndex) => {
+    counts[atom.element] = (counts[atom.element] ?? 0) + 1;
+    const labelledHydrogens = atom.label?.match(/H(\d*)/);
+    if (labelledHydrogens) hydrogens += Number(labelledHydrogens[1] || 1);
+    if (atom.element === 'C') {
+      const bondOrder = question.bonds
+        .filter((bond) => bond.a === atomIndex || bond.b === atomIndex)
+        .reduce((total, bond) => total + bond.order, 0);
+      hydrogens += Math.max(0, 4 - bondOrder);
+    }
+  });
+  if (hydrogens) counts.H = hydrogens;
+  return Object.fromEntries(Object.entries(counts).sort(([first], [second]) => {
+    if (first === 'C') return -1;
+    if (second === 'C') return 1;
+    if (first === 'H') return -1;
+    if (second === 'H') return 1;
+    return first.localeCompare(second);
+  }));
+}
+
+function renderAtomCountFields(question) {
+  const counts = countAtoms(question);
+  atomCountFields.replaceChildren();
+  Object.keys(counts).forEach((element) => {
+    const label = document.createElement('label');
+    label.className = 'atom-count-field';
+    label.textContent = element;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.step = '1';
+    input.required = true;
+    input.inputMode = 'numeric';
+    input.setAttribute('aria-label', `${element} atom count`);
+    label.append(input);
+    atomCountFields.append(label);
+  });
+}
+
+function submitAtomCounts() {
+  if (locked) {
+    feedback.textContent = 'This round is already scored. Skip when ready for the next question.';
+    feedback.className = 'feedback good';
+    return;
+  }
+  const expectedCounts = countAtoms(current);
+  const correct = [...atomCountFields.querySelectorAll('input')].every((input) => (
+    Number(input.value) === expectedCounts[input.closest('label').firstChild.textContent]
+  ));
+  if (!answeredThisRound) {
+    answered += 1;
+    answeredThisRound = true;
+  }
+  if (correct) {
+    locked = true;
+    score += 1;
+    streak += 1;
+    feedback.textContent = streak > 1 ? `Correct. ${streak} in a row.` : 'Correct. Every atom counted.';
+    feedback.className = 'feedback good';
+    note.textContent = `Atom counts: ${Object.entries(expectedCounts).map(([element, count]) => `${element} ${count}`).join(', ')}.`;
+    advanceTimer = setTimeout(nextQuestion, 1900);
+  } else {
+    streak = 0;
+    feedback.textContent = `Not quite. Counts: ${Object.entries(expectedCounts).map(([element, count]) => `${element} ${count}`).join(', ')}.`;
+    feedback.className = 'feedback bad';
+    note.textContent = 'Count each vertex and labelled atom; include the implied hydrogens.';
+  }
+  updateStats();
 }
 
 function submitAnswer(value) {
@@ -1103,13 +1181,17 @@ function checkDrawing() {
 }
 
 function toggleQuestionView() {
-  const showDrawing = !skeletalView.hidden;
-  skeletalView.hidden = showDrawing;
-  answerForm.hidden = showDrawing;
-  drawingView.hidden = !showDrawing;
-  if (showDrawing) {
+  answerMode = answerMode === 'name' ? 'draw' : answerMode === 'draw' ? 'count' : 'name';
+  skeletalView.hidden = answerMode === 'draw';
+  answerForm.hidden = answerMode !== 'name';
+  atomCountForm.hidden = answerMode !== 'count';
+  drawingView.hidden = answerMode !== 'draw';
+  if (answerMode === 'draw') {
     diagramViewHint.textContent = 'Structural drawing · same compound and round';
     drawerCanvas.focus();
+  } else if (answerMode === 'count') {
+    diagramViewHint.textContent = 'Atom-count question · enter each element count';
+    atomCountFields.querySelector('input')?.focus();
   } else {
     diagramViewHint.textContent = 'Skeletal question · press Tab to draw the structural formula';
     diagram.focus();
@@ -1119,6 +1201,11 @@ function toggleQuestionView() {
 answerForm.addEventListener('submit', (event) => {
   event.preventDefault();
   submitAnswer(answerEntry.value);
+});
+
+atomCountForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitAtomCounts();
 });
 
 typeCheckboxes.forEach((checkbox) => {
@@ -1347,7 +1434,7 @@ document.addEventListener('keydown', (event) => {
     !event.ctrlKey &&
     !event.altKey &&
     !event.metaKey &&
-    (target === diagram || target === drawerCanvas || target === answerEntry)
+    (target === diagram || target === drawerCanvas || target === answerEntry || atomCountFields.contains(target))
   ) {
     event.preventDefault();
     toggleQuestionView();

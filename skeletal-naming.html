@@ -46,6 +46,11 @@
             <input id="answer-entry" type="text" maxlength="80" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. 3-methylbut-1-ene" required>
             <button class="naming-submit" type="submit">Check name</button>
           </form>
+          <form class="atom-count-answer" id="atom-count-form" hidden>
+            <p class="prompt-label">How many atoms of each element are in this structure?</p>
+            <div class="atom-count-fields" id="atom-count-fields"></div>
+            <button class="naming-submit" type="submit">Check counts</button>
+          </form>
           <section class="naming-drawer" id="drawing-view" hidden aria-label="Structural formula drawing workspace">
             <div class="naming-drawer-toolbar">
               <span class="drawer-label">Draw the structural formula</span>
@@ -106,8 +111,9 @@
         </details>
       </section>
     </main>
-    <footer><span>skeletal formulae / systematic names</span><span>Tab switches views / + and − zoom / N skips question</span></footer>
+    <footer><span>skeletal formulae / systematic names / atom counts</span><span>Tab cycles answer modes / + and − zoom / N skips question</span></footer>
   </div>
+  <script src="js/hydrocarbon-randomizer.js"></script>
   <script src="js/skeletal-naming.js"></script>
 </body>
 </html>
