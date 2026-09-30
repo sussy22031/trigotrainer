@@ -47,6 +47,17 @@
         </div>
       </section>
     </main>
+    <div id="heat-tutorial-overlay" class="heat-tutorial-overlay" hidden>
+      <div class="heat-tutorial-backdrop"></div>
+      <div id="heat-tutorial-spotlight" class="heat-tutorial-spotlight" aria-hidden="true"></div>
+      <section id="heat-tutorial" class="heat-tutorial" role="dialog" aria-modal="true" aria-labelledby="heat-tutorial-title" aria-describedby="heat-tutorial-narration">
+        <div class="heat-tutorial-heading"><div><p class="eyebrow heat-eyebrow">Guided walkthrough <span id="heat-tutorial-progress"></span></p><h2 id="heat-tutorial-title"></h2></div><button id="close-heat-tutorial" type="button" aria-label="Close tutorial">×</button></div>
+        <p id="heat-tutorial-narration" class="heat-tutorial-narration"></p>
+        <div id="heat-tutorial-variables" class="heat-tutorial-variables"></div>
+        <div class="heat-tutorial-equation-wrap"><span id="heat-tutorial-equation-label">Work</span><div id="heat-tutorial-equation" class="heat-tutorial-equation" aria-live="polite"></div></div>
+        <div class="heat-tutorial-controls"><button id="heat-tutorial-voice" type="button" aria-pressed="true">Voice on</button><div><button id="heat-tutorial-previous" type="button">Previous</button><button id="heat-tutorial-next" type="button">Next step</button></div></div>
+      </section>
+    </div>
     <footer><span>heat equation / twelve question families</span><span>keep units consistent</span></footer>
   </div>
   <script src="js/heat-equation.js"></script>
