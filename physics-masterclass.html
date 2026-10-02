@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10151b">
+  <title>Applied Physics Masterclass | Seven-Domain Course</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/physics-masterclass.css">
+</head>
+<body class="physics-masterclass">
+  <div class="shell">
+    <header>
+      <a class="brand" href="index.html"><span class="brand-mark physics-mark">Φ</span><span>applied physics / masterclass</span></a>
+      <span class="session">seven domains / one connected course</span>
+    </header>
+    <main class="view">
+      <div class="game-header">
+        <div><p class="eyebrow physics-eyebrow">Applied physics / interactive curriculum</p><h1>See the laws connect.</h1></div>
+        <a class="back-button" href="index.html">← Menu</a>
+      </div>
+      <p class="physics-lead">Explore a concept map, follow a visual derivation, rescue a stuck intuition, and test your understanding across seven core domains.</p>
+      <nav id="domain-nav" class="domain-nav" aria-label="Physics domains"></nav>
+      <section class="domain-intro">
+        <div><span id="domain-index" class="physics-label"></span><h2 id="domain-title"></h2></div>
+        <p id="domain-foundation"></p>
+      </section>
+      <section class="physics-section" aria-labelledby="concept-map-title">
+        <div class="section-top"><div><span class="physics-label">01 / organize the ideas</span><h2 id="concept-map-title">Core concept map</h2></div><span class="section-note">formula / intuition / assumptions</span></div>
+        <div id="concept-map" class="concept-map"></div>
+      </section>
+      <section class="animation-layout" aria-labelledby="animation-title">
+        <div class="animation-column">
+          <div class="section-top"><div><span class="physics-label">02 / scroll or step through</span><h2 id="animation-title">Follow the derivation.</h2></div></div>
+          <div id="timeline-steps" class="timeline-steps"></div>
+        </div>
+        <aside class="visual-column" aria-label="Animated WebGL visualization">
+          <div class="visual-sticky">
+            <div class="visual-header"><div><span id="visual-step-number" class="physics-label">STEP 01 / 03</span><strong id="visual-domain-name"></strong></div><span class="webgl-badge"><i></i> WebGL</span></div>
+            <div class="physics-canvas-wrap"><canvas id="physics-canvas" aria-label="Animated shader visualization of the selected physics domain"></canvas></div>
+            <p id="visual-caption" class="visual-caption"></p>
+            <div class="visual-controls">
+              <label for="visual-speed">Time scale <output id="visual-speed-value">0.80</output></label><input id="visual-speed" type="range" min="0.1" max="2" step="0.05" value="0.8">
+              <label for="visual-scale">Field intensity <output id="visual-scale-value">0.70</output></label><input id="visual-scale" type="range" min="0.1" max="1.5" step="0.05" value="0.7">
+              <label for="visual-wave">Spatial frequency <output id="visual-wave-value">0.50</output></label><input id="visual-wave" type="range" min="0.2" max="1.5" step="0.05" value="0.5">
+            </div>
+            <div class="shader-spec">
+              <details>
+                <summary>Shader, equations &amp; initial conditions</summary>
+                <p id="shader-description"></p>
+                <pre><code id="shader-code"></code></pre>
+                <p class="uniform-spec"><strong>Uniforms:</strong> <code>iTime</code> (seconds), <code>iResolution</code> (framebuffer pixels), <code>uSpeed</code> (time multiplier), <code>uScale</code> (field gain), <code>uWave</code> (spatial frequency), <code>uStage</code> (active keyframe 0–2).</p>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section class="fallback-block" aria-labelledby="fallback-title">
+        <div><span class="physics-label">03 / when the math gets stuck</span><h2 id="fallback-title">Emergency fallback</h2></div>
+        <div class="fallback-copy"><p id="fallback-summary"></p><blockquote id="fallback-analogy"></blockquote></div>
+      </section>
+      <section class="physics-section" aria-labelledby="worked-title">
+        <div class="section-top"><div><span class="physics-label">04 / transfer the method</span><h2 id="worked-title">Worked problems</h2></div><span class="section-note">standard + multi-step connection</span></div>
+        <div id="worked-problems" class="worked-grid"></div>
+      </section>
+      <section class="physics-section predictor-section" aria-labelledby="predictor-title">
+        <div class="section-top"><div><span class="physics-label">05 / retrieve before you calculate</span><h2 id="predictor-title">Active-recall exam predictor</h2></div><span class="section-note">answers stay hidden until you open them</span></div>
+        <div id="exam-predictor" class="predictor-list"></div>
+      </section>
+      <footer><span>applied physics / seven connected domains</span><span>model → visualize → explain</span></footer>
+    </main>
+  </div>
+  <script type="module" src="js/physics-masterclass.js"></script>
+</body>
+</html>

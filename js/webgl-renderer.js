@@ -11,6 +11,7 @@ export class ShaderRenderer {
     this.mouse = [0, 0, 0, 0];
     this.frame = 0;
     this.startedAt = performance.now();
+    this.customUniformValues = {};
     this.gl = canvas.getContext('webgl', { alpha: false, antialias: true });
     if (!this.gl) throw new Error('WebGL is unavailable in this browser.');
 
@@ -107,7 +108,19 @@ void main() {
       mouse: this.gl.getUniformLocation(nextProgram, 'iMouse'),
       frame: this.gl.getUniformLocation(nextProgram, 'iFrame'),
     };
+    this.customUniforms = new Map(
+      Object.keys(this.customUniformValues).map((name) => [name, this.gl.getUniformLocation(nextProgram, name)]),
+    );
     this.frame = 0;
+  }
+
+  setUniforms(values) {
+    this.customUniformValues = { ...this.customUniformValues, ...values };
+    for (const name of Object.keys(values)) {
+      if (!this.customUniforms.has(name)) {
+        this.customUniforms.set(name, this.gl.getUniformLocation(this.program, name));
+      }
+    }
   }
 
   updateMouse(event, pressed = false) {
@@ -143,6 +156,10 @@ void main() {
     this.gl.uniform1f(this.uniforms.time, (now - this.startedAt) / 1000);
     this.gl.uniform4fv(this.uniforms.mouse, this.mouse);
     this.gl.uniform1i(this.uniforms.frame, this.frame++);
+    for (const [name, value] of Object.entries(this.customUniformValues)) {
+      const location = this.customUniforms.get(name);
+      if (location !== null && location !== undefined) this.gl.uniform1f(location, value);
+    }
     this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
     this.animation = requestAnimationFrame(this.render);
   }
