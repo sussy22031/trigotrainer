@@ -17,6 +17,7 @@ const subjectByPage = {
   'writing-practice.html': 'language',
   'heat-equation.html': 'mathematics',
   'shader-toy.html': 'mathematics',
+  'heat-shader-lab.html': 'mathematics',
 };
 modeCards.forEach((card) => {
   card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';

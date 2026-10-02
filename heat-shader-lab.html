@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11151c">
+  <title>Interactive Heat Equation Lab | PDEs &amp; Computational Physics</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/heat-shader-lab.css">
+</head>
+<body class="heat-lab-page">
+  <div class="shell">
+    <header>
+      <a class="brand" href="index.html"><span class="brand-mark heat-lab-mark">∂</span><span>heat equation lab</span></a>
+      <span class="session">PDEs / analytical → numerical</span>
+    </header>
+    <main class="view">
+      <div class="game-header">
+        <div><p class="eyebrow heat-lab-eyebrow">Partial differential equations / computational physics</p><h1>Predict the flow.</h1></div>
+        <a class="back-button" href="index.html">← Menu</a>
+      </div>
+      <p class="heat-lab-intro">Derive the modes, make a prediction, then watch a GPU-computed temperature field evolve.</p>
+      <nav id="module-nav" class="module-nav" aria-label="Course modules"></nav>
+      <section class="lesson-card" aria-labelledby="module-title">
+        <div class="lesson-heading"><div><span id="module-kicker" class="heat-lab-label"></span><h2 id="module-title"></h2></div><span id="module-completion" class="completion-badge">not yet explored</span></div>
+        <p id="module-foundation" class="foundation-copy"></p>
+        <div id="module-equation" class="lesson-equation" aria-label="Key equations"></div>
+        <p id="module-boundary-note" class="boundary-note"></p>
+      </section>
+      <section class="recall-card" aria-labelledby="recall-title">
+        <div class="section-heading"><div><span class="heat-lab-label">01 / active recall</span><h2 id="recall-title">Predict before you render.</h2></div><span class="recall-lock">answer both to unlock simulation</span></div>
+        <form id="recall-form" class="recall-form"></form>
+        <div class="recall-actions"><button id="check-predictions" class="lab-primary" type="submit" form="recall-form">Check predictions</button><p id="recall-feedback" aria-live="polite"></p></div>
+      </section>
+      <section class="simulation-card" aria-labelledby="simulation-title">
+        <div class="section-heading simulation-heading"><div><span class="heat-lab-label">02 / WebGL2 simulation</span><h2 id="simulation-title">Temperature along the rod.</h2></div><div class="simulation-actions"><button id="simulation-toggle" class="lab-primary" type="button" disabled>Answer predictions first</button><button id="simulation-reset" type="button" disabled>Reset</button></div></div>
+        <div class="simulation-frame">
+          <canvas id="heat-canvas" aria-label="GPU simulation of temperature along a one-dimensional rod"></canvas>
+          <div id="simulation-placeholder" class="simulation-placeholder"><span>Make your two predictions above to unlock the simulation.</span></div>
+        </div>
+        <div class="simulation-caption"><span id="simulation-state">waiting for predictions</span><span id="simulation-steps">0 GPU steps</span></div>
+        <div class="simulation-controls">
+          <label id="initial-profile-control">Initial profile
+            <select id="initial-profile">
+              <option value="sine">Sine mode: sin(πx/L)</option>
+              <option value="step">Interior step: 0.8 plateau</option>
+            </select>
+          </label>
+          <label>Thermal diffusivity α <output id="alpha-value" for="alpha-control"></output>
+            <input id="alpha-control" type="range" min="0.05" max="0.50" step="0.01" value="0.20">
+          </label>
+          <label>Time step Δt <output id="dt-value" for="dt-control"></output>
+            <input id="dt-control" type="range" min="0.0002" max="0.0120" step="0.0001" value="0.0036">
+          </label>
+          <label>Grid spacing Δx <output id="dx-value" for="dx-control"></output>
+            <input id="dx-control" type="range" min="0.010" max="0.080" step="0.005" value="0.040">
+          </label>
+          <label id="source-control">Uniform source Q
+            <input id="source-rate" type="number" min="0" max="0.2" step="0.005" value="0.01">
+          </label>
+        </div>
+        <p id="stability-readout" class="stability-readout" aria-live="polite"></p>
+        <p class="controls-note">The rod has 256 samples and physical length L = (N−1)Δx. GPU updates use the explicit FTCS stencil with the selected α, Δt, and Δx.</p>
+      </section>
+      <details class="shader-disclosure">
+        <summary>Inspect the GLSL update kernel and uniforms</summary>
+        <p>The same fragment kernel updates each spatial sample. The GPU stores the current and next temperature arrays in alternating 1D textures.</p>
+        <pre><code id="kernel-source"></code></pre>
+      </details>
+      <footer><span>1D heat equation / four guided modules</span><span>separate variables → predict → simulate</span></footer>
+    </main>
+  </div>
+  <script type="module" src="js/heat-shader-lab.js"></script>
+</body>
+</html>
