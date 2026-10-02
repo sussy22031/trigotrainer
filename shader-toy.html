@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shader Playground | Creative Coding</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/shader-toy.css">
+</head>
+<body class="shader-page">
+  <div class="shell">
+    <header>
+      <a class="brand" href="index.html"><span class="brand-mark shader-mark">✳</span><span>shader playground</span></a>
+      <span class="session">creative coding / GLSL</span>
+    </header>
+    <main class="view">
+      <div class="game-header">
+        <div><p class="eyebrow shader-eyebrow">Fragment shaders / WebGL</p><h1>Make light move.</h1></div>
+        <a class="back-button" href="index.html">← Menu</a>
+      </div>
+      <p class="shader-intro">Write a <code>mainImage</code> fragment shader, see it run, then send it to a clean display.</p>
+      <section class="shader-workbench" aria-label="Shader editor and preview">
+        <div class="shader-editor-panel">
+          <div class="shader-panel-heading">
+            <div><span class="shader-label">01 / source</span><label for="shader-preset">Starting point</label></div>
+            <select id="shader-preset" aria-label="Choose a starter shader"></select>
+          </div>
+          <div class="code-wrap">
+            <textarea id="shader-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="GLSL fragment shader code"></textarea>
+          </div>
+          <div class="editor-footer"><span id="line-count">0 lines</span><span>GLSL ES 1.00</span></div>
+          <div class="editor-actions">
+            <button id="run-shader" class="shader-primary" type="button">▶ Run shader</button>
+            <button id="reset-shader" type="button">Reset</button>
+            <button id="copy-shader" type="button">Copy code</button>
+            <button id="open-display" class="shader-secondary" type="button">Open display ↗</button>
+          </div>
+          <p id="editor-status" class="shader-status" aria-live="polite"></p>
+        </div>
+        <div class="shader-preview-panel">
+          <div class="shader-panel-heading"><div><span class="shader-label">02 / preview</span><strong>Live canvas</strong></div><span class="webgl-indicator"><i></i> WebGL</span></div>
+          <div class="preview-frame"><canvas id="preview-canvas" aria-label="Live shader preview"></canvas></div>
+          <p class="preview-hint">Time, resolution, and mouse uniforms are ready to use.</p>
+          <div class="uniform-list"><code>iResolution</code><code>iTime</code><code>iMouse</code><code>iFrame</code></div>
+        </div>
+      </section>
+      <section class="shader-reference" aria-label="Shader quick reference">
+        <div><span class="shader-label">Your entry point</span><code>void mainImage(out vec4 fragColor, in vec2 fragCoord)</code></div>
+        <p>Coordinates start at the bottom-left. Write GLSL inside <code>mainImage</code>; the runner supplies the uniforms and WebGL setup.</p>
+      </section>
+    </main>
+    <footer><span>shader playground / WebGL fragment lab</span><span>edit / run / display</span></footer>
+  </div>
+  <script type="module" src="js/shader-toy.js"></script>
+</body>
+</html>

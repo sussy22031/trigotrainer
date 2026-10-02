@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090c11">
+  <title>Shader Display | Creative Coding</title>
+  <link rel="stylesheet" href="css/shader-toy.css">
+</head>
+<body class="display-page">
+  <main class="display-stage">
+    <canvas id="display-canvas" aria-label="Full-screen WebGL shader"></canvas>
+    <nav class="display-toolbar" aria-label="Display controls">
+      <a href="shader-toy.html">← Editor</a>
+      <span class="display-title"><i></i><strong id="display-name">Shader</strong></span>
+      <button id="fullscreen-display" type="button">Fullscreen</button>
+    </nav>
+    <p id="display-status" class="display-status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="js/shader-display.js"></script>
+</body>
+</html>

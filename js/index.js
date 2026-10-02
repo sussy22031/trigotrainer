@@ -16,6 +16,7 @@ const subjectByPage = {
   'titration.html': 'chemistry',
   'writing-practice.html': 'language',
   'heat-equation.html': 'mathematics',
+  'shader-toy.html': 'mathematics',
 };
 modeCards.forEach((card) => {
   card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';
