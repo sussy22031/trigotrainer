@@ -388,16 +388,16 @@ function makeTextPool(family, entries) {
 
 const textQuestionBank = {
   ethers: makeTextPool('ethers', [
-    ['Write the molecular formula of dimethyl ether.', 'C2H6O'],
-    ['Write the molecular formula of methoxyethane.', 'C3H8O'],
-    ['Write the molecular formula of 1-methoxypropane.', 'C4H10O'],
-    ['Write the molecular formula of 2-methoxypropane.', 'C4H10O'],
-    ['Write the molecular formula of ethoxyethane.', 'C4H10O'],
-    ['Write the molecular formula of 1-ethoxypropane.', 'C5H12O'],
-    ['Write the molecular formula of 2-ethoxypropane.', 'C5H12O'],
-    ['Name the ether with condensed formula CH3OCH3.', 'methoxymethane', ['dimethyl ether']],
-    ['Name the ether with condensed formula CH3OCH2CH3.', 'methoxyethane', ['ethyl methyl ether']],
-    ['Name the ether with condensed formula CH3CH2OCH2CH3.', 'ethoxyethane', ['diethyl ether']],
+    ['Name CH3OCH3.', 'methoxymethane', ['dimethyl ether']],
+    ['Name CH3OCH2CH3.', 'methoxyethane', ['ethyl methyl ether']],
+    ['Name CH3OCH2CH2CH3.', '1-methoxypropane'],
+    ['Name CH3OCH(CH3)2.', '2-methoxypropane'],
+    ['Name CH3CH2OCH2CH3.', 'ethoxyethane', ['diethyl ether']],
+    ['Name CH3CH2OCH2CH2CH3.', '1-ethoxypropane'],
+    ['Name CH3CH2OCH(CH3)2.', '2-ethoxypropane'],
+    ['Name CH3OCH2CH2CH2CH3.', '1-methoxybutane'],
+    ['Name CH3OCH(CH3)CH2CH3.', '2-methoxybutane'],
+    ['Name CH3CH2OCH2CH2CH2CH3.', '1-ethoxybutane'],
   ]),
   esters: makeTextPool('esters', [
     ['Name HCOOCH3.', 'methyl methanoate'],
@@ -406,10 +406,10 @@ const textQuestionBank = {
     ['Name CH3COOCH2CH3.', 'ethyl ethanoate', ['ethyl acetate']],
     ['Name CH3CH2COOCH3.', 'methyl propanoate'],
     ['Name CH3CH2COOCH2CH3.', 'ethyl propanoate'],
-    ['Name CH3CH2CH2COOCH3.', 'methyl butanoate'],
+    ['Name CH3CH2CH2COOCH2CH2CH3.', 'propyl butanoate'],
     ['Name CH3CH2CH2COOCH2CH3.', 'ethyl butanoate'],
-    ['Write the molecular formula of methyl methanoate.', 'C2H4O2'],
-    ['Write the molecular formula of ethyl ethanoate.', 'C4H8O2'],
+    ['Name CH3CH2CH2COOCH3.', 'methyl butanoate'],
+    ['Name CH3CH2COOCH2CH2CH3.', 'propyl propanoate'],
   ]),
   amides: makeTextPool('amides', [
     ['Name HCONH2.', 'methanamide', ['formamide']],
@@ -417,21 +417,21 @@ const textQuestionBank = {
     ['Name CH3CH2CONH2.', 'propanamide'],
     ['Name CH3CH2CH2CONH2.', 'butanamide'],
     ['Name CH3CH2CH2CH2CONH2.', 'pentanamide'],
-    ['Write the molecular formula of methanamide.', 'CH3NO'],
-    ['Write the molecular formula of ethanamide.', 'C2H5NO'],
-    ['Write the molecular formula of propanamide.', 'C3H7NO'],
+    ['Name CH3CH2CH2CH2CH2CONH2.', 'hexanamide'],
+    ['Name CH3CH2CONHCH3.', 'N-methylpropanamide'],
+    ['Name CH3CH2CON(CH3)2.', 'N,N-dimethylpropanamide'],
     ['Name CH3CONHCH3.', 'N-methylethanamide'],
     ['Name CH3CON(CH3)2.', 'N,N-dimethylethanamide'],
   ]),
   nitriles: makeTextPool('nitriles', [
-    ['Name HCN using the retained name.', 'hydrogen cyanide', ['methanenitrile']],
+    ['Name H-C≡N.', 'hydrogen cyanide', ['methanenitrile']],
     ['Name CH3CN.', 'ethanenitrile', ['acetonitrile']],
     ['Name CH3CH2CN.', 'propanenitrile', ['propionitrile']],
     ['Name CH3CH2CH2CN.', 'butanenitrile'],
     ['Name CH3CH2CH2CH2CN.', 'pentanenitrile'],
-    ['Write the molecular formula of ethanenitrile.', 'C2H3N'],
-    ['Write the molecular formula of propanenitrile.', 'C3H5N'],
-    ['Write the molecular formula of butanenitrile.', 'C4H7N'],
+    ['Name CH3CH2CH2CH2CH2C≡N.', 'hexanenitrile'],
+    ['Name CH3CH2CH(CH3)C≡N.', '2-methylbutanenitrile'],
+    ['Name NCCH2CH2CH2CN.', 'pentanedinitrile'],
     ['Name NCCH2CN.', 'propanedinitrile', ['malononitrile']],
     ['Name NCCH2CH2CN.', 'butanedinitrile', ['succinonitrile']],
   ]),
@@ -442,22 +442,22 @@ const textQuestionBank = {
     ['Name CH3CH(SH)CH3.', 'propane-2-thiol'],
     ['Name CH3CH2CH2CH2SH.', 'butane-1-thiol'],
     ['Name CH3CH(SH)CH2CH3.', 'butane-2-thiol'],
-    ['Write the molecular formula of methanethiol.', 'CH4S'],
-    ['Write the molecular formula of ethanethiol.', 'C2H6S'],
-    ['Write the molecular formula of propane-1-thiol.', 'C3H8S'],
+    ['Name CH3CH2CH2CH2CH2SH.', 'pentane-1-thiol'],
+    ['Name CH3CH2CH(SH)CH2CH3.', 'pentane-3-thiol'],
+    ['Name HSCH2CH2CH2SH.', 'propane-1,3-dithiol'],
     ['Name HSCH2CH2SH.', 'ethane-1,2-dithiol'],
   ]),
   phenols: makeTextPool('phenols', [
-    ['Give the retained IUPAC name for C6H5OH.', 'phenol'],
-    ['Name a benzene ring bearing OH at C1 and methyl at C2.', '2-methylphenol', ['o-cresol']],
-    ['Name a benzene ring bearing OH at C1 and methyl at C3.', '3-methylphenol', ['m-cresol']],
-    ['Name a benzene ring bearing OH at C1 and methyl at C4.', '4-methylphenol', ['p-cresol']],
-    ['Name a benzene ring bearing OH at C1 and chloro at C2.', '2-chlorophenol'],
-    ['Name a benzene ring bearing OH at C1 and chloro at C3.', '3-chlorophenol'],
-    ['Name a benzene ring bearing OH at C1 and chloro at C4.', '4-chlorophenol'],
-    ['Name a benzene ring bearing OH at C1 and nitro at C2.', '2-nitrophenol'],
-    ['Name a benzene ring bearing OH at C1 and nitro at C3.', '3-nitrophenol'],
-    ['Name a benzene ring bearing OH at C1 and nitro at C4.', '4-nitrophenol'],
+    ['Name C6H5OH.', 'phenol'],
+    ['Name o-CH3C6H4OH.', '2-methylphenol', ['o-cresol']],
+    ['Name m-CH3C6H4OH.', '3-methylphenol', ['m-cresol']],
+    ['Name p-CH3C6H4OH.', '4-methylphenol', ['p-cresol']],
+    ['Name o-ClC6H4OH.', '2-chlorophenol'],
+    ['Name m-ClC6H4OH.', '3-chlorophenol'],
+    ['Name p-ClC6H4OH.', '4-chlorophenol'],
+    ['Name o-O2NC6H4OH.', '2-nitrophenol'],
+    ['Name m-O2NC6H4OH.', '3-nitrophenol'],
+    ['Name p-O2NC6H4OH.', '4-nitrophenol'],
   ]),
   acylHalides: makeTextPool('acylHalides', [
     ['Name HCOCl.', 'methanoyl chloride', ['formyl chloride']],
@@ -472,16 +472,16 @@ const textQuestionBank = {
     ['Name ClCOCOCl.', 'oxalyl chloride', ['ethanedioyl dichloride']],
   ]),
   acidAnhydrides: makeTextPool('acidAnhydrides', [
-    ['Name (CH3CO)2O.', 'ethanoic anhydride', ['acetic anhydride']],
+    ['Name O=C1OC(=O)CCC1.', 'pentanedioic anhydride', ['glutaric anhydride']],
     ['Name (CH3CH2CO)2O.', 'propanoic anhydride'],
-    ['Name (CH3CH2CH2CO)2O.', 'butanoic anhydride'],
+    ['Name CH3CH2CO-O-COCH2CH2CH3.', 'ethanoic butanoic anhydride'],
     ['Name (CH3CH2CH2CH2CO)2O.', 'pentanoic anhydride'],
     ['Name (HCO)2O.', 'methanoic anhydride', ['formic anhydride']],
     ['Name HCO-O-COCH3.', 'ethanoic methanoic anhydride', ['methanoic ethanoic anhydride']],
     ['Name CH3CH2CO-O-COCH3.', 'ethanoic propanoic anhydride'],
     ['Name (C6H5CO)2O.', 'benzoic anhydride'],
-    ['Write the molecular formula of butanoic anhydride.', 'C8H14O3'],
-    ['Write the molecular formula of ethanoic anhydride.', 'C4H6O3'],
+    ['Name (CH3CH2CH2CO)2O.', 'butanoic anhydride'],
+    ['Name (CH3CO)2O.', 'ethanoic anhydride', ['acetic anhydride']],
   ]),
   nitroCompounds: makeTextPool('nitroCompounds', [
     ['Name CH3NO2.', 'nitromethane'],
@@ -491,21 +491,21 @@ const textQuestionBank = {
     ['Name CH3CH2CH2CH2NO2.', '1-nitrobutane'],
     ['Name CH3CH(NO2)CH2CH3.', '2-nitrobutane'],
     ['Name C6H5NO2.', 'nitrobenzene'],
-    ['Name a benzene ring with nitro groups at C1 and C2.', '1,2-dinitrobenzene'],
-    ['Name a benzene ring with nitro groups at C1 and C3.', '1,3-dinitrobenzene'],
-    ['Name a benzene ring with nitro groups at C1 and C4.', '1,4-dinitrobenzene'],
+    ['Name o-C6H4(NO2)2.', '1,2-dinitrobenzene'],
+    ['Name m-C6H4(NO2)2.', '1,3-dinitrobenzene'],
+    ['Name p-C6H4(NO2)2.', '1,4-dinitrobenzene'],
   ]),
   heterocycles: makeTextPool('heterocycles', [
-    ['Give the retained name of the five-membered aromatic ring C4H4O.', 'furan'],
-    ['Give the retained name of the five-membered aromatic ring C4H5N.', 'pyrrole'],
-    ['Give the retained name of the five-membered aromatic ring C4H4S.', 'thiophene'],
-    ['Give the retained name of the six-membered aromatic ring C5H5N.', 'pyridine'],
-    ['Name the saturated six-membered ring containing one oxygen atom.', 'oxane', ['tetrahydropyran']],
-    ['Name the saturated five-membered ring containing one oxygen atom.', 'oxolane', ['tetrahydrofuran']],
-    ['Name the saturated six-membered ring containing one nitrogen atom.', 'piperidine'],
-    ['Name the saturated five-membered ring containing one nitrogen atom.', 'pyrrolidine'],
-    ['Give the retained name for the benzo[b]pyrrole fused-ring system.', 'indole'],
-    ['Give the retained name for the benzo[b]pyridine fused-ring system.', 'quinoline'],
+    ['Name o1cccc1.', 'furan'],
+    ['Name [nH]1cccc1.', '1H-pyrrole'],
+    ['Name s1cccc1.', 'thiophene'],
+    ['Name n1ccccc1.', 'pyridine'],
+    ['Name O1CCCCC1.', 'oxane', ['tetrahydropyran']],
+    ['Name O1CCCC1.', 'oxolane', ['tetrahydrofuran']],
+    ['Name N1CCCCC1.', 'piperidine'],
+    ['Name [NH]1CCCC1.', 'pyrrolidine'],
+    ['Name c1ccc2[nH]ccc2c1.', '1H-indole'],
+    ['Name c1ccc2ncccc2c1.', 'quinoline'],
   ]),
   aminoAcids: makeTextPool('aminoAcids', [
     ['Name NH2CH2COOH.', '2-aminoethanoic acid', ['glycine']],
@@ -520,40 +520,40 @@ const textQuestionBank = {
     ['Name HOOCCH(NH2)CH2CH2COOH.', '2-aminopentanedioic acid', ['glutamic acid']],
   ]),
   carbohydrates: makeTextPool('carbohydrates', [
-    ['What is the molecular formula of glucose?', 'C6H12O6'],
-    ['What is the molecular formula of fructose?', 'C6H12O6'],
-    ['What is the molecular formula of ribose?', 'C5H10O5'],
-    ['What is the molecular formula of deoxyribose?', 'C5H10O4'],
-    ['What is the molecular formula of sucrose?', 'C12H22O11'],
-    ['What is the molecular formula of lactose?', 'C12H22O11'],
-    ['What is the molecular formula of maltose?', 'C12H22O11'],
-    ['Name the disaccharide made from glucose and fructose.', 'sucrose'],
-    ['Name the disaccharide made from glucose and galactose.', 'lactose'],
-    ['Name the storage polysaccharide in plants.', 'starch', ['amylose and amylopectin']],
+    ['Name β-D-Glcp (open-chain: O=CH[CH(OH)]4CH2OH).', 'glucose'],
+    ['Name β-D-Fruf (open-chain: HOCH2C(=O)[CH(OH)]3CH2OH).', 'fructose'],
+    ['Name β-D-Ribf (open-chain: O=CH[CH(OH)]3CH2OH).', 'ribose'],
+    ['Name 2-deoxy-β-D-Ribf (open-chain: O=CHCH2[CH(OH)]2CH2OH).', '2-deoxyribose'],
+    ['Name α-D-Glcp-(1→2)-β-D-Fruf.', 'sucrose'],
+    ['Name β-D-Galp-(1→4)-D-Glcp.', 'lactose'],
+    ['Name α-D-Glcp-(1→4)-D-Glcp.', 'maltose'],
+    ['Name α-D-Glcp-(1→4)-α-D-Glcp-(1→4)-D-Glcp.', 'maltotriose'],
+    ['Name β-D-Glcp-(1→4)-β-D-Glcp.', 'cellobiose'],
+    ['Name α-D-Glcp-(1→1)-α-D-Glcp.', 'trehalose'],
   ]),
   additionPolymers: makeTextPool('additionPolymers', [
-    ['Name the polymer formed from ethene.', 'poly(ethene)', ['polyethylene']],
-    ['Name the polymer formed from propene.', 'poly(propene)', ['polypropylene']],
-    ['Name the polymer formed from chloroethene.', 'poly(chloroethene)', ['polyvinyl chloride', 'PVC']],
-    ['Name the polymer formed from tetrafluoroethene.', 'poly(tetrafluoroethene)', ['PTFE', 'Teflon']],
-    ['Name the polymer formed from styrene (phenylethene).', 'poly(phenylethene)', ['polystyrene']],
-    ['Name the polymer formed from buta-1,3-diene.', 'poly(buta-1,3-diene)', ['polybutadiene']],
-    ['Name the polymer formed from acrylonitrile.', 'poly(acrylonitrile)'],
-    ['Name the polymer formed from methyl 2-methylprop-2-enoate.', 'poly(methyl 2-methylprop-2-enoate)', ['PMMA', 'polymethyl methacrylate']],
-    ['Name the polymer formed from ethene and propene.', 'poly(ethene-co-propene)'],
-    ['Name the polymer formed from vinyl acetate.', 'poly(vinyl acetate)'],
+    ['Name –[CH2–CH2]n–.', 'poly(ethene)', ['polyethylene']],
+    ['Name –[CH2–CH(CH3)]n–.', 'poly(propene)', ['polypropylene']],
+    ['Name –[CH2–CH(Cl)]n–.', 'poly(chloroethene)', ['polyvinyl chloride', 'PVC']],
+    ['Name –[CF2–CF2]n–.', 'poly(tetrafluoroethene)', ['PTFE', 'Teflon']],
+    ['Name –[CH2–CH(C6H5)]n–.', 'poly(phenylethene)', ['polystyrene']],
+    ['Name –[CH2–CH=CH–CH2]n–.', 'poly(buta-1,3-diene)', ['polybutadiene']],
+    ['Name –[CH2–CH(CN)]n–.', 'poly(acrylonitrile)'],
+    ['Name –[CH2–C(CH3)(COOCH3)]n–.', 'poly(methyl 2-methylprop-2-enoate)', ['PMMA', 'polymethyl methacrylate']],
+    ['Name –[CH2–CH2]m–co–[CH2–CH(CH3)]n–.', 'poly(ethene-co-propene)'],
+    ['Name –[CH2–CH(OCOCH3)]n–.', 'poly(vinyl acetate)'],
   ]),
   condensationPolymers: makeTextPool('condensationPolymers', [
-    ['Name the polyamide made from hexane-1,6-diamine and hexanedioic acid.', 'nylon 6,6', ['poly(hexamethylene adipamide)']],
-    ['Name the polyamide made from caprolactam.', 'nylon 6', ['polycaprolactam']],
-    ['Name the polyester made from ethane-1,2-diol and benzene-1,4-dicarboxylic acid.', 'poly(ethylene terephthalate)', ['PET']],
-    ['Name the polyester made from propane-1,3-diol and benzene-1,4-dicarboxylic acid.', 'poly(trimethylene terephthalate)', ['PTT']],
-    ['Name the condensation polymer made from phenol and methanal.', 'phenol-methanal resin', ['phenol-formaldehyde resin', 'Bakelite']],
-    ['Name the condensation polymer made from urea and methanal.', 'urea-methanal resin', ['urea-formaldehyde resin']],
-    ['Name the condensation polymer made from melamine and methanal.', 'melamine-methanal resin', ['melamine-formaldehyde resin']],
-    ['Name the polyester made from butane-1,4-diol and benzene-1,4-dicarboxylic acid.', 'poly(butylene terephthalate)', ['PBT']],
-    ['Name the biodegradable polyester formed from lactic acid units.', 'polylactide', ['PLA', 'poly(lactic acid)']],
-    ['Name the biodegradable polyester formed from glycolic acid units.', 'polyglycolide', ['PGA', 'poly(glycolic acid)']],
+    ['Name –[NH(CH2)6NHCO(CH2)4CO]n–.', 'nylon 6,6', ['poly(hexamethylene adipamide)']],
+    ['Name –[NH(CH2)5CO]n–.', 'nylon 6', ['polycaprolactam']],
+    ['Name –[OCH2CH2OCOC6H4CO]n– (para phenylene).', 'poly(ethylene terephthalate)', ['PET']],
+    ['Name –[O(CH2)3OCOC6H4CO]n– (para phenylene).', 'poly(trimethylene terephthalate)', ['PTT']],
+    ['Name network repeat fragment –[C6H3(OH)–CH2]n– (phenylene-methylene links).', 'phenol-methanal resin', ['phenol-formaldehyde resin', 'Bakelite']],
+    ['Name network repeat fragment –[NH–CO–NH–CH2]n–.', 'urea-methanal resin', ['urea-formaldehyde resin']],
+    ['Name network repeat fragment –[C3N3(NHCH2)n]–.', 'melamine-methanal resin', ['melamine-formaldehyde resin']],
+    ['Name –[O(CH2)4OCOC6H4CO]n– (para phenylene).', 'poly(butylene terephthalate)', ['PBT']],
+    ['Name –[OCH(CH3)CO]n–.', 'polylactide', ['PLA', 'poly(lactic acid)']],
+    ['Name –[OCH2CO]n–.', 'polyglycolide', ['PGA', 'poly(glycolic acid)']],
   ]),
   ionicCompounds: makeTextPool('ionicCompounds', [
     ['Name NaCl.', 'sodium chloride'], ['Name MgO.', 'magnesium oxide'],
@@ -602,10 +602,10 @@ const textQuestionBank = {
     ['Name CaH2.', 'calcium hydride'], ['Name MgH2.', 'magnesium hydride'],
     ['Name AlH3.', 'aluminium hydride', ['aluminum hydride']],
     ['Name LiAlH4.', 'lithium tetrahydridoaluminate', ['lithium aluminium hydride', 'lithium aluminum hydride']],
-    ['Name NH3 using its retained name.', 'azane', ['ammonia']],
-    ['Name PH3 using its retained name.', 'phosphane', ['phosphine']],
-    ['Name H2S(g) using its molecular-compound name.', 'hydrogen sulfide', ['hydrogen sulphide']],
-    ['Name SiH4 using its retained name.', 'silane'],
+    ['Name NH3.', 'azane', ['ammonia']],
+    ['Name PH3.', 'phosphane', ['phosphine']],
+    ['Name H2S.', 'hydrogen sulfide', ['hydrogen sulphide']],
+    ['Name SiH4.', 'silane'],
   ]),
   oxosalts: makeTextPool('oxosalts', [
     ['Name Na2SO4.', 'sodium sulfate', ['sodium sulphate']],
@@ -632,19 +632,19 @@ const textQuestionBank = {
     ['Name [CoCl4]2−.', 'tetrachloridocobaltate(II)'],
   ]),
   coordinationIsomerism: makeTextPool('coordinationIsomerism', [
-    ['What type of isomerism distinguishes cis-[Pt(NH3)2Cl2] from trans-[Pt(NH3)2Cl2]?', 'geometrical isomerism', ['cis-trans isomerism']],
-    ['What type of stereoisomerism is shown by [Co(en)3]3+?', 'optical isomerism'],
-    ['In [Pt(NH3)2Cl2], what is the oxidation state of platinum?', '+2', ['2+']],
-    ['In [Co(NH3)6]Cl3, what is the oxidation state of cobalt?', '+3', ['3+']],
-    ['In K4[Fe(CN)6], what is the oxidation state of iron?', '+2', ['2+']],
-    ['In K3[Fe(CN)6], what is the oxidation state of iron?', '+3', ['3+']],
-    ['How many coordinate bonds are present in [Co(NH3)6]3+?', '6'],
-    ['What is the coordination number of platinum in [PtCl6]2−?', '6'],
-    ['What is the coordination number of silver in [Ag(NH3)2]+?', '2'],
-    ['What is the ligand denticity of ethane-1,2-diamine (en)?', '2', ['bidentate']],
+    ['Name cis-[Pt(NH3)2Cl2].', 'cis-diamminedichloridoplatinum(II)'],
+    ['Name trans-[Pt(NH3)2Cl2].', 'trans-diamminedichloridoplatinum(II)'],
+    ['Name Δ-[Co(en)3]Cl3.', 'tris(ethane-1,2-diamine)cobalt(III) chloride'],
+    ['Name Λ-[Co(en)3]Cl3.', 'tris(ethane-1,2-diamine)cobalt(III) chloride'],
+    ['Name [Co(NH3)5Cl]Cl2.', 'pentaamminechloridocobalt(III) chloride'],
+    ['Name [Co(NH3)4Cl2]Cl.', 'tetraamminedichloridocobalt(III) chloride'],
+    ['Name K4[Fe(CN)6].', 'potassium hexacyanidoferrate(II)'],
+    ['Name K3[Fe(CN)6].', 'potassium hexacyanidoferrate(III)'],
+    ['Name [Ag(NH3)2]NO3.', 'diamminesilver(I) nitrate'],
+    ['Name [Cr(H2O)6]Cl3.', 'hexaaquachromium(III) chloride'],
   ]),
   organometallics: makeTextPool('organometallics', [
-    ['Give the IUPAC retained name of Fe(C5H5)2.', 'ferrocene', ['bis(η5-cyclopentadienyl)iron(II)']],
+    ['Name Fe(η5-C5H5)2.', 'bis(η5-cyclopentadienyl)iron(II)', ['ferrocene']],
     ['Name Ni(CO)4.', 'tetracarbonylnickel(0)', ['nickel tetracarbonyl']],
     ['Name Fe(CO)5.', 'pentacarbonyliron(0)', ['iron pentacarbonyl']],
     ['Name Cr(CO)6.', 'hexacarbonylchromium(0)', ['chromium hexacarbonyl']],
@@ -652,19 +652,25 @@ const textQuestionBank = {
     ['Name W(CO)6.', 'hexacarbonyltungsten(0)', ['tungsten hexacarbonyl']],
     ['Name Mn2(CO)10.', 'decacarbonyldimanganese(0)'],
     ['Name Co2(CO)8.', 'octacarbonyldicobalt(0)'],
-    ['Give the common retained name of bis(η5-cyclopentadienyl)titanium(II).', 'titanocene'],
-    ['Give the common retained name of bis(η5-cyclopentadienyl)nickel(II).', 'nickelocene'],
+    ['Name Ti(η5-C5H5)2.', 'bis(η5-cyclopentadienyl)titanium(II)', ['titanocene']],
+    ['Name Ni(η5-C5H5)2.', 'bis(η5-cyclopentadienyl)nickel(II)', ['nickelocene']],
   ]),
 };
 Object.assign(questionBank, textQuestionBank);
+Object.entries(textQuestionBank).forEach(([family, pool]) => {
+  questionBank[family] = pool.map((item) => ({
+    ...item,
+    diagram: item.prompt.replace(/^Name\s*/, '').replace(/\.$/, ''),
+  }));
+});
 
 function makePairedTextPool(family, examples, { representation = 'condensed formula' } = {}) {
   if (!Array.isArray(examples)) throw new Error(`No paired question examples for "${family}".`);
   return examples.flatMap(([structure, name, formula, aliases = []]) => [
-    [`Name ${structure} (${representation}).`, name, aliases],
-    [`${formula.includes(')n') ? 'Give the repeat-unit formula' : formula === 'Cn' ? 'Give the generic carbon composition notation' : 'Give the molecular formula'} of ${name}.`, formula, []],
-  ]).map(([prompt, answer, aliases]) => ({
-    family, promptType: 'text', prompt, name: answer, aliases, atoms: [], bonds: [], carbons: 0,
+    [`Name ${structure} (${representation}).`, name, aliases, structure, 'name'],
+    [`${formula.includes(')n') ? 'Give the repeat-unit formula' : formula === 'Cn' ? 'Give the generic carbon composition notation' : 'Give the molecular formula'} of ${name}.`, formula, [], structure, 'formula'],
+  ]).map(([prompt, answer, aliases, diagram, answerKind]) => ({
+    family, promptType: 'text', prompt, name: answer, aliases, diagram, answerKind, atoms: [], bonds: [], carbons: 0,
   }));
 }
 
@@ -681,103 +687,103 @@ const leafExamples = {
     ['CH3CH=C=CHCH3', 'penta-2,3-diene', 'C5H8'],
   ],
   cycloalkenes: [
-    ['C6H10 ring with one C=C', 'cyclohexene', 'C6H10'], ['C5H8 ring with one C=C', 'cyclopentene', 'C5H8'],
-    ['C7H12 ring with one C=C', 'cycloheptene', 'C7H12'], ['C8H14 ring with one C=C', 'cyclooctene', 'C8H14'],
-    ['C4H6 ring with one C=C', 'cyclobutene', 'C4H6'],
+    ['C1=CCCCC1', 'cyclohexene', 'C6H10'], ['C1=CCCC1', 'cyclopentene', 'C5H8'],
+    ['C1=CCCCCC1', 'cycloheptene', 'C7H12'], ['C1=CCCCCCC1', 'cyclooctene', 'C8H14'],
+    ['C1=CCC1', 'cyclobutene', 'C4H6'],
   ],
   polycyclicArenes: [
-    ['two fused benzene rings', 'naphthalene', 'C10H8'], ['three linearly fused benzene rings', 'anthracene', 'C14H10'],
-    ['three angularly fused benzene rings', 'phenanthrene', 'C14H10'], ['four linearly fused benzene rings', 'tetracene', 'C18H12'],
-    ['five linearly fused benzene rings', 'pentacene', 'C22H14'],
+    ['c1ccc2ccccc2c1', 'naphthalene', 'C10H8'], ['c1ccc2cc3ccccc3cc2c1', 'anthracene', 'C14H10'],
+    ['c1ccc2c(c1)ccc1ccccc12', 'phenanthrene', 'C14H10'], ['c1ccc2cc3cc4ccccc4cc3cc2c1', 'tetracene', 'C18H12'],
+    ['c1ccc2cc3cc4cc5ccccc5cc4cc3cc2c1', 'pentacene', 'C22H14'],
   ],
   oxirane: [
-    ['C2H4O three-membered cyclic ether', 'oxirane', 'C2H4O'], ['CH3-substituted oxirane', '2-methyloxirane', 'C3H6O'],
-    ['C2H5-substituted oxirane', '2-ethyloxirane', 'C4H8O'],
-    ['oxirane ring with two methyl groups on the same carbon', '2,2-dimethyloxirane', 'C4H8O'],
-    ['oxirane ring with one methyl group on each ring carbon', '2,3-dimethyloxirane', 'C4H8O'],
+    ['C1CO1', 'oxirane', 'C2H4O'], ['CC1CO1', '2-methyloxirane', 'C3H6O'],
+    ['CCC1CO1', '2-ethyloxirane', 'C4H8O'],
+    ['CC1(C)CO1', '2,2-dimethyloxirane', 'C4H8O'],
+    ['CC1OC1C', '2,3-dimethyloxirane', 'C4H8O'],
   ],
   tetrahydrofuran: [
-    ['C4H8O saturated five-membered cyclic ether', 'oxolane', 'C4H8O', ['tetrahydrofuran', 'THF']],
-    ['2-methyl-substituted oxolane', '2-methyloxolane', 'C5H10O', ['2-methyltetrahydrofuran']],
-    ['3-methyl-substituted oxolane', '3-methyloxolane', 'C5H10O', ['3-methyltetrahydrofuran']],
-    ['2-ethyl-substituted oxolane', '2-ethyloxolane', 'C6H12O'],
-    ['2,5-dimethyloxolane', '2,5-dimethyloxolane', 'C6H12O'],
+    ['O1CCCC1', 'oxolane', 'C4H8O', ['tetrahydrofuran', 'THF']],
+    ['CC1CCCO1', '2-methyloxolane', 'C5H10O', ['2-methyltetrahydrofuran']],
+    ['CC1OCCC1', '3-methyloxolane', 'C5H10O', ['3-methyltetrahydrofuran']],
+    ['CCC1CCCO1', '2-ethyloxolane', 'C6H12O'],
+    ['CC1CCC(C)O1', '2,5-dimethyloxolane', 'C6H12O'],
   ],
   piperidine: [
-    ['C5H11N saturated six-membered N-heterocycle', 'piperidine', 'C5H11N'],
-    ['piperidine ring with a methyl at C2', '2-methylpiperidine', 'C6H13N'],
-    ['piperidine ring with a methyl at C3', '3-methylpiperidine', 'C6H13N'],
-    ['piperidine ring with a methyl at C4', '4-methylpiperidine', 'C6H13N'],
-    ['piperidine ring with methyl groups at C2 and C6', '2,6-dimethylpiperidine', 'C7H15N'],
+    ['N1CCCCC1', 'piperidine', 'C5H11N'],
+    ['CC1CCCCN1', '2-methylpiperidine', 'C6H13N'],
+    ['CC1CCCNC1', '3-methylpiperidine', 'C6H13N'],
+    ['CC1CCNCC1', '4-methylpiperidine', 'C6H13N'],
+    ['CC1CCCC(C)N1', '2,6-dimethylpiperidine', 'C7H15N'],
   ],
   dihydropyran: [
-    ['C5H8O six-membered unsaturated O-heterocycle (2-enol ether)', '3,4-dihydro-2H-pyran', 'C5H8O'],
-    ['C5H8O six-membered unsaturated O-heterocycle (3-enol ether)', '3,6-dihydro-2H-pyran', 'C5H8O'],
-    ['3,4-dihydro-2H-pyran bearing methyl at C2', '2-methyl-3,4-dihydro-2H-pyran', 'C6H10O'],
-    ['3,4-dihydro-2H-pyran bearing ethyl at C2', '2-ethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
-    ['3,4-dihydro-2H-pyran bearing methyl at C2 and C6', '2,6-dimethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
+    ['O1C=CCCC1', '3,4-dihydro-2H-pyran', 'C5H8O'],
+    ['O1CC=CCC1', '3,6-dihydro-2H-pyran', 'C5H8O'],
+    ['O1C(C)=CCCC1', '2-methyl-3,4-dihydro-2H-pyran', 'C6H10O'],
+    ['O1C(CC)=CCCC1', '2-ethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
+    ['O1C(C)=CCCC(C)1', '2,6-dimethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
   ],
   pyrroline: [
-    ['C4H7N five-membered ring with C=C at 2', '1-pyrroline', 'C4H7N'],
-    ['C4H7N five-membered ring with C=C at 3', '2-pyrroline', 'C4H7N'],
-    ['C4H7N five-membered ring with C=C at 4', '3-pyrroline', 'C4H7N'],
-    ['1-pyrroline bearing methyl at C2', '2-methyl-1-pyrroline', 'C5H9N'],
-    ['2-pyrroline bearing methyl at C2', '2-methyl-2-pyrroline', 'C5H9N'],
+    ['N1=CCCC1', '1-pyrroline', 'C4H7N'],
+    ['N1C=CCC1', '2-pyrroline', 'C4H7N'],
+    ['N1CC=CC1', '3-pyrroline', 'C4H7N'],
+    ['N1=C(C)CCC1', '2-methyl-1-pyrroline', 'C5H9N'],
+    ['N1C(C)=CCC1', '2-methyl-2-pyrroline', 'C5H9N'],
   ],
   pyridine: [
-    ['C5H5N aromatic six-membered ring with one N', 'pyridine', 'C5H5N'],
-    ['pyridine with one methyl substituent at C2', '2-methylpyridine', 'C6H7N'],
-    ['pyridine with one methyl substituent at C3', '3-methylpyridine', 'C6H7N'],
-    ['pyridine with one methyl substituent at C4', '4-methylpyridine', 'C6H7N'],
-    ['pyridine with methyl substituents at C2 and C6', '2,6-dimethylpyridine', 'C7H9N'],
+    ['n1ccccc1', 'pyridine', 'C5H5N'],
+    ['n1c(C)cccc1', '2-methylpyridine', 'C6H7N'],
+    ['n1cc(C)ccc1', '3-methylpyridine', 'C6H7N'],
+    ['n1ccc(C)cc1', '4-methylpyridine', 'C6H7N'],
+    ['n1c(C)cccc1C', '2,6-dimethylpyridine', 'C7H9N'],
   ],
   pyrimidine: [
-    ['C4H4N2 aromatic six-membered ring with N at 1,3', 'pyrimidine', 'C4H4N2'],
-    ['pyrimidine bearing methyl groups at C2 and C4', '2,4-dimethylpyrimidine', 'C6H8N2'],
-    ['pyrimidine bearing methyl groups at C4 and C6', '4,6-dimethylpyrimidine', 'C6H8N2'],
-    ['pyrimidine bearing an amino group at C2', '2-aminopyrimidine', 'C4H5N3'],
-    ['pyrimidine bearing bromine at C5', '5-bromopyrimidine', 'C4H3BrN2'],
+    ['n1cnccc1', 'pyrimidine', 'C4H4N2'],
+    ['n1c(C)nc(C)cc1', '2,4-dimethylpyrimidine', 'C6H8N2'],
+    ['n1cnc(C)cc1C', '4,6-dimethylpyrimidine', 'C6H8N2'],
+    ['n1c(N)nccc1', '2-aminopyrimidine', 'C4H5N3'],
+    ['n1cncc(Br)c1', '5-bromopyrimidine', 'C4H3BrN2'],
   ],
   furan: [
-    ['C4H4O aromatic five-membered O-heterocycle', 'furan', 'C4H4O'],
-    ['furan with a methyl at C2', '2-methylfuran', 'C5H6O'], ['furan with a methyl at C3', '3-methylfuran', 'C5H6O'],
-    ['furan with methyl groups at C2 and C5', '2,5-dimethylfuran', 'C6H8O'],
-    ['furan with an ethyl at C2', '2-ethylfuran', 'C6H8O'],
+    ['o1cccc1', 'furan', 'C4H4O'],
+    ['o1c(C)ccc1', '2-methylfuran', 'C5H6O'], ['o1cc(C)cc1', '3-methylfuran', 'C5H6O'],
+    ['o1c(C)ccc1C', '2,5-dimethylfuran', 'C6H8O'],
+    ['o1c(CC)ccc1', '2-ethylfuran', 'C6H8O'],
   ],
   pyrrole: [
-    ['C4H5N aromatic five-membered NH-heterocycle', '1H-pyrrole', 'C4H5N'],
-    ['pyrrole N-methylated at position 1', '1-methyl-1H-pyrrole', 'C5H7N'],
-    ['pyrrole with a methyl at C2', '2-methyl-1H-pyrrole', 'C5H7N'],
-    ['pyrrole with a methyl at C3', '3-methyl-1H-pyrrole', 'C5H7N'],
-    ['pyrrole with methyl groups at C2 and C5', '2,5-dimethyl-1H-pyrrole', 'C6H9N'],
+    ['[nH]1cccc1', '1H-pyrrole', 'C4H5N'],
+    ['Cn1cccc1', '1-methyl-1H-pyrrole', 'C5H7N'],
+    ['[nH]1c(C)ccc1', '2-methyl-1H-pyrrole', 'C5H7N'],
+    ['[nH]1cc(C)cc1', '3-methyl-1H-pyrrole', 'C5H7N'],
+    ['[nH]1c(C)ccc1C', '2,5-dimethyl-1H-pyrrole', 'C6H9N'],
   ],
   thiophene: [
-    ['C4H4S aromatic five-membered S-heterocycle', 'thiophene', 'C4H4S'],
-    ['thiophene with a methyl at C2', '2-methylthiophene', 'C5H6S'],
-    ['thiophene with a methyl at C3', '3-methylthiophene', 'C5H6S'],
-    ['thiophene with methyl groups at C2 and C5', '2,5-dimethylthiophene', 'C6H8S'],
-    ['thiophene with an ethyl at C2', '2-ethylthiophene', 'C6H8S'],
+    ['s1cccc1', 'thiophene', 'C4H4S'],
+    ['s1c(C)ccc1', '2-methylthiophene', 'C5H6S'],
+    ['s1cc(C)cc1', '3-methylthiophene', 'C5H6S'],
+    ['s1c(C)ccc1C', '2,5-dimethylthiophene', 'C6H8S'],
+    ['s1c(CC)ccc1', '2-ethylthiophene', 'C6H8S'],
   ],
   indole: [
-    ['C8H7N fused benzene-pyrrole system', '1H-indole', 'C8H7N'],
-    ['indole methylated at the pyrrole nitrogen', '1-methyl-1H-indole', 'C9H9N'],
-    ['indole with methyl at C2', '2-methyl-1H-indole', 'C9H9N'],
-    ['indole with methyl at C3', '3-methyl-1H-indole', 'C9H9N'],
-    ['indole with methyl at C5', '5-methyl-1H-indole', 'C9H9N'],
+    ['c1ccc2[nH]ccc2c1', '1H-indole', 'C8H7N'],
+    ['c1ccc2n(C)ccc2c1', '1-methyl-1H-indole', 'C9H9N'],
+    ['c1ccc2[nH]c(C)cc2c1', '2-methyl-1H-indole', 'C9H9N'],
+    ['c1ccc2[nH]cc(C)c2c1', '3-methyl-1H-indole', 'C9H9N'],
+    ['Cc1ccc2[nH]ccc2c1', '5-methyl-1H-indole', 'C9H9N'],
   ],
   quinoline: [
-    ['C9H7N fused benzene-pyridine system', 'quinoline', 'C9H7N'],
-    ['C9H7N positional isomer with fused-ring N in the other orientation', 'isoquinoline', 'C9H7N'],
-    ['quinoline with methyl at C2', '2-methylquinoline', 'C10H9N'],
-    ['quinoline with methyl at C4', '4-methylquinoline', 'C10H9N'],
-    ['quinoline with methyl at C6', '6-methylquinoline', 'C10H9N'],
+    ['c1ccc2ncccc2c1', 'quinoline', 'C9H7N'],
+    ['c1ccc2cnccc2c1', 'isoquinoline', 'C9H7N'],
+    ['c1ccc2ncc(C)cc2c1', '2-methylquinoline', 'C10H9N'],
+    ['c1ccc2nccc(C)c2c1', '4-methylquinoline', 'C10H9N'],
+    ['Cc1ccc2ncccc2c1', '6-methylquinoline', 'C10H9N'],
   ],
   purine: [
-    ['C5H4N4 fused imidazole-pyrimidine base', 'purine', 'C5H4N4'],
-    ['C5H5N5 amino-substituted purine base', 'adenine', 'C5H5N5'],
-    ['C5H4N4O oxo-substituted purine base', 'hypoxanthine', 'C5H4N4O'],
-    ['C5H4N4O2 2,6-dioxo purine base', 'xanthine', 'C5H4N4O2'],
-    ['C5H4N4O3 2,6,8-trioxo purine base', 'uric acid', 'C5H4N4O3'],
+    ['c1ncc2[nH]cnc2n1', 'purine', 'C5H4N4'],
+    ['Nc1ncnc2[nH]cnc12', 'adenine', 'C5H5N5'],
+    ['O=c1[nH]cnc2[nH]cnc12', 'hypoxanthine', 'C5H4N4O'],
+    ['O=c1[nH]c(=O)c2[nH]cnc2n1', 'xanthine', 'C5H4N4O2'],
+    ['O=c1[nH]c(=O)c2[nH]c(=O)[nH]c12', 'uric acid', 'C5H4N4O3'],
   ],
   imines: [
     ['CH2=NH', 'methanimine', 'CH3N'], ['CH3CH=NH', 'ethanimine', 'C2H5N'],
@@ -826,188 +832,190 @@ const leafExamples = {
     ['BH2Cl', 'chloroborane', 'BH2Cl'],
   ],
   monosaccharides: [
-    ['aldohexose C6H12O6', 'glucose', 'C6H12O6'], ['ketohexose C6H12O6', 'fructose', 'C6H12O6'],
-    ['aldohexose C6H12O6, C4 epimer of glucose', 'galactose', 'C6H12O6'],
-    ['aldopentose C5H10O5', 'ribose', 'C5H10O5'], ['deoxyaldopentose C5H10O4', '2-deoxyribose', 'C5H10O4'],
+    ['β-D-Glcp', 'glucose', 'C6H12O6'],
+    ['β-D-Fruf', 'fructose', 'C6H12O6'],
+    ['β-D-Galp', 'galactose', 'C6H12O6'],
+    ['β-D-Ribf', 'ribose', 'C5H10O5'],
+    ['β-D-2-deoxyribofuranose', '2-deoxyribose', 'C5H10O4'],
   ],
   oligosaccharides: [
-    ['glucose + fructose disaccharide', 'sucrose', 'C12H22O11'],
-    ['glucose + galactose disaccharide', 'lactose', 'C12H22O11'],
-    ['glucose + glucose disaccharide, α(1→4)', 'maltose', 'C12H22O11'],
-    ['glucose + glucose disaccharide, β(1→4)', 'cellobiose', 'C12H22O11'],
-    ['glucose + glucose disaccharide, α(1→1)', 'trehalose', 'C12H22O11'],
+    ['α-D-Glcp-(1→2)-β-D-Fruf', 'sucrose', 'C12H22O11'],
+    ['β-D-Galp-(1→4)-D-Glcp', 'lactose', 'C12H22O11'],
+    ['α-D-Glcp-(1→4)-D-Glcp', 'maltose', 'C12H22O11'],
+    ['β-D-Glcp-(1→4)-D-Glcp', 'cellobiose', 'C12H22O11'],
+    ['α-D-Glcp-(1→1)-α-D-Glcp', 'trehalose', 'C12H22O11'],
   ],
   polysaccharides: [
-    ['plant storage glucose polymer with α(1→4)/α(1→6) linkages', 'starch', '(C6H10O5)n'],
-    ['linear α(1→4) glucose storage polymer', 'amylose', '(C6H10O5)n'],
-    ['branched plant storage glucan', 'amylopectin', '(C6H10O5)n'],
-    ['linear β(1→4) glucose structural polymer', 'cellulose', '(C6H10O5)n'],
-    ['animal storage branched glucose polymer', 'glycogen', '(C6H10O5)n'],
+    ['[→4)-α-D-Glcp-(1→]n with α-D-Glcp-(1→6) branches', 'starch', '(C6H10O5)n'],
+    ['[→4)-α-D-Glcp-(1→]n', 'amylose', '(C6H10O5)n'],
+    ['[→4)-α-D-Glcp-(1→]n with frequent α-D-Glcp-(1→6) branches', 'amylopectin', '(C6H10O5)n'],
+    ['[→4)-β-D-Glcp-(1→]n', 'cellulose', '(C6H10O5)n'],
+    ['[→4)-α-D-Glcp-(1→]n with very frequent α-D-Glcp-(1→6) branches', 'glycogen', '(C6H10O5)n'],
   ],
   lipids: [
     ['CH3(CH2)14COOH', 'hexadecanoic acid (palmitic acid)', 'C16H32O2'],
     ['CH3(CH2)16COOH', 'octadecanoic acid (stearic acid)', 'C18H36O2'],
     ['cis-CH3(CH2)7CH=CH(CH2)7COOH', '(9Z)-octadec-9-enoic acid (oleic acid)', 'C18H34O2'],
-    ['a triacylglycerol of glycerol and three palmitoyl groups', 'tripalmitin', 'C51H98O6'],
-    ['a triacylglycerol of glycerol and three stearoyl groups', 'tristearin', 'C57H110O6'],
+    ['CH2(OCOC15H31)-CH(OCOC15H31)-CH2(OCOC15H31)', 'tripalmitin', 'C51H98O6'],
+    ['CH2(OCOC17H35)-CH(OCOC17H35)-CH2(OCOC17H35)', 'tristearin', 'C57H110O6'],
   ],
   steroids: [
-    ['C27H46O sterol with a 3β-hydroxyl group', 'cholesterol', 'C27H46O'],
-    ['C21H28O5 adrenal corticosteroid', 'cortisone', 'C21H28O5'],
-    ['C19H28O2 androgen', 'testosterone', 'C19H28O2'],
-    ['C18H24O2 estrogen', 'estradiol', 'C18H24O2'],
-    ['C21H30O2 progestogen', 'progesterone', 'C21H30O2'],
+    ['gon-5-en-3β-ol nucleus; C17-(CH(CH3)CH2CH2CH(CH3)2); C27H46O', 'cholesterol', 'C27H46O'],
+    ['3,11,20-trioxopregn-4-en-17,21-diol; C21H28O5', 'cortisone', 'C21H28O5'],
+    ['17β-hydroxyandrost-4-en-3-one; C19H28O2', 'testosterone', 'C19H28O2'],
+    ['estra-1,3,5(10)-triene-3,17β-diol; C18H24O2', 'estradiol', 'C18H24O2'],
+    ['pregn-4-ene-3,20-dione; 17-acetyl side chain; C21H30O2', 'progesterone', 'C21H30O2'],
   ],
   terpenes: [
-    ['C10H16 acyclic monoterpene with two C=C bonds', 'myrcene', 'C10H16'],
-    ['C10H16 cyclic monoterpene found in citrus oil', 'limonene', 'C10H16'],
-    ['C10H16 bicyclic monoterpene', 'α-pinene', 'C10H16'],
-    ['C15H24 sesquiterpene hydrocarbon', 'farnesene', 'C15H24'],
-    ['C20H32 diterpene hydrocarbon', 'cembrene', 'C20H32'],
+    ['CH2=CH-C(=CH2)-CH2-CH2-CH=C(CH3)-CH3', 'myrcene', 'C10H16'],
+    ['1-methyl-4-(1-methylethenyl)cyclohex-1-ene', 'limonene', 'C10H16'],
+    ['2,6,6-trimethylbicyclo[3.1.1]hept-2-ene', 'α-pinene', 'C10H16'],
+    ['(3E,6E)-7,11-dimethyldodeca-1,3,6,10-tetraene', 'farnesene', 'C15H24'],
+    ['HOCH2CH=C(CH3)CH2CH2CH=C(CH3)CH2CH2CH=C(CH3)CH3', 'farnesol', 'C15H26O'],
   ],
   alkaloids: [
-    ['C8H10N4O2 methylxanthine in coffee', 'caffeine', 'C8H10N4O2'],
-    ['C17H19NO3 analgesic alkaloid', 'morphine', 'C17H19NO3'],
-    ['C10H14N2 tobacco alkaloid', 'nicotine', 'C10H14N2'],
-    ['C20H25N3O antimalarial alkaloid', 'quinine', 'C20H24N2O2'],
-    ['C21H22N2O2 tropane alkaloid', 'strychnine', 'C21H22N2O2'],
+    ['1,3,7-trimethylpurine-2,6-dione', 'caffeine', 'C8H10N4O2'],
+    ['(5α,6α)-7,8-didehydro-4,5-epoxy-17-methylmorphinan-3,6-diol', 'morphine', 'C17H19NO3'],
+    ['3-[(2S)-1-methylpyrrolidin-2-yl]pyridine', 'nicotine', 'C10H14N2'],
+    ['(R)-[(6-methoxyquinolin-4-yl)]-[(2S,4S,5R)-5-vinylquinuclidin-2-yl]methanol', 'quinine', 'C20H24N2O2'],
+    ['C6H5CH(OH)CH(CH3)NHCH3', 'ephedrine', 'C10H15NO'],
   ],
   crownEthers: [
-    ['18-membered ring with six O atoms', '18-crown-6', 'C12H24O6'],
-    ['15-membered ring with five O atoms', '15-crown-5', 'C10H20O5'],
-    ['12-membered ring with four O atoms', '12-crown-4', 'C8H16O4'],
-    ['21-membered ring with seven O atoms', '21-crown-7', 'C14H28O7'],
-    ['24-membered ring with eight O atoms', '24-crown-8', 'C16H32O8'],
+    ['cyclic –(CH2CH2–O)6– ring; C12H24O6', '18-crown-6', 'C12H24O6'],
+    ['cyclic –(CH2CH2–O)5– ring; C10H20O5', '15-crown-5', 'C10H20O5'],
+    ['cyclic –(CH2CH2–O)4– ring; C8H16O4', '12-crown-4', 'C8H16O4'],
+    ['cyclic –(CH2CH2–O)7– ring; C14H28O7', '21-crown-7', 'C14H28O7'],
+    ['cyclic –(CH2CH2–O)8– ring; C16H32O8', '24-crown-8', 'C16H32O8'],
   ],
   fullerene: [
-    ['spherical carbon allotrope with 60 carbon atoms', 'buckminsterfullerene (C60)', 'C60'],
-    ['ellipsoidal fullerene with 70 carbon atoms', 'fullerene C70', 'C70'],
-    ['closed-cage fullerene with 76 carbon atoms', 'fullerene C76', 'C76'],
-    ['closed-cage fullerene with 84 carbon atoms', 'fullerene C84', 'C84'],
-    ['single-walled cylindrical carbon nanostructure', 'carbon nanotube', 'Cn'],
+    ['C60⟨P12,H20⟩', 'buckminsterfullerene (C60)', 'C60'],
+    ['C70⟨P12,H25⟩', 'fullerene C70', 'C70'],
+    ['C76⟨P12,H26⟩', 'fullerene C76', 'C76'],
+    ['C84⟨P12,H30⟩', 'fullerene C84', 'C84'],
+    ['C(n,m)', 'carbon nanotube', 'Cn'],
   ],
 };
 
 const advancedPools = {
   peptides: makeDirectTextPool('peptides', [
-    ['Name the dipeptide Gly-Ala from its amino-acid residue sequence.', 'glycylalanine'],
-    ['Name the dipeptide Ala-Gly from its amino-acid residue sequence.', 'alanylglycine'],
-    ['Name the dipeptide Gly-Gly.', 'glycylglycine'],
-    ['Name the tripeptide Gly-Ala-Ser.', 'glycylalanylserine'],
-    ['Name the tripeptide Ala-Gly-Val.', 'alanylglycylvaline'],
-    ['How many peptide bonds are in a dipeptide?', '1'],
-    ['How many peptide bonds are in a tripeptide?', '2'],
-    ['What functional linkage joins amino-acid residues in a peptide?', 'amide bond', ['peptide bond']],
-    ['Which end of a peptide has the free amino group?', 'N-terminus', ['amino terminus']],
-    ['Which end of a peptide has the free carboxyl group?', 'C-terminus', ['carboxyl terminus']],
+    ['Name H2NCH2CONHCH(CH3)COOH.', 'glycylalanine'],
+    ['Name H2NCH(CH3)CONHCH2COOH.', 'alanylglycine'],
+    ['Name H2NCH2CONHCH2COOH.', 'glycylglycine'],
+    ['Name H2NCH2CONHCH(CH3)CONHCH(CH2OH)COOH.', 'glycylalanylserine'],
+    ['Name H2NCH(CH3)CONHCH2CONHCH(CH(CH3)2)COOH.', 'alanylglycylvaline'],
+    ['Name H2NCH(CH2SH)CONHCH2COOH.', 'cysteinylglycine'],
+    ['Name H2NCH2CONHCH(CH2OH)COOH.', 'glycylserine'],
+    ['Name H2NCH(CH3)CONHCH(CH3)COOH.', 'alanylalanine'],
+    ['Name H2NCH(CH2C6H5)CONHCH2COOH.', 'phenylalanylglycine'],
+    ['Name H2NCH2CONHCH(CH2COOH)COOH.', 'glycylaspartic acid'],
   ]),
   proteins: makeDirectTextPool('proteins', [
-    ['What is the amino-acid sequence level of a protein called?', 'primary structure'],
-    ['What common α-helical secondary structure is stabilized by backbone hydrogen bonds?', 'alpha helix', ['α-helix']],
-    ['What common extended secondary structure is stabilized by inter-strand hydrogen bonds?', 'beta sheet', ['β-sheet']],
-    ['What term describes the overall three-dimensional fold of one polypeptide chain?', 'tertiary structure'],
-    ['What term describes the assembly of multiple polypeptide subunits?', 'quaternary structure'],
-    ['Which peptide linkage is hydrolysed when a protein is broken into amino acids?', 'peptide bond'],
-    ['What is the amino-acid polymer that forms a protein called?', 'polypeptide'],
-    ['Which protein structural level is encoded directly by residue order?', 'primary structure'],
-    ['What is the principal class of monomers in proteins?', 'alpha-amino acids', ['amino acids']],
-    ['What process changes a protein fold without changing its amino-acid sequence?', 'denaturation'],
+    ['Name H2N-Gly-Ala-Ser-Val-COOH.', 'glycylalanylserylvaline'],
+    ['Name H2N-Ala-Gly-Leu-COOH.', 'alanylglycylleucine'],
+    ['Name H2N-Met-Gly-Ser-COOH.', 'methionylglycylserine'],
+    ['Name H2N-Phe-Gly-Ala-COOH.', 'phenylalanylglycylalanine'],
+    ['Name H2N-Val-Leu-Gly-COOH.', 'valylleucylglycine'],
+    ['Name H2N-Lys-Ala-Gly-COOH.', 'lysylalanylglycine'],
+    ['Name H2N-Ser-Thr-Gly-COOH.', 'serylthreonylglycine'],
+    ['Name H2N-Cys-Gly-Ala-COOH.', 'cysteinylglycylalanine'],
+    ['Name H2N-Asp-Gly-Val-COOH.', 'aspartylglycylvaline'],
+    ['Name H2N-Trp-Ala-Gly-COOH.', 'tryptophylalanylglycine'],
   ]),
   nucleosides: makeDirectTextPool('nucleosides', [
-    ['Name adenine linked to ribose.', 'adenosine'],
-    ['Name guanine linked to ribose.', 'guanosine'],
-    ['Name cytosine linked to ribose.', 'cytidine'],
-    ['Name uracil linked to ribose.', 'uridine'],
-    ['Name thymine linked to 2-deoxyribose.', 'thymidine', ['deoxythymidine']],
-    ['Which two components make a nucleoside?', 'nitrogenous base and pentose sugar'],
-    ['Does a nucleoside contain phosphate?', 'no'],
-    ['Name adenine linked to 2-deoxyribose.', '2-deoxyadenosine', ['deoxyadenosine']],
-    ['Name guanine linked to 2-deoxyribose.', '2-deoxyguanosine', ['deoxyguanosine']],
-    ['Name cytosine linked to 2-deoxyribose.', '2-deoxycytidine', ['deoxycytidine']],
+    ['Name adenine-N9-C1′-β-D-ribofuranoside.', 'adenosine'],
+    ['Name guanine-N9-C1′-β-D-ribofuranoside.', 'guanosine'],
+    ['Name cytosine-N1-C1′-β-D-ribofuranoside.', 'cytidine'],
+    ['Name uracil-N1-C1′-β-D-ribofuranoside.', 'uridine'],
+    ['Name thymine-N1-C1′-β-D-2-deoxyribofuranoside.', 'thymidine', ['deoxythymidine']],
+    ['Name adenine-N9-C1′-β-D-ribofuranoside with 2′-OCH3.', '2′-O-methyladenosine'],
+    ['Name 5-methylcytosine-N1-C1′-β-D-ribofuranoside.', '5-methylcytidine'],
+    ['Name adenine-N9-C1′-β-D-2-deoxyribofuranoside.', '2-deoxyadenosine', ['deoxyadenosine']],
+    ['Name guanine-N9-C1′-β-D-2-deoxyribofuranoside.', '2-deoxyguanosine', ['deoxyguanosine']],
+    ['Name cytosine-N1-C1′-β-D-2-deoxyribofuranoside.', '2-deoxycytidine', ['deoxycytidine']],
   ]),
   nucleotides: makeDirectTextPool('nucleotides', [
-    ['Name adenosine with one phosphate at the 5′ position.', 'adenosine 5′-monophosphate', ['AMP']],
-    ['Name adenosine with two phosphate groups.', 'adenosine diphosphate', ['ADP']],
-    ['Name adenosine with three phosphate groups.', 'adenosine triphosphate', ['ATP']],
-    ['Name guanosine with three phosphate groups.', 'guanosine triphosphate', ['GTP']],
-    ['Name cytidine with three phosphate groups.', 'cytidine triphosphate', ['CTP']],
-    ['Name uridine with three phosphate groups.', 'uridine triphosphate', ['UTP']],
-    ['Name 2′-deoxyadenosine 5′-monophosphate.', 'deoxyadenosine monophosphate', ['dAMP']],
-    ['Name 2′-deoxyguanosine 5′-monophosphate.', 'deoxyguanosine monophosphate', ['dGMP']],
-    ['What three components make a nucleotide?', 'nitrogenous base, pentose sugar, and phosphate'],
-    ['Which bond links phosphate to a nucleoside in a nucleotide?', 'phosphoester bond'],
+    ['Name adenine–N9–β-D-ribofuranose–5′-O-PO3H2.', 'adenosine 5′-monophosphate', ['AMP']],
+    ['Name adenine–N9–β-D-ribofuranose–5′-O-P(O)(OH)-O-P(O)(OH)2.', 'adenosine diphosphate', ['ADP']],
+    ['Name adenine–N9–β-D-ribofuranose–5′-O-P(O)(OH)-O-P(O)(OH)-O-P(O)(OH)2.', 'adenosine triphosphate', ['ATP']],
+    ['Name guanine–N9–β-D-ribofuranose–5′-triphosphate.', 'guanosine triphosphate', ['GTP']],
+    ['Name cytosine–N1–β-D-ribofuranose–5′-triphosphate.', 'cytidine triphosphate', ['CTP']],
+    ['Name uracil–N1–β-D-ribofuranose–5′-triphosphate.', 'uridine triphosphate', ['UTP']],
+    ['Name adenine–N9–β-D-2-deoxyribofuranose–5′-O-PO3H2.', 'deoxyadenosine monophosphate', ['dAMP']],
+    ['Name guanine–N9–β-D-2-deoxyribofuranose–5′-O-PO3H2.', 'deoxyguanosine monophosphate', ['dGMP']],
+    ['Name adenine–N9–β-D-ribofuranose–3′,5′-cyclic phosphate.', 'adenosine 3′,5′-cyclic monophosphate', ['cAMP']],
+    ['Name guanine–N9–β-D-ribofuranose–5′-O-PO3H2 (GMP).', 'guanosine 5′-monophosphate', ['GMP']],
   ]),
   nucleicAcids: makeDirectTextPool('nucleicAcids', [
-    ['Expand DNA.', 'deoxyribonucleic acid'],
-    ['Expand RNA.', 'ribonucleic acid'],
-    ['Which pentose occurs in DNA?', '2-deoxyribose', ['deoxyribose']],
-    ['Which pentose occurs in RNA?', 'ribose'],
-    ['Which base is present in RNA instead of thymine?', 'uracil'],
-    ['Which base is present in DNA instead of uracil?', 'thymine'],
-    ['What linkage joins nucleotides along a nucleic-acid backbone?', '3′-5′ phosphodiester bond', ['phosphodiester bond']],
-    ['Name the double-stranded nucleic acid that stores hereditary information.', 'DNA', ['deoxyribonucleic acid']],
-    ['Name the nucleic acid commonly involved in translation.', 'RNA', ['ribonucleic acid']],
-    ['Which two purines occur in DNA?', 'adenine and guanine'],
+    ['Name DNA 5′-d(ApTpGpCp)-3′.', 'DNA oligonucleotide d(ATGC)'],
+    ['Name DNA 5′-d(GpCpApTp)-3′.', 'DNA oligonucleotide d(GCAT)'],
+    ['Name DNA 5′-d(TpApApGpCp)-3′.', 'DNA oligonucleotide d(TAAGC)'],
+    ['Name RNA 5′-ApUpGpCp-3′.', 'RNA oligonucleotide AUGC'],
+    ['Name RNA 5′-GpCpUpAp-3′.', 'RNA oligonucleotide GCUA'],
+    ['Name RNA 5′-UpUpCpGpAp-3′.', 'RNA oligonucleotide UUCGA', ['UUCGA']],
+    ['Name the double strand 5′-d(ApTpGpCp)-3′ / 3′-d(TpApCpGp)-5′.', 'DNA duplex ATGC'],
+    ['Name the double strand 5′-d(GpCpApTp)-3′ / 3′-d(CpGpTpAp)-5′.', 'DNA duplex GCAT'],
+    ['Name RNA 5′-ApApApApAp-3′.', 'polyadenylic acid', ['poly(A)']],
+    ['Name RNA 5′-UpUpUpUpUp-3′.', 'polyuridylic acid', ['poly(U)']],
   ]),
   sourcePolymers: makeDirectTextPool('sourcePolymers', [
-    ['What natural polymer is obtained from latex of Hevea brasiliensis?', 'natural rubber', ['cis-1,4-polyisoprene']],
-    ['What polymer is obtained from cellulose pulp and regenerated as fibre?', 'rayon', ['regenerated cellulose']],
-    ['What protein fibre is obtained from silkworm cocoons?', 'silk fibroin', ['silk']],
-    ['What protein polymer is the principal component of wool?', 'keratin'],
-    ['What microbial polyester is produced for biodegradable plastics?', 'poly(3-hydroxybutyrate)', ['PHB']],
-    ['What polysaccharide is sourced from chitin deacetylation?', 'chitosan'],
-    ['What polysaccharide is commonly sourced from seaweed and used as a gel?', 'alginate'],
-    ['What natural polymer forms wood and plant cell walls with cellulose?', 'lignin'],
-    ['What polyamide is commercially known as Kevlar?', 'poly(p-phenylene terephthalamide)', ['PPTA', 'Kevlar']],
-    ['What polymer is made from natural isoprene units in rubber?', 'polyisoprene'],
+    ['–[CH2–C(CH3)=CH–CH2]n– (cis configuration)', 'natural rubber', ['cis-1,4-polyisoprene']],
+    ['–[→4)-β-D-Glcp-(1→]n–', 'rayon', ['regenerated cellulose']],
+    ['–[Gly-Ala-Gly-Ala]n–', 'silk fibroin', ['silk']],
+    ['–[Ala-Gly-Ser-Cys]n–', 'keratin'],
+    ['–[O–CH(CH3)–CH2–CO]n–', 'poly(3-hydroxybutyrate)', ['PHB']],
+    ['–[→4)-β-D-GlcN-(1→]n–', 'chitosan'],
+    ['–[β-D-ManA-(1→4)-α-L-GulA]n–', 'alginate'],
+    ['–[C9H10O2]n–', 'lignin'],
+    ['–[NH-p-C6H4-NH-CO-p-C6H4-CO]n–', 'poly(p-phenylene terephthalamide)', ['PPTA', 'Kevlar']],
+    ['–[→4)-α-D-Glcp-(1→]n–', 'amylose'],
   ]),
   spiro: makeDirectTextPool('spiro', [
-    ['Name the spiro compound with two cyclopentane rings sharing one carbon.', 'spiro[4.4]nonane'],
-    ['Name the spiro compound with cyclobutane and cyclopentane rings sharing one carbon.', 'spiro[3.4]octane'],
-    ['Name the spiro compound with two cyclobutane rings sharing one carbon.', 'spiro[3.3]heptane'],
-    ['Name the spiro compound with cyclopropane and cyclobutane rings sharing one carbon.', 'spiro[2.3]hexane'],
-    ['Name the spiro compound with cyclopentane and cyclohexane rings sharing one carbon.', 'spiro[4.5]decane'],
-    ['How many atoms are in the parent framework of spiro[4.4]nonane?', '9'],
-    ['How many rings are present in a spiro[3.3]heptane framework?', '2'],
-    ['How many atoms are shared by the two rings in a spiro compound?', '1'],
-    ['What is the characteristic shared atom called in a spiro system?', 'spiro atom'],
-    ['Name the spiro compound with [3.5] ring sizes.', 'spiro[3.5]nonane'],
+    ['C1CCC2(C1)CCCC2', 'spiro[4.4]nonane'],
+    ['C1CC2(C1)CCCC2', 'spiro[3.4]octane'],
+    ['C1CC2(C1)CCC2', 'spiro[3.3]heptane'],
+    ['C1C2(C1)CCC2', 'spiro[2.3]hexane'],
+    ['C1CCC2(C1)CCCCC2', 'spiro[4.5]decane'],
+    ['C1C2(C1)CCCCC2', 'spiro[2.5]octane'],
+    ['C1CC2(C1)CCCCC2', 'spiro[3.5]nonane'],
+    ['C1C2(C1)CCCC2', 'spiro[2.4]heptane'],
+    ['C1CCCC2(C1)CCCCC2', 'spiro[5.5]undecane'],
+    ['C1CCCC2(C1)CCCCCC2', 'spiro[5.6]dodecane'],
   ]),
   bridged: makeDirectTextPool('bridged', [
-    ['Name the bicyclic framework with bridge lengths 2,2,1.', 'bicyclo[2.2.1]heptane', ['norbornane']],
-    ['Name the bicyclic framework with bridge lengths 2,2,2.', 'bicyclo[2.2.2]octane'],
-    ['Name the bicyclic framework with bridge lengths 3,2,1.', 'bicyclo[3.2.1]octane'],
-    ['Name the bicyclic framework with bridge lengths 3,2,2.', 'bicyclo[3.2.2]nonane'],
-    ['Name the bicyclic framework with bridge lengths 3,3,1.', 'bicyclo[3.3.1]nonane'],
-    ['Name the bicyclic framework with bridge lengths 3,3,2.', 'bicyclo[3.3.2]decane'],
-    ['How many bridge paths are specified by bicyclo[a.b.c] nomenclature?', '3'],
-    ['What atom count is implied by bicyclo[2.2.1]?', '7'],
-    ['What atom count is implied by bicyclo[2.2.2]?', '8'],
-    ['What is the longest bridge in bicyclo[3.2.1]octane?', '3 atoms'],
+    ['C1CC2CCC1C2', 'bicyclo[2.2.1]heptane', ['norbornane']],
+    ['C1CC2CCC1CC2', 'bicyclo[2.2.2]octane'],
+    ['C1CCC2CCC1C2', 'bicyclo[3.2.1]octane'],
+    ['C1CCC2CCC1CC2', 'bicyclo[3.2.2]nonane'],
+    ['C1CCC2CCCC1CC2', 'bicyclo[3.3.1]nonane'],
+    ['C1CCC2CCC1CCC2', 'bicyclo[3.3.2]decane'],
+    ['C1CCCC2CCC1C2', 'bicyclo[4.2.1]nonane'],
+    ['C1CCCC2CCCC1C2', 'bicyclo[4.3.1]decane'],
+    ['C1CCCC2CCCC1CC2', 'bicyclo[4.3.2]undecane'],
+    ['C1CCCC2CCCC1CCC2', 'bicyclo[4.4.2]dodecane'],
   ]),
   cyclophanes: makeDirectTextPool('cyclophanes', [
-    ['What is the standard name for two para-phenylene rings connected by two ethylene bridges?', '[2.2]paracyclophane'],
-    ['Name the cyclophane with two ethylene bridges between para phenylene rings.', '[2.2]paracyclophane'],
-    ['What aromatic units are linked in a paracyclophane?', 'para-disubstituted benzene rings'],
-    ['How many carbon atoms are in the two ethylene bridges of [2.2]paracyclophane?', '4'],
-    ['What does the first number in [2.2]paracyclophane denote?', 'bridge length in atoms'],
-    ['What type of system has aromatic rings held face-to-face by bridges?', 'cyclophane'],
-    ['Name the [2.2]cyclophane with meta-linked benzene rings.', '[2.2]metacyclophane'],
-    ['How many benzene rings occur in [2.2]paracyclophane?', '2'],
-    ['What kind of structural constraint is characteristic of cyclophanes?', 'bridged aromatic ring arrangement'],
-    ['Which locant descriptor in paracyclophane indicates para substitution?', 'para', ['4,4′']],
+    ['[p-C6H4-(CH2)2]2', '[2.2]paracyclophane'],
+    ['[CH3-p-C6H3-(CH2)2]2', '4,4′-dimethyl[2.2]paracyclophane'],
+    ['Name [m-C6H4-(CH2)2]2.', '[2.2]metacyclophane'],
+    ['Name [p-C6H4-(CH2)3]2.', '[3.3]paracyclophane'],
+    ['[p-C6H4-(CH2)2]2-(CH2)3', '[2.2.3]paracyclophane'],
+    ['Name [m-C6H4-(CH2)3]2.', '[3.3]metacyclophane'],
+    ['Name [p-C6H4-(CH2)4]2.', '[4.4]paracyclophane'],
+    ['Name [o-C6H4-(CH2)2]2.', '[2.2]orthocyclophane'],
+    ['[p-C6H4-(CH2)2][p-C6H4-(CH2)3]', '[2.3]paracyclophane'],
+    ['[4-Br-p-C6H3-(CH2)2]2', '4,4′-dibromo[2.2]paracyclophane'],
   ]),
   cryptands: makeDirectTextPool('cryptands', [
-    ['Name the bicyclic cryptand with three ethyleneoxy bridges and two nitrogen bridgeheads.', '[2.2.2]cryptand'],
-    ['What is the common name for [2.2.2]cryptand?', 'cryptand 222'],
-    ['How many donor atoms are present in [2.2.2]cryptand?', '6'],
-    ['How many nitrogen bridgeheads occur in a typical cryptand?', '2'],
-    ['What kind of ion is commonly encapsulated by cryptand 222?', 'alkali-metal cation'],
-    ['Which cryptand has bridge lengths 2,1,1?', '[2.1.1]cryptand'],
-    ['Which cryptand has bridge lengths 2,2,1?', '[2.2.1]cryptand'],
-    ['What is the characteristic binding topology of a cryptand?', 'three-dimensional cage'],
-    ['How many bridges connect the two bridgehead nitrogens in cryptands?', '3'],
-    ['Which ligand class forms inclusion complexes by enclosing a guest ion?', 'cryptand'],
+    ['N[(CH2CH2O)2]3N', '[2.2.2]cryptand'],
+    ['N[(CH2CH2O)3]2[(CH2CH2O)2]N', '[3.3.2]cryptand'],
+    ['N[(CH2CH2O)2][(CH2CH2O)1]2N', '[2.1.1]cryptand'],
+    ['N[(CH2CH2O)2]2[(CH2CH2O)1]N', '[2.2.1]cryptand'],
+    ['N[(CH2CH2O)3]3N', '[3.3.3]cryptand'],
+    ['N[(CH2CH2O)4]2[(CH2CH2O)2]N', '[4.4.2]cryptand'],
+    ['N[(CH2CH2O)4]3N', '[4.4.4]cryptand'],
+    ['N[(CH2CH2O)1]2[(CH2CH2O)2]N', '[1.1.2]cryptand'],
+    ['N[(CH2CH2O)2][(CH2CH2O)1][(CH2CH2O)2]N', '[2.1.2]cryptand'],
+    ['N[(CH2CH2O)3][(CH2CH2O)2]2N', '[3.2.2]cryptand'],
   ]),
   coordinationComplexes: makeDirectTextPool('coordinationComplexes', [
     ['Name [Co(NH3)6]Cl3.', 'hexaamminecobalt(III) chloride'],
@@ -1017,9 +1025,9 @@ const advancedPools = {
     ['Name [Pt(NH3)2Cl2].', 'diamminedichloridoplatinum(II)'],
     ['Name [Cr(H2O)6]Cl3.', 'hexaaquachromium(III) chloride'],
     ['Name Na2[Zn(OH)4].', 'sodium tetrahydroxidozincate(II)'],
-    ['What is the oxidation state of cobalt in [Co(NH3)6]Cl3?', '+3'],
-    ['What is the coordination number of silver in [Ag(NH3)2]+?', '2'],
-    ['What is the ligand name used for NH3 in coordination nomenclature?', 'ammine'],
+    ['Name [Co(NH3)5Cl]Cl2.', 'pentaamminechloridocobalt(III) chloride'],
+    ['Name [Ni(H2O)6]Cl2.', 'hexaaquanickel(II) chloride'],
+    ['Name K2[PtCl6].', 'potassium hexachloridoplatinate(IV)'],
   ]),
   organometallicClusters: makeDirectTextPool('organometallicClusters', [
     ['Name Fe2(CO)9.', 'nonacarbonyldiiron(0)'],
@@ -1027,11 +1035,11 @@ const advancedPools = {
     ['Name Co2(CO)8.', 'octacarbonyldicobalt(0)'],
     ['Name Ru3(CO)12.', 'triruthenium dodecacarbonyl'],
     ['Name Os3(CO)12.', 'triosmium dodecacarbonyl'],
-    ['How many metal atoms are in Fe2(CO)9?', '2'],
-    ['How many carbonyl ligands are in Mn2(CO)10?', '10'],
-    ['Which ligand bridges metal centers in many metal carbonyl clusters?', 'carbonyl'],
-    ['What is the nuclearity of Ru3(CO)12?', '3'],
-    ['What ligand formula does CO represent in metal carbonyl clusters?', 'carbon monoxide', ['CO']],
+    ['Name Fe3(CO)12.', 'triiron dodecacarbonyl'],
+    ['Name [Rh4(CO)12].', 'tetrarhodium dodecacarbonyl'],
+    ['Name [Rh6(CO)16].', 'hexarhodium hexadecacarbonyl'],
+    ['Name [Ir4(CO)12].', 'tetrairidium dodecacarbonyl'],
+    ['Name Ru6C(CO)17.', 'hexaruthenium carbido heptadecacarbonyl'],
   ]),
   polyoxometalates: makeDirectTextPool('polyoxometalates', [
     ['Name [PW12O40]3−.', 'phosphotungstate', ['Keggin phosphotungstate']],
@@ -1039,11 +1047,11 @@ const advancedPools = {
     ['Name [SiW12O40]4−.', 'silicotungstate', ['Keggin silicotungstate']],
     ['Name [SiMo12O40]4−.', 'silicomolybdate', ['Keggin silicomolybdate']],
     ['Name [V10O28]6−.', 'decavanadate'],
-    ['What is the central heteroatom in [PW12O40]3−?', 'phosphorus'],
-    ['How many tungsten atoms occur in [PW12O40]3−?', '12'],
-    ['What structural family does [PW12O40]3− belong to?', 'Keggin ion'],
-    ['What metal is present in decavanadate?', 'vanadium'],
-    ['Which broad class includes discrete metal-oxide anions such as [Mo6O19]2−?', 'polyoxometalate'],
+    ['Name [Mo6O19]2−.', 'hexamolybdate'],
+    ['Name [W6O19]2−.', 'hexatungstate'],
+    ['Name [Nb6O19]8−.', 'hexaniobate'],
+    ['Name [Ta6O19]8−.', 'hexatantalate'],
+    ['Name [H2W12O42]10−.', 'paratungstate'],
   ]),
 };
 
@@ -1056,16 +1064,16 @@ leafExamples.additionPolymer = [
 ];
 
 const structurePolymerPool = makeDirectTextPool('structurePolymers', [
-  ['Name the polymer with repeat unit –[CH2–CH2]n–.', 'poly(ethene)', ['polyethylene']],
-  ['Name the polymer with repeat unit –[CH2–CH(CH3)]n–.', 'poly(propene)', ['polypropylene']],
-  ['Name the polymer with repeat unit –[CH2–CHCl]n–.', 'poly(chloroethene)', ['PVC', 'polyvinyl chloride']],
-  ['Name the polymer with repeat unit –[CF2–CF2]n–.', 'poly(tetrafluoroethene)', ['PTFE']],
-  ['Name the polymer with repeat unit –[CH2–CH(C6H5)]n–.', 'poly(phenylethene)', ['polystyrene']],
-  ['Name the polymer with repeat unit –[CH2–C(CH3)(COOCH3)]n–.', 'poly(methyl 2-methylprop-2-enoate)', ['PMMA']],
-  ['Name the polymer with repeat unit –[CH2–CH(CN)]n–.', 'poly(acrylonitrile)', ['PAN']],
-  ['Name the polymer with repeat unit –[CH2–CH(OCOCH3)]n–.', 'poly(vinyl acetate)'],
-  ['Name the polymer with repeat unit –[CH2–CH(CH2CH3)]n–.', 'poly(but-1-ene)'],
-  ['Name the polymer with repeat unit –[CH2–CH(CH2Cl)]n–.', 'poly(allyl chloride)'],
+  ['Name –[CH2–CH2]n–.', 'poly(ethene)', ['polyethylene']],
+  ['Name –[CH2–CH(CH3)]n–.', 'poly(propene)', ['polypropylene']],
+  ['Name –[CH2–CHCl]n–.', 'poly(chloroethene)', ['PVC', 'polyvinyl chloride']],
+  ['Name –[CF2–CF2]n–.', 'poly(tetrafluoroethene)', ['PTFE']],
+  ['Name –[CH2–CH(C6H5)]n–.', 'poly(phenylethene)', ['polystyrene']],
+  ['Name –[CH2–C(CH3)(COOCH3)]n–.', 'poly(methyl 2-methylprop-2-enoate)', ['PMMA']],
+  ['Name –[CH2–CH(CN)]n–.', 'poly(acrylonitrile)', ['PAN']],
+  ['Name –[CH2–CH(OCOCH3)]n–.', 'poly(vinyl acetate)'],
+  ['Name –[CH2–CH(CH2CH3)]n–.', 'poly(but-1-ene)'],
+  ['Name –[CH2–CH(CH2Cl)]n–.', 'poly(allyl chloride)'],
 ]);
 
 const bankSources = {
@@ -1080,9 +1088,21 @@ Object.entries(bankSources).forEach(([leaf, source]) => {
   questionBank[leaf] = questionBank[source].map((item) => ({ ...item, family: leaf }));
 });
 Object.entries(leafExamples).forEach(([leaf, examples]) => {
-  questionBank[leaf] = makePairedTextPool(leaf, examples);
+  questionBank[leaf] = makePairedTextPool(leaf, examples).map((item, index) => ({
+    ...item,
+    diagram: examples[Math.floor(index / 2)][0],
+  }));
 });
-Object.assign(questionBank, advancedPools, { structurePolymers: structurePolymerPool });
+Object.entries(advancedPools).forEach(([family, pool]) => {
+  questionBank[family] = pool.map((item) => ({
+    ...item,
+    diagram: item.prompt.replace(/^Name\s*/, '').replace(/\.$/, ''),
+  }));
+});
+questionBank.structurePolymers = structurePolymerPool.map((item) => ({
+  ...item,
+  diagram: item.prompt.replace(/^Name\s*/, '').replace(/\.$/, ''),
+}));
 
 const practiceTaxonomy = [
   { group: 'Hydrocarbons', subgroups: [
@@ -1160,7 +1180,7 @@ practiceTaxonomy.forEach(({ subgroups }) => {
     if (new Set(exerciseKeys).size !== exerciseKeys.length) {
       throw new Error(`Practice set "${family}" contains duplicate exercises.`);
     }
-    if (pool.some((item) => !item.name || !item.promptType && (!item.atoms.length || !Array.isArray(item.bonds)))) {
+    if (pool.some((item) => !item.name || item.promptType === 'text' && !item.diagram || !item.promptType && (!item.atoms.length || !Array.isArray(item.bonds)))) {
       throw new Error(`Practice set "${family}" contains an incomplete question.`);
     }
   }));
@@ -1305,16 +1325,188 @@ function shuffle(items) {
   return [...items].sort(() => Math.random() - 0.5);
 }
 
+function parseLineNotation(value) {
+  if (/\s/.test(value)) return null;
+  const atoms = [];
+  const bonds = [];
+  const branches = [];
+  const ringClosures = new Map();
+  let currentAtom = null;
+  let bondOrder = 1;
+  let index = 0;
+
+  while (index < value.length) {
+    const character = value[index];
+    if (character === '(') {
+      branches.push(currentAtom);
+      index += 1;
+      continue;
+    }
+    if (character === ')') {
+      currentAtom = branches.pop();
+      if (currentAtom === undefined) return null;
+      index += 1;
+      continue;
+    }
+    if (character === '=' || character === '#') {
+      bondOrder = character === '=' ? 2 : 3;
+      index += 1;
+      continue;
+    }
+    if (character === '-') {
+      bondOrder = 1;
+      index += 1;
+      continue;
+    }
+    if (/\d/.test(character)) {
+      if (currentAtom === null) return null;
+      if (ringClosures.has(character)) {
+        const closure = ringClosures.get(character);
+        bonds.push({ a: closure.atom, b: currentAtom, order: bondOrder === 1 ? closure.order : bondOrder });
+        ringClosures.delete(character);
+      } else {
+        ringClosures.set(character, { atom: currentAtom, order: bondOrder });
+      }
+      bondOrder = 1;
+      index += 1;
+      continue;
+    }
+
+    let element;
+    if (character === '[') {
+      const closeIndex = value.indexOf(']', index + 1);
+      if (closeIndex < 0) return null;
+      element = value.slice(index + 1, closeIndex);
+      index = closeIndex + 1;
+    } else if (/[A-Z]/.test(character)) {
+      element = character;
+      index += 1;
+      if (index < value.length && /[a-z]/.test(value[index])) {
+        element += value[index];
+        index += 1;
+      }
+      if (element === 'H') return null;
+    } else if (/[cnosp]/.test(character)) {
+      element = character;
+      index += 1;
+    } else {
+      return null;
+    }
+
+    const atomIndex = atoms.length;
+    atoms.push({ element, aromatic: element === element.toLowerCase() });
+    if (currentAtom !== null) {
+      const aromaticBond = bondOrder === 1 && atoms[currentAtom].aromatic && atoms[atomIndex].aromatic;
+      bonds.push({ a: currentAtom, b: atomIndex, order: aromaticBond ? 1.5 : bondOrder });
+    }
+    currentAtom = atomIndex;
+    bondOrder = 1;
+  }
+
+  if (!atoms.length || ringClosures.size || branches.length || bonds.length < atoms.length - 1) return null;
+  return { atoms, bonds };
+}
+
+function drawLineNotation(item, notation, category) {
+  const structure = parseLineNotation(notation);
+  if (!structure) return false;
+  const { atoms, bonds } = structure;
+  const positions = atoms.map((_, index) => {
+    const angle = (2 * Math.PI * index) / atoms.length - Math.PI / 2;
+    const radius = Math.max(65, Math.min(180, atoms.length * 10));
+    return { x: 500 + radius * Math.cos(angle), y: 270 + radius * Math.sin(angle) };
+  });
+
+  for (let iteration = 0; iteration < 120; iteration += 1) {
+    const forces = positions.map(() => ({ x: 0, y: 0 }));
+    positions.forEach((position, firstIndex) => {
+      positions.forEach((other, secondIndex) => {
+        if (firstIndex === secondIndex) return;
+        const dx = position.x - other.x;
+        const dy = position.y - other.y;
+        const distanceSquared = Math.max(100, (dx * dx) + (dy * dy));
+        const scale = 950 / distanceSquared;
+        forces[firstIndex].x += dx * scale;
+        forces[firstIndex].y += dy * scale;
+      });
+    });
+    bonds.forEach((bond) => {
+      const first = positions[bond.a];
+      const second = positions[bond.b];
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const distance = Math.max(1, Math.hypot(dx, dy));
+      const scale = (distance - 76) * 0.012;
+      forces[bond.a].x += dx * scale;
+      forces[bond.a].y += dy * scale;
+      forces[bond.b].x -= dx * scale;
+      forces[bond.b].y -= dy * scale;
+    });
+    positions.forEach((position, atomIndex) => {
+      position.x += Math.max(-3, Math.min(3, forces[atomIndex].x));
+      position.y += Math.max(-3, Math.min(3, forces[atomIndex].y));
+    });
+  }
+
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  diagram.replaceChildren();
+  const bondGroup = document.createElementNS(svgNamespace, 'g');
+  bondGroup.setAttribute('class', 'skeletal-name-bonds');
+  bonds.forEach((bond) => {
+    const first = positions[bond.a];
+    const second = positions[bond.b];
+    const dx = second.x - first.x;
+    const dy = second.y - first.y;
+    const length = Math.max(1, Math.hypot(dx, dy));
+    const offsetX = (-dy / length) * 4;
+    const offsetY = (dx / length) * 4;
+    const lineCount = bond.order === 1.5 ? 2 : bond.order;
+    for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
+      const offset = lineIndex - ((lineCount - 1) / 2);
+      const shortening = bond.order === 1.5 && lineIndex === 1 ? 0.16 : 0;
+      const line = document.createElementNS(svgNamespace, 'line');
+      line.setAttribute('x1', String(first.x + (dx * shortening) + (offsetX * offset)));
+      line.setAttribute('y1', String(first.y + (dy * shortening) + (offsetY * offset)));
+      line.setAttribute('x2', String(second.x - (dx * shortening) + (offsetX * offset)));
+      line.setAttribute('y2', String(second.y - (dy * shortening) + (offsetY * offset)));
+      bondGroup.append(line);
+    }
+  });
+  diagram.append(bondGroup);
+  atoms.forEach((atom, atomIndex) => {
+    if (atom.element === 'C' || atom.element === 'c') return;
+    const label = document.createElementNS(svgNamespace, 'text');
+    label.setAttribute('class', 'skeletal-name-label');
+    label.setAttribute('x', String(positions[atomIndex].x));
+    label.setAttribute('y', String(positions[atomIndex].y + 5));
+    label.textContent = atom.element.replace(/^([a-z])/, (letter) => letter.toUpperCase());
+    diagram.append(label);
+  });
+  const padding = 70;
+  const minX = Math.min(...positions.map((position) => position.x)) - padding;
+  const maxX = Math.max(...positions.map((position) => position.x)) + padding;
+  const minY = Math.min(...positions.map((position) => position.y)) - padding;
+  const maxY = Math.max(...positions.map((position) => position.y)) + padding;
+  diagramBaseViewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  updateDiagramZoom();
+  diagram.setAttribute('aria-label', `Skeletal structural diagram for ${category}: ${notation}`);
+  diagramViewHint.textContent = 'Skeletal structure · press Tab to draw your answer';
+  return true;
+}
+
 function drawQuestion(item) {
   const category = categoryNames[item.family].toLowerCase();
   const article = /^[aeiou]/.test(category) ? 'an' : 'a';
   document.querySelector('#question-category').textContent = categoryNames[item.family];
   if (item.promptType === 'text') {
-    const words = item.prompt.split(/\s+/);
+    const notation = item.diagram ?? item.prompt;
+    if (drawLineNotation(item, notation, category)) return;
+    const displayNotation = notation.replace(/[0-9]/g, (digit) => '₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);
+    const words = displayNotation.split(/\s+/);
     const lines = [];
     let line = '';
     words.forEach((word) => {
-      if (line && `${line} ${word}`.length > 44) {
+      if (line && `${line} ${word}`.length > 38) {
         lines.push(line);
         line = word;
       } else {
@@ -1322,13 +1514,23 @@ function drawQuestion(item) {
       }
     });
     if (line) lines.push(line);
-    const text = lines.map((value, index) =>
-      `<tspan x="500" dy="${index === 0 ? 0 : 42}">${value}</tspan>`).join('');
-    diagram.innerHTML = `<text class="skeletal-name-label nomenclature-prompt" x="500" y="${270 - ((lines.length - 1) * 21)}">${text}</text>`;
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('class', 'skeletal-name-label nomenclature-prompt');
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('x', '500');
+    text.setAttribute('y', String(270 - ((lines.length - 1) * 21)));
+    lines.forEach((value, index) => {
+      const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      span.setAttribute('x', '500');
+      if (index > 0) span.setAttribute('dy', '42');
+      span.textContent = value;
+      text.append(span);
+    });
+    diagram.replaceChildren(text);
     diagramBaseViewBox = { x: 20, y: 70, width: 960, height: 400 };
     updateDiagramZoom();
-    diagram.setAttribute('aria-label', `${categoryNames[item.family]} question: ${item.prompt}`);
-    diagramViewHint.textContent = 'Text or formula prompt · answer in the field below';
+    diagram.setAttribute('aria-label', `${categoryNames[item.family]} structural representation: ${notation}`);
+    diagramViewHint.textContent = 'Displayed structural formula · enter the compound name or identity';
     return;
   }
   const segments = item.bonds.map((bond) => {
@@ -1428,11 +1630,15 @@ function nextQuestion() {
   feedback.textContent = '';
   feedback.className = 'feedback';
   note.textContent = current.promptType === 'text'
-    ? 'Enter the requested name, formula, oxidation state, or nomenclature term.'
+    ? current.answerKind === 'formula'
+      ? 'Read the displayed structure and enter its molecular formula.'
+      : 'Identify the compound or chemical species represented in the diagram.'
     : current.family === 'multiplicativePrefixes'
     ? 'Repeated groups: di- = 2, tri- = 3; repeated double bonds use -diene, -triene, or -tetraene. Include every locant.'
     : 'Identify the parent chain, number it, then build the name.';
-  answerEntry.placeholder = current.promptType === 'text' ? 'Type your answer' : 'e.g. 3-methylbut-1-ene';
+  answerEntry.placeholder = current.promptType === 'text'
+    ? current.answerKind === 'formula' ? 'Enter the molecular formula' : 'Enter the name or identity'
+    : 'e.g. 3-methylbut-1-ene';
   answerEntry.value = '';
   locked = false;
   answeredThisRound = false;
@@ -2152,7 +2358,7 @@ function toggleQuestionView() {
     answerForm.hidden = false;
     atomCountForm.hidden = true;
     drawingView.hidden = true;
-    diagramViewHint.textContent = 'Text or formula prompt · answer in the field below';
+    diagramViewHint.textContent = 'Displayed structural formula · answer in the field below';
     answerEntry.focus();
     return;
   }
