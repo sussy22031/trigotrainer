@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dihydro-Pyran Nomenclature & Double Bond Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glow-active {
+            filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.6));
+        }
+        .glow-error {
+            filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-slate-950 text-slate-100">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    Dihydro-Pyran Simulator
+                    <span class="text-xs bg-emerald-500/20 text-emerald-300 font-medium px-2 py-0.5 rounded-full border border-emerald-500/30">IUPAC Interactive Lab</span>
+                </h1>
+                <p class="text-xs text-slate-400">Explore double bond shifting, locant priority, and hydro-additions in oxine derivatives</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Double Bond</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Added Hydrogen</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> Indicated H (sp³)</span>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Controls & Canvas (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Canvas Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col items-center">
+                <div class="absolute top-4 left-4 flex items-center gap-2">
+                    <span id="validity-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Valid Addition
+                    </span>
+                </div>
+
+                <div class="absolute top-4 right-4 flex gap-2">
+                    <button id="reset-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Reset
+                    </button>
+                </div>
+
+                <!-- SVG Canvas Container -->
+                <div id="svg-container" class="w-full max-w-[380px] aspect-square my-2 flex items-center justify-center">
+                    <!-- SVG generated via JS -->
+                </div>
+
+                <!-- IUPAC Name Result Box -->
+                <div class="w-full mt-2 bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-center">
+                    <div class="text-xs uppercase tracking-wider text-slate-500 font-medium mb-1">Systematic IUPAC Name</div>
+                    <div id="iupac-name-display" class="text-2xl sm:text-3xl font-mono font-bold text-emerald-400 tracking-wide">
+                        3,4-dihydro-2H-pyran
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
+                <h2 class="text-base font-semibold text-slate-200 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    Nomenclature Controls
+                </h2>
+
+                <!-- Parent Frame Select -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">1. Select Parent Frame</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="parent-2h-btn" class="py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-emerald-500/10 border-emerald-500 text-emerald-300">
+                            <span>2H-Pyran Frame</span>
+                            <span class="text-[10px] text-slate-400 font-mono font-normal">Native: C3=C4, C5=C6</span>
+                        </button>
+                        <button id="parent-4h-btn" class="py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600">
+                            <span>4H-Pyran Frame</span>
+                            <span class="text-[10px] text-slate-400 font-mono font-normal">Native: C2=C3, C5=C6</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hydro Sliders -->
+                <div class="space-y-5 border-t border-slate-800 pt-5">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">2. Add Hydrogens (Dihydro Positions)</label>
+                    
+                    <!-- H1 Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-slate-300 font-medium">Hydrogen 1 Locant:</span>
+                            <span id="h1-val-display" class="font-mono text-sm px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">C3</span>
+                        </div>
+                        <input id="h1-slider" type="range" min="2" max="6" value="3" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1 px-1">
+                            <span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span>
+                        </div>
+                    </div>
+
+                    <!-- H2 Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-slate-300 font-medium">Hydrogen 2 Locant:</span>
+                            <span id="h2-val-display" class="font-mono text-sm px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">C4</span>
+                        </div>
+                        <input id="h2-slider" type="range" min="2" max="6" value="4" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1 px-1">
+                            <span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Reaction Logic & Educational Breakdown (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- Reaction Logic Breakdown -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                <h2 class="text-base font-semibold text-slate-200 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Mechanistic & Addition Analysis
+                </h2>
+
+                <div id="addition-type-card" class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="text-xs uppercase tracking-wider text-slate-500 font-medium">Addition Classification</div>
+                    <div id="addition-type-title" class="text-lg font-semibold text-amber-400 mt-1">1,2-Addition (Adjacent Saturation)</div>
+                    <p id="addition-type-desc" class="text-xs text-slate-300 leading-relaxed mt-1">
+                        Hydrogens added to adjacent double-bonded carbons. One double bond is completely saturated without shifting remaining bonds.
+                    </p>
+                </div>
+
+                <!-- Double Bond Shift Info -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-slate-500 font-medium">Double Bond Status</div>
+                    <div class="flex justify-between items-center text-xs border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400">Parent Double Bonds:</span>
+                        <span id="parent-bonds-text" class="font-mono text-slate-200">C3=C4, C5=C6</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400">Saturated Positions:</span>
+                        <span id="saturated-pos-text" class="font-mono text-amber-300">C2 (sp³), C3, C4</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Remaining Double Bond:</span>
+                        <span id="remaining-bond-text" class="font-mono text-emerald-400 font-bold">C5=C6 (Renumbered C2=C3)</span>
+                    </div>
+                </div>
+
+                <!-- Traversal Comparison Table -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-slate-500 font-medium mb-2">IUPAC Numbering Traversal Comparison</div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                            <div class="text-[10px] text-slate-500 uppercase">Clockwise Set</div>
+                            <div id="clockwise-set" class="font-mono text-slate-300 font-semibold mt-0.5">3,4-dihydro</div>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                            <div class="text-[10px] text-slate-500 uppercase">Counter-Clockwise</div>
+                            <div id="counter-set" class="font-mono text-slate-400 font-semibold mt-0.5">5,6-dihydro</div>
+                        </div>
+                    </div>
+                    <p id="traversal-explanation" class="text-[11px] text-slate-400 leading-normal pt-1">
+                        Clockwise set (3,4) is chosen over (5,6) because 3 &lt; 5 at first point of difference.
+                    </p>
+                </div>
+            </div>
+
+            <!-- IUPAC Cheat Sheet Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
+                <h3 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    IUPAC Heterocyclic Priority Rules
+                </h3>
+                <ol class="text-xs text-slate-400 space-y-2 list-decimal list-inside leading-relaxed">
+                    <li><strong class="text-slate-200">Heteroatom Priority:</strong> Oxygen is always assigned position <strong>O1</strong>.</li>
+                    <li><strong class="text-slate-200">Indicated Hydrogen ($2H$ vs $4H$):</strong> Requires a saturated $\text{sp}^3$ center. $2H$ is preferred over $4H$ due to lower locant ($2 < 4$).</li>
+                    <li><strong class="text-slate-200">Hydro Prefixes:</strong> Lowest set of hydro locants at first point of difference (e.g., $3,4 < 5,6$ and $3,6 < 4,5$).</li>
+                    <li><strong class="text-slate-200">Substituents:</strong> Evaluated last after fixing the frame numbering.</li>
+                </ol>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const state = {
+            parent: '2H', // '2H' or '4H'
+            h1: 3,
+            h2: 4,
+        };
+
+        // DOM Elements
+        const parent2hBtn = document.getElementById('parent-2h-btn');
+        const parent4hBtn = document.getElementById('parent-4h-btn');
+        const h1Slider = document.getElementById('h1-slider');
+        const h2Slider = document.getElementById('h2-slider');
+        const h1ValDisplay = document.getElementById('h1-val-display');
+        const h2ValDisplay = document.getElementById('h2-val-display');
+        const iupacDisplay = document.getElementById('iupac-name-display');
+        const svgContainer = document.getElementById('svg-container');
+        const validityBadge = document.getElementById('validity-badge');
+        const resetBtn = document.getElementById('reset-btn');
+
+        const additionTypeTitle = document.getElementById('addition-type-title');
+        const additionTypeDesc = document.getElementById('addition-type-desc');
+        const parentBondsText = document.getElementById('parent-bonds-text');
+        const saturatedPosText = document.getElementById('saturated-pos-text');
+        const remainingBondText = document.getElementById('remaining-bond-text');
+        const clockwiseSet = document.getElementById('clockwise-set');
+        const counterSet = document.getElementById('counter-set');
+        const traversalExp = document.getElementById('traversal-explanation');
+
+        parent2hBtn.addEventListener('click', () => setParent('2H'));
+        parent4hBtn.addEventListener('click', () => setParent('4H'));
+
+        h1Slider.addEventListener('input', (e) => {
+            state.h1 = parseInt(e.target.value);
+            h1ValDisplay.textContent = `C${state.h1}`;
+            render();
+        });
+
+        h2Slider.addEventListener('input', (e) => {
+            state.h2 = parseInt(e.target.value);
+            h2ValDisplay.textContent = `C${state.h2}`;
+            render();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            state.parent = '2H';
+            state.h1 = 3;
+            state.h2 = 4;
+            h1Slider.value = 3;
+            h2Slider.value = 4;
+            h1ValDisplay.textContent = 'C3';
+            h2ValDisplay.textContent = 'C4';
+            updateParentButtons();
+            render();
+        });
+
+        function setParent(p) {
+            state.parent = p;
+            updateParentButtons();
+            render();
+        }
+
+        function updateParentButtons() {
+            if (state.parent === '2H') {
+                parent2hBtn.className = "py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-emerald-500/10 border-emerald-500 text-emerald-300 shadow-lg shadow-emerald-500/10";
+                parent4hBtn.className = "py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600";
+            } else {
+                parent4hBtn.className = "py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-emerald-500/10 border-emerald-500 text-emerald-300 shadow-lg shadow-emerald-500/10";
+                parent2hBtn.className = "py-2.5 px-4 rounded-xl font-medium text-sm border transition flex flex-col items-center gap-1 bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600";
+            }
+        }
+
+        function calculateChemistry() {
+            const hLocants = [state.h1, state.h2].sort((a, b) => a - b);
+            const isSame = hLocants[0] === hLocants[1];
+            
+            // Native sp3 carbon from indicated hydrogen
+            const nativeSp3 = state.parent === '2H' ? 2 : 4;
+            
+            // Native double bond locations in parent
+            const parentBonds = state.parent === '2H' ? [[3,4], [5,6]] : [[2,3], [5,6]];
+
+            let isValid = true;
+            let invalidReason = "";
+
+            if (isSame) {
+                isValid = false;
+                invalidReason = "Hydrogens added to same carbon without second addition. Select two distinct positions.";
+            } else if (hLocants.includes(nativeSp3)) {
+                isValid = false;
+                invalidReason = `Cannot add hydrogen to C${nativeSp3}: it is already a saturated sp³ center under ${state.parent}-pyran.`;
+            }
+
+            // Determine active remaining double bond positions
+            let activeDoubleBonds = [];
+            let additionType = "";
+            let additionDesc = "";
+            let iupacName = "";
+            let clockwiseStr = "";
+            let counterStr = "";
+            let explanation = "";
+
+            if (!isValid) {
+                iupacName = "Invalid Structure";
+                activeDoubleBonds = parentBonds; // fallback
+                additionType = "Invalid Hydro-Addition";
+                additionDesc = invalidReason;
+            } else {
+                // Calculate remaining double bonds based on hydro locants
+                const [hA, hB] = hLocants;
+
+                if (state.parent === '2H') {
+                    if (hA === 3 && hB === 4) {
+                        // 1,2-addition at C3=C4 -> double bond left at C5=C6
+                        // Renumbered from O1 toward C5=C6 -> C2=C3
+                        activeDoubleBonds = [[2,3]]; // rendered on right side
+                        additionType = "1,2-Addition (Adjacent Saturation)";
+                        additionDesc = "Hydrogens added to C3 and C4. The C3=C4 bond saturates, leaving a single double bond at C5=C6 (renumbered C2=C3).";
+                        iupacName = "3,4-dihydro-2H-pyran";
+                        clockwiseStr = "3,4-dihydro";
+                        counterStr = "5,6-dihydro";
+                        explanation = "Direction giving hydro locants (3,4) wins over (5,6) because 3 < 5 at first point of difference.";
+                    } else if (hA === 5 && hB === 6) {
+                        activeDoubleBonds = [[2,3]];
+                        additionType = "1,2-Addition (Adjacent Saturation)";
+                        additionDesc = "Hydrogens added to C5 and C6. The C5=C6 bond saturates, leaving C3=C4 (renumbered C2=C3).";
+                        iupacName = "3,4-dihydro-2H-pyran";
+                        clockwiseStr = "3,4-dihydro";
+                        counterStr = "5,6-dihydro";
+                        explanation = "Identical symmetry to 3,4-dihydro-2H-pyran upon renumbering starting from O1 towards the double bond.";
+                    } else if (hA === 3 && hB === 6) {
+                        // 1,4-addition across conjugated C3=C4-C5=C6
+                        activeDoubleBonds = [[4,5]]; // double bond shifts to bottom C4=C5
+                        additionType = "1,4-Addition (Conjugated Shift)";
+                        additionDesc = "Hydrogens added to outer ends C3 and C6. Both native double bonds break and shift to form a new double bond at C4=C5.";
+                        iupacName = "3,6-dihydro-2H-pyran";
+                        clockwiseStr = "3,6-dihydro";
+                        counterStr = "4,5-dihydro";
+                        explanation = "Set (3,6) is lower than alternative traversal (4,5) at first difference (3 < 4). Thus, 3,6-dihydro-2H-pyran is correct.";
+                    } else if (hA === 4 && hB === 5) {
+                        activeDoubleBonds = [[2,3]];
+                        additionType = "Cross-System Saturation";
+                        additionDesc = "Hydrogens added to C4 and C5, leaving C2=C3 double bond upon renumbering.";
+                        iupacName = "3,6-dihydro-2H-pyran";
+                        clockwiseStr = "3,6-dihydro";
+                        counterStr = "4,5-dihydro";
+                        explanation = "Lower hydro locants priority (3,6) wins over (4,5).";
+                    } else {
+                        // Other non-adjacent combinations
+                        activeDoubleBonds = [[4,5]];
+                        additionType = "Non-Adjacent Addition";
+                        additionDesc = "Double bond density shifts to C4=C5 to preserve valence across the ring.";
+                        iupacName = `${hA},${hB}-dihydro-2H-pyran`;
+                        clockwiseStr = `${hA},${hB}-dihydro`;
+                        counterStr = `${8-hB},${8-hA}-dihydro`;
+                        explanation = "Renumbered starting from O1 to yield lowest possible hydro locant set.";
+                    }
+                } else {
+                    // 4H-Pyran Frame
+                    if (hA === 5 && hB === 6) {
+                        activeDoubleBonds = [[2,3]];
+                        additionType = "1,2-Addition (4H-Pyran)";
+                        additionDesc = "Hydrogens added to C5 and C6, saturating the C5=C6 double bond and leaving C2=C3 intact.";
+                        iupacName = "5,6-dihydro-4H-pyran";
+                        clockwiseStr = "5,6-dihydro";
+                        counterStr = "2,3-dihydro";
+                        explanation = "2H-pyran frame with lower hydro locants (3,4-dihydro-2H-pyran) takes priority over 5,6-dihydro-4H-pyran because 2H < 4H.";
+                    } else if (hA === 2 && hB === 3) {
+                        activeDoubleBonds = [[5,6]];
+                        additionType = "1,2-Addition (4H-Pyran)";
+                        additionDesc = "Saturates C2=C3, leaving C5=C6 double bond.";
+                        iupacName = "3,4-dihydro-2H-pyran";
+                        clockwiseStr = "3,4-dihydro";
+                        counterStr = "5,6-dihydro";
+                        explanation = "Renumbers to 3,4-dihydro-2H-pyran due to lower indicated hydrogen locant (2H < 4H).";
+                    } else {
+                        activeDoubleBonds = [[3,4]];
+                        additionType = "Hydro-Addition (4H-Pyran)";
+                        additionDesc = "Hydrogens added across 4H-pyran conjugated framework.";
+                        iupacName = `${hA},${hB}-dihydro-4H-pyran`;
+                        clockwiseStr = `${hA},${hB}-dihydro`;
+                        counterStr = `Reverse locants`;
+                        explanation = "IUPAC compares locant sets: 2H indicated hydrogen is prioritized whenever structurally possible.";
+                    }
+                }
+            }
+
+            return {
+                isValid,
+                invalidReason,
+                hLocants,
+                nativeSp3,
+                parentBonds,
+                activeDoubleBonds,
+                additionType,
+                additionDesc,
+                iupacName,
+                clockwiseStr,
+                counterStr,
+                explanation
+            };
+        }
+
+        function renderSVG(chem) {
+            // Hexagon vertices centered in 300x300 canvas
+            // O1 at top (150, 50)
+            // C2 upper-right (236.6, 100)
+            // C3 lower-right (236.6, 200)
+            // C4 bottom (150, 250)
+            // C5 lower-left (63.4, 200)
+            // C6 upper-left (63.4, 100)
+            const coords = {
+                1: { x: 150, y: 55 },
+                2: { x: 230, y: 100 },
+                3: { x: 230, y: 190 },
+                4: { x: 150, y: 235 },
+                5: { x: 70, y: 190 },
+                6: { x: 70, y: 100 },
+            };
+
+            const bondPairs = [
+                [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1]
+            ];
+
+            // Helper to check if bond [a,b] is a double bond
+            const isDouble = (a, b) => {
+                return chem.activeDoubleBonds.some(([x, y]) => 
+                    (x === a && y === b) || (x === b && y === a)
+                );
+            };
+
+            let svgHtml = `<svg viewBox="0 0 300 290" class="w-full h-full">`;
+
+            // Draw Single Bonds and Inset Double Bonds
+            bondPairs.forEach(([a, b]) => {
+                const p1 = coords[a];
+                const p2 = coords[b];
+
+                // Shorten line slightly if attached to Oxygen (node 1)
+                let x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+                if (a === 1) { y1 += 12; }
+                if (b === 1) { y2 += 12; }
+
+                const hasDouble = isDouble(a, b);
+
+                // Base outer single bond line
+                svgHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hasDouble ? '#22c55e' : '#475569'}" stroke-width="${hasDouble ? '3.5' : '2.5'}" stroke-linecap="round" />`;
+
+                // Offset inner parallel double bond line if double
+                if (hasDouble) {
+                    // Offset towards ring center (150, 145)
+                    const cx = 150, cy = 145;
+                    const dx1 = (cx - x1) * 0.18;
+                    const dy1 = (cy - y1) * 0.18;
+                    const dx2 = (cx - x2) * 0.18;
+                    const dy2 = (cy - y2) * 0.18;
+
+                    svgHtml += `<line x1="${x1 + dx1}" y1="${y1 + dy1}" x2="${x2 + dx2}" y2="${y2 + dy2}" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" />`;
+                }
+            });
+
+            // Draw Node Indicators for Hydrogens and Indicated Hydrogen
+            for (let i = 2; i <= 6; i++) {
+                const pt = coords[i];
+                const isAddedH = chem.hLocants.includes(i);
+                const isNativeSp3 = i === chem.nativeSp3;
+
+                if (isAddedH) {
+                    // Amber highlight circle for added Hydrogens
+                    svgHtml += `
+                        <circle cx="${pt.x}" cy="${pt.y}" r="14" fill="#fbbf24" fill-opacity="0.2" stroke="#fbbf24" stroke-width="2" class="glow-active" />
+                        <text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold" font-family="Fira Code">+H</text>
+                    `;
+                } else if (isNativeSp3) {
+                    // Cyan highlight for indicated sp3 hydrogen
+                    svgHtml += `
+                        <circle cx="${pt.x}" cy="${pt.y}" r="11" fill="#22d3ee" fill-opacity="0.15" stroke="#22d3ee" stroke-width="1.5" />
+                        <text x="${pt.x}" y="${pt.y + 3.5}" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="bold" font-family="Fira Code">sp³</text>
+                    `;
+                } else {
+                    // Small slate ring vertex
+                    svgHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />`;
+                }
+
+                // Node Locant Labels (C2..C6)
+                // Position labels outward relative to center (150,145)
+                const lx = pt.x + (pt.x > 150 ? 22 : pt.x < 150 ? -22 : 0);
+                const ly = pt.y + (pt.y > 145 ? 18 : -14);
+
+                svgHtml += `<text x="${lx}" y="${ly}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600" font-family="Fira Code">C${i}</text>`;
+            }
+
+            // Draw Oxygen Atom at C1
+            svgHtml += `
+                <circle cx="150" cy="50" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
+                <text x="150" y="55" text-anchor="middle" fill="#ef4444" font-size="15" font-weight="bold" font-family="Inter">O</text>
+                <text x="150" y="24" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold" font-family="Fira Code">O1</text>
+            `;
+
+            svgHtml += `</svg>`;
+            svgContainer.innerHTML = svgHtml;
+        }
+
+        function render() {
+            const chem = calculateChemistry();
+
+            // Render Diagram
+            renderSVG(chem);
+
+            // Update IUPAC Name Display
+            iupacDisplay.textContent = chem.iupacName;
+            if (!chem.isValid) {
+                iupacDisplay.className = "text-xl sm:text-2xl font-mono font-bold text-red-400 tracking-wide";
+                validityBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 flex items-center gap-1.5";
+                validityBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping"></span> Invalid Addition`;
+            } else {
+                iupacDisplay.className = "text-2xl sm:text-3xl font-mono font-bold text-emerald-400 tracking-wide";
+                validityBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5";
+                validityBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Valid Addition`;
+            }
+
+            // Update Explanation Text
+            additionTypeTitle.textContent = chem.additionType;
+            additionTypeDesc.textContent = chem.additionDesc;
+
+            parentBondsText.textContent = state.parent === '2H' ? 'C3=C4, C5=C6' : 'C2=C3, C5=C6';
+            
+            const addedFormatted = chem.hLocants.map(c => `C${c}`).join(', ');
+            saturatedPosText.textContent = `C${chem.nativeSp3} (sp³ indicated), ${addedFormatted}`;
+
+            remainingBondText.textContent = chem.isValid 
+                ? chem.activeDoubleBonds.map(([a,b]) => `C${a}=C${b}`).join(', ') 
+                : 'None (Invalid State)';
+
+            clockwiseSet.textContent = chem.clockwiseStr || '-';
+            counterSet.textContent = chem.counterStr || '-';
+            traversalExp.textContent = chem.explanation || chem.invalidReason;
+        }
+
+        window.onload = function() {
+            updateParentButtons();
+            render();
+        };
+    </script>
+</body>
+</html>
