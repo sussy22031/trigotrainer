@@ -1,3 +1,6 @@
+import { alkanes, pick as pickQuestion } from './hydrocarbon-randomizer.js';
+import { shuffle } from './random-utils.js';
+
 const parentRoots = [
   'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec',
   'tridec', 'tetradec', 'pentadec', 'hexadec', 'heptadec', 'octadec', 'nonadec', 'eicos',
@@ -169,7 +172,7 @@ function makeAromaticQuestion(name, substituentPositions) {
 
 const longAlkylBranchQuestions = [3, 4, 6, 8, 10, 12].map((branchLength) => {
   const parentCarbons = branchLength + 11;
-  const branchLocant = branchLength + 1;
+  const branchLocant = Math.min(branchLength + 1, 11);
   const parentRoot = parentRoots[parentCarbons - 1];
   return makeLinearQuestion({
     family: 'branchedAlkanes',
@@ -180,7 +183,7 @@ const longAlkylBranchQuestions = [3, 4, 6, 8, 10, 12].map((branchLength) => {
 });
 
 const questionBank = {
-  alkanes: HydrocarbonRandomizer.alkanes.map(({ name, carbons }) => makeLinearQuestion({ family: 'alkanes', name, carbonCount: carbons })),
+  alkanes: alkanes.map(({ name, carbons }) => makeLinearQuestion({ family: 'alkanes', name, carbonCount: carbons })),
   branchedAlkanes: [
     makeLinearQuestion({ family: 'branchedAlkanes', name: '2-methylpropane', carbonCount: 3, branches: [{ at: 2, length: 1, side: -1 }] }),
     makeLinearQuestion({ family: 'branchedAlkanes', name: '2-methylbutane', carbonCount: 4, branches: [{ at: 2, length: 1, side: -1 }] }),
@@ -474,7 +477,7 @@ const textQuestionBank = {
   acidAnhydrides: makeTextPool('acidAnhydrides', [
     ['Name O=C1OC(=O)CCC1.', 'pentanedioic anhydride', ['glutaric anhydride']],
     ['Name (CH3CH2CO)2O.', 'propanoic anhydride'],
-    ['Name CH3CH2CO-O-COCH2CH2CH3.', 'ethanoic butanoic anhydride'],
+    ['Name CH3CH2CO-O-COCH2CH2CH3.', 'butanoic propanoic anhydride', ['propanoic butanoic anhydride']],
     ['Name (CH3CH2CH2CH2CO)2O.', 'pentanoic anhydride'],
     ['Name (HCO)2O.', 'methanoic anhydride', ['formic anhydride']],
     ['Name HCO-O-COCH3.', 'ethanoic methanoic anhydride', ['methanoic ethanoic anhydride']],
@@ -664,13 +667,18 @@ Object.entries(textQuestionBank).forEach(([family, pool]) => {
   }));
 });
 
-function makePairedTextPool(family, examples, { representation = 'condensed formula' } = {}) {
-  if (!Array.isArray(examples)) throw new Error(`No paired question examples for "${family}".`);
-  return examples.flatMap(([structure, name, formula, aliases = []]) => [
-    [`Name ${structure} (${representation}).`, name, aliases, structure, 'name'],
-    [`${formula.includes(')n') ? 'Give the repeat-unit formula' : formula === 'Cn' ? 'Give the generic carbon composition notation' : 'Give the molecular formula'} of ${name}.`, formula, [], structure, 'formula'],
-  ]).map(([prompt, answer, aliases, diagram, answerKind]) => ({
-    family, promptType: 'text', prompt, name: answer, aliases, diagram, answerKind, atoms: [], bonds: [], carbons: 0,
+function makeNamingTextPool(family, examples, { representation = 'condensed formula' } = {}) {
+  if (!Array.isArray(examples)) throw new Error(`No naming examples for "${family}".`);
+  return examples.map(([structure, name, , aliases = []]) => ({
+    family,
+    promptType: 'text',
+    prompt: `Name ${structure} (${representation}).`,
+    name,
+    aliases,
+    diagram: structure,
+    atoms: [],
+    bonds: [],
+    carbons: 0,
   }));
 }
 
@@ -680,11 +688,157 @@ function makeDirectTextPool(family, entries) {
   }));
 }
 
+function makeDihydropyranExamples(entries) {
+  const hydroLocantsByDoubleBond = new Map([
+    [3, [5, 6]],
+    [4, [3, 6]],
+    [5, [3, 4]],
+  ]);
+  const substituentNames = new Map([[1, 'methyl'], [2, 'ethyl']]);
+
+  return entries.map(({ structure, formula, aliases = [], substituents = [] }) => {
+    const parsed = parseLineNotation(structure);
+    const oxygenIndex = parsed?.atoms.findIndex((atom) => atom.element === 'O') ?? -1;
+    if (!parsed || oxygenIndex < 0) throw new Error(`Invalid dihydropyran structure: ${structure}`);
+
+    const neighbors = parsed.atoms.map(() => []);
+    parsed.bonds.forEach((bond) => {
+      neighbors[bond.a].push(bond.b);
+      neighbors[bond.b].push(bond.a);
+    });
+    const ringPaths = [];
+    function findRingPaths(path) {
+      const current = path[path.length - 1];
+      neighbors[current].forEach((neighbor) => {
+        if (neighbor === oxygenIndex) {
+          if (path.length === 6) ringPaths.push(path);
+          return;
+        }
+        if (path.length < 6 && !path.includes(neighbor)) findRingPaths([...path, neighbor]);
+      });
+    }
+    findRingPaths([oxygenIndex]);
+
+    function getSubstituents(path) {
+      const ringAtoms = new Set(path);
+      const visited = new Set();
+      const result = [];
+      path.slice(1).forEach((ringAtom, ringIndex) => {
+        neighbors[ringAtom].filter((neighbor) => !ringAtoms.has(neighbor) && !visited.has(neighbor)).forEach((root) => {
+          const branch = [];
+          const pending = [root];
+          visited.add(root);
+          while (pending.length) {
+            const atomIndex = pending.pop();
+            branch.push(atomIndex);
+            neighbors[atomIndex].forEach((neighbor) => {
+              if (!ringAtoms.has(neighbor) && !visited.has(neighbor)) {
+                visited.add(neighbor);
+                pending.push(neighbor);
+              }
+            });
+          }
+          if (branch.some((atomIndex) => parsed.atoms[atomIndex].element !== 'C') || branch.length > 2) {
+            throw new Error(`Unsupported dihydropyran substituent: ${structure}`);
+          }
+          result.push({ locant: ringIndex + 2, carbonCount: branch.length });
+        });
+      });
+      return result.sort((left, right) =>
+        left.locant - right.locant || left.carbonCount - right.carbonCount);
+    }
+
+    const numberings = ringPaths.filter((path) => {
+      if (path.length !== 6 || path.slice(1).some((atomIndex) => parsed.atoms[atomIndex].element !== 'C')) return false;
+      const c2 = path[1];
+      const hasSingleBond = (first, second) => parsed.bonds.find((bond) =>
+        (bond.a === first && bond.b === second) || (bond.a === second && bond.b === first),
+      )?.order === 1;
+      return hasSingleBond(c2, path[0]) && hasSingleBond(c2, path[2]) && hasSingleBond(path[5], path[0]);
+    }).map((path) => {
+      const locants = [];
+      for (let ringIndex = 1; ringIndex < 5; ringIndex += 1) {
+        const first = path[ringIndex];
+        const second = path[ringIndex + 1];
+        const bond = parsed.bonds.find((candidate) =>
+          (candidate.a === first && candidate.b === second) || (candidate.a === second && candidate.b === first),
+        );
+        if (bond?.order === 2) locants.push(ringIndex + 1);
+      }
+      return {
+        path,
+        locants,
+        hydroLocants: locants.length === 1 ? hydroLocantsByDoubleBond.get(locants[0]) : null,
+        substituents: getSubstituents(path),
+      };
+    // O1 is fixed; select the direction with the lowest double-bond locants before hydro locants.
+    }).sort((left, right) => {
+      for (let index = 0; index < Math.max(left.locants.length, right.locants.length); index += 1) {
+        const difference = (left.locants[index] ?? Infinity) - (right.locants[index] ?? Infinity);
+        if (difference) return difference;
+      }
+      const leftHydroLocants = left.hydroLocants ?? [Infinity];
+      const rightHydroLocants = right.hydroLocants ?? [Infinity];
+      for (let index = 0; index < Math.max(leftHydroLocants.length, rightHydroLocants.length); index += 1) {
+        const difference = (leftHydroLocants[index] ?? Infinity) - (rightHydroLocants[index] ?? Infinity);
+        if (difference) return difference;
+      }
+      for (let index = 0; index < Math.max(left.substituents.length, right.substituents.length); index += 1) {
+        const difference =
+          (left.substituents[index]?.locant ?? Infinity) - (right.substituents[index]?.locant ?? Infinity);
+        if (difference) return difference;
+      }
+      return 0;
+    });
+    const numbering = numberings[0];
+    if (!numbering || numbering.locants.length !== 1 || !numbering.hydroLocants) {
+      throw new Error(`Dihydropyran must have saturated C2 and one valid ring double bond: ${structure}`);
+    }
+
+    const actualSubstituents = numbering.substituents;
+    const expectedSubstituents = [...substituents].sort((left, right) =>
+      left.locant - right.locant || left.carbonCount - right.carbonCount);
+    if (JSON.stringify(actualSubstituents) !== JSON.stringify(expectedSubstituents)) {
+      throw new Error(`Dihydropyran substituents do not match their locants: ${structure}`);
+    }
+
+    const substituentPrefixes = expectedSubstituents.map(({ locant, carbonCount }) => {
+      const groupName = substituentNames.get(carbonCount);
+      if (!groupName) throw new Error(`Unsupported dihydropyran substituent size: ${structure}`);
+      return { locant, carbonCount, groupName };
+    }).sort((left, right) => left.groupName.localeCompare(right.groupName) || left.locant - right.locant);
+    const substituentGroups = [];
+    substituentPrefixes.forEach((substituent) => {
+      let group = substituentGroups.find((candidate) => candidate.groupName === substituent.groupName);
+      if (!group) {
+        group = { groupName: substituent.groupName, locants: [] };
+        substituentGroups.push(group);
+      }
+      group.locants.push(substituent.locant);
+    });
+    const multiplicativePrefixes = new Map([[1, ''], [2, 'di'], [3, 'tri'], [4, 'tetra']]);
+    const prefix = substituentGroups.length
+      ? `${substituentGroups.map(({ groupName, locants }) => {
+        const multiplier = multiplicativePrefixes.get(locants.length);
+        if (multiplier === undefined) throw new Error(`Too many dihydropyran substituents: ${structure}`);
+        return `${locants.join(',')}-${multiplier}${groupName}`;
+      }).join('-')}-`
+      : '';
+    const name = `${prefix}${numbering.hydroLocants.join(',')}-dihydro-2H-pyran`;
+    return [structure, name, formula, aliases];
+  });
+}
+
 const leafExamples = {
   alkadienes: [
-    ['CH2=CHCH=CH2', 'buta-1,3-diene', 'C4H6'], ['CH2=C=CH2', 'propa-1,2-diene', 'C3H4'],
-    ['CH2=CHCH2CH=CH2', 'penta-1,4-diene', 'C5H8'], ['CH2=CHCH=CHCH3', 'penta-1,3-diene', 'C5H8'],
-    ['CH3CH=C=CHCH3', 'penta-2,3-diene', 'C5H8'],
+    ['CH2=CHCH=CH2', 'buta-1,3-diene'], ['CH2=C=CH2', 'propa-1,2-diene'],
+    ['CH2=CHCH2CH=CH2', 'penta-1,4-diene'], ['CH2=CHCH=CHCH3', 'penta-1,3-diene'],
+    ['CH3CH=C=CHCH3', 'penta-2,3-diene'],
+    ['CH2=CHCH2CH2CH=CH2', 'hexa-1,5-diene'],
+    ['CH2=CHCH=CHCH2CH3', 'hexa-1,3-diene'],
+    ['CH3CH=CHCH=CHCH3', 'hexa-2,4-diene'],
+    ['CH2=C(CH3)CH=CHCH3', '2-methylpenta-1,3-diene'],
+    ['CH2=CHCH(CH3)CH=CH2', '3-methylpenta-1,4-diene'],
   ],
   cycloalkenes: [
     ['C1=CCCCC1', 'cyclohexene', 'C6H10'], ['C1=CCCC1', 'cyclopentene', 'C5H8'],
@@ -705,7 +859,7 @@ const leafExamples = {
   tetrahydrofuran: [
     ['O1CCCC1', 'oxolane', 'C4H8O', ['tetrahydrofuran', 'THF']],
     ['CC1CCCO1', '2-methyloxolane', 'C5H10O', ['2-methyltetrahydrofuran']],
-    ['CC1OCCC1', '3-methyloxolane', 'C5H10O', ['3-methyltetrahydrofuran']],
+    ['CC1COCC1', '3-methyloxolane', 'C5H10O', ['3-methyltetrahydrofuran']],
     ['CCC1CCCO1', '2-ethyloxolane', 'C6H12O'],
     ['CC1CCC(C)O1', '2,5-dimethyloxolane', 'C6H12O'],
   ],
@@ -716,13 +870,18 @@ const leafExamples = {
     ['CC1CCNCC1', '4-methylpiperidine', 'C6H13N'],
     ['CC1CCCC(C)N1', '2,6-dimethylpiperidine', 'C7H15N'],
   ],
-  dihydropyran: [
-    ['O1C=CCCC1', '3,4-dihydro-2H-pyran', 'C5H8O'],
-    ['O1CC=CCC1', '3,6-dihydro-2H-pyran', 'C5H8O'],
-    ['O1C(C)=CCCC1', '2-methyl-3,4-dihydro-2H-pyran', 'C6H10O'],
-    ['O1C(CC)=CCCC1', '2-ethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
-    ['O1C(C)=CCCC(C)1', '2,6-dimethyl-3,4-dihydro-2H-pyran', 'C7H12O'],
-  ],
+  dihydropyran: makeDihydropyranExamples([
+    {
+      structure: 'O1C=CCCC1',
+      formula: 'C5H8O',
+      aliases: ['2,3-dihydro-4H-pyran'],
+    },
+    {
+      structure: 'O1CC=CCC1',
+      formula: 'C5H8O',
+      aliases: ['3,6-dihydro-2H-pyran', '3,4-dihydro-4H-pyran'],
+    },
+  ]),
   pyrroline: [
     ['N1=CCCC1', '1-pyrroline', 'C4H7N'],
     ['N1C=CCC1', '2-pyrroline', 'C4H7N'],
@@ -752,7 +911,7 @@ const leafExamples = {
   ],
   pyrrole: [
     ['[nH]1cccc1', '1H-pyrrole', 'C4H5N'],
-    ['Cn1cccc1', '1-methyl-1H-pyrrole', 'C5H7N'],
+    ['N1(C)C=CC=C1', '1-methyl-1H-pyrrole', 'C5H7N'],
     ['[nH]1c(C)ccc1', '2-methyl-1H-pyrrole', 'C5H7N'],
     ['[nH]1cc(C)cc1', '3-methyl-1H-pyrrole', 'C5H7N'],
     ['[nH]1c(C)ccc1C', '2,5-dimethyl-1H-pyrrole', 'C6H9N'],
@@ -775,6 +934,7 @@ const leafExamples = {
     ['c1ccc2ncccc2c1', 'quinoline', 'C9H7N'],
     ['c1ccc2cnccc2c1', 'isoquinoline', 'C9H7N'],
     ['c1ccc2ncc(C)cc2c1', '2-methylquinoline', 'C10H9N'],
+    ['c1ccc2cnc(C)cc2c1', '3-methylisoquinoline', 'C10H9N'],
     ['c1ccc2nccc(C)c2c1', '4-methylquinoline', 'C10H9N'],
     ['Cc1ccc2ncccc2c1', '6-methylquinoline', 'C10H9N'],
   ],
@@ -1088,10 +1248,9 @@ Object.entries(bankSources).forEach(([leaf, source]) => {
   questionBank[leaf] = questionBank[source].map((item) => ({ ...item, family: leaf }));
 });
 Object.entries(leafExamples).forEach(([leaf, examples]) => {
-  questionBank[leaf] = makePairedTextPool(leaf, examples).map((item, index) => ({
-    ...item,
-    diagram: examples[Math.floor(index / 2)][0],
-  }));
+  questionBank[leaf] = makeNamingTextPool(leaf, examples, {
+    representation: leaf === 'dihydropyran' ? 'line notation' : 'condensed formula',
+  });
 });
 Object.entries(advancedPools).forEach(([family, pool]) => {
   questionBank[family] = pool.map((item) => ({
@@ -1142,7 +1301,13 @@ const practiceTaxonomy = [
   { group: 'Inorganic / coordination', subgroups: [
     { name: 'Coordination and extended inorganic species', leaves: [['coordinationComplex', 'Coordination complexes'], ['organometallicCluster', 'Organometallic clusters'], ['polyoxometalate', 'Polyoxometalates']] },
   ] },
-];
+].map(({ group, subgroups }) => ({
+  group,
+  subgroups: subgroups.map(({ name, leaves }) => ({
+    name,
+    leaves: leaves.map(([id, label]) => ({ id, label })),
+  })),
+}));
 
 const bankAliases = {
   alkadiene: 'alkadienes', cycloalkene: 'cycloalkenes', polycyclicArene: 'polycyclicArenes',
@@ -1164,23 +1329,48 @@ const bankAliases = {
   polyoxometalate: 'polyoxometalates',
 };
 Object.entries(bankAliases).forEach(([leaf, poolKey]) => {
-  questionBank[leaf] = (questionBank[poolKey] ?? makePairedTextPool(leaf, leafExamples[poolKey])).map((item) => ({
+  questionBank[leaf] = (questionBank[poolKey] ?? makeNamingTextPool(leaf, leafExamples[poolKey])).map((item) => ({
     ...item, family: leaf,
   }));
 });
+Object.keys(questionBank).forEach((family) => {
+  questionBank[family] = questionBank[family].map((item) => {
+    const isTextPrompt = item.promptType === 'text';
+    return {
+      family: item.family,
+      promptType: isTextPrompt ? 'text' : 'structure',
+      prompt: item.prompt ?? null,
+      name: item.name,
+      aliases: item.aliases ?? [],
+      carbonCount: item.carbons ?? 0,
+      structure: {
+        format: isTextPrompt ? 'line-notation-or-text' : 'atom-bond-graph',
+        notation: item.diagram ?? null,
+        atoms: item.atoms ?? [],
+        bonds: item.bonds ?? [],
+      },
+    };
+  });
+});
 
 practiceTaxonomy.forEach(({ subgroups }) => {
-  subgroups.forEach(({ leaves }) => leaves.forEach(([family, label]) => {
+  subgroups.forEach(({ leaves }) => leaves.forEach(({ id: family, label }) => {
     categoryNames[family] = label;
     const pool = questionBank[family];
-    if (!pool || pool.length < 10) {
-      throw new Error(`Practice set "${family}" must have at least 10 questions.`);
+    const sourceExamples = leafExamples[family] ?? leafExamples[bankAliases[family]];
+    const minimumQuestions = sourceExamples ? sourceExamples.length : 10;
+    if (!pool || pool.length < minimumQuestions) {
+      throw new Error(`Practice set "${family}" must have at least ${minimumQuestions} questions.`);
     }
     const exerciseKeys = pool.map((item) => item.promptType === 'text' ? item.prompt : item.name);
     if (new Set(exerciseKeys).size !== exerciseKeys.length) {
       throw new Error(`Practice set "${family}" contains duplicate exercises.`);
     }
-    if (pool.some((item) => !item.name || item.promptType === 'text' && !item.diagram || !item.promptType && (!item.atoms.length || !Array.isArray(item.bonds)))) {
+    if (pool.some((item) =>
+      !item.name ||
+      item.promptType === 'text' && (!item.prompt || !item.structure.notation) ||
+      item.promptType === 'structure' &&
+        (item.prompt !== null || !item.structure.atoms.length || !Array.isArray(item.structure.bonds)))) {
       throw new Error(`Practice set "${family}" contains an incomplete question.`);
     }
   }));
@@ -1194,32 +1384,47 @@ const answerEntry = document.querySelector('#answer-entry');
 const atomCountForm = document.querySelector('#atom-count-form');
 const atomCountFields = document.querySelector('#atom-count-fields');
 const practiceSetList = document.querySelector('#practice-set-list');
+const questionCategory = document.querySelector('#question-category');
+const practiceGroupControls = [];
 practiceTaxonomy.forEach(({ group, subgroups }) => {
   const section = document.createElement('section');
   section.className = 'practice-set-group';
   const heading = document.createElement('h3');
   heading.textContent = group;
-  section.append(heading);
+  const groupCheckbox = document.createElement('input');
+  groupCheckbox.type = 'checkbox';
+  groupCheckbox.className = 'practice-group-checkbox';
+  groupCheckbox.setAttribute('aria-label', `Select all ${group} practice sets`);
+  const groupLabel = document.createElement('label');
+  groupLabel.append(groupCheckbox, document.createTextNode('All'));
+  const groupHeading = document.createElement('div');
+  groupHeading.className = 'practice-set-heading';
+  groupHeading.append(heading, groupLabel);
+  section.append(groupHeading);
+  const leafCheckboxes = [];
   subgroups.forEach(({ name, leaves }) => {
     const subgroup = document.createElement('div');
     subgroup.className = 'practice-set-subgroup';
     const subgroupHeading = document.createElement('h4');
     subgroupHeading.textContent = name;
     subgroup.append(subgroupHeading);
-    leaves.forEach(([value, labelText]) => {
+    leaves.forEach(({ id: value, label: labelText }) => {
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
+      checkbox.className = 'practice-set-leaf-checkbox';
       checkbox.value = value;
       checkbox.checked = true;
+      leafCheckboxes.push(checkbox);
       label.append(checkbox, document.createTextNode(labelText));
       subgroup.append(label);
     });
     section.append(subgroup);
   });
   practiceSetList.append(section);
+  practiceGroupControls.push({ checkbox: groupCheckbox, leaves: leafCheckboxes });
 });
-const typeCheckboxes = practiceSetList.querySelectorAll('input[type="checkbox"]');
+const typeCheckboxes = practiceSetList.querySelectorAll('.practice-set-leaf-checkbox');
 const skipButton = document.querySelector('#skip-question');
 const diagramViewHint = document.querySelector('#diagram-view-hint');
 const diagramFrame = document.querySelector('.naming-skeletal-frame');
@@ -1321,10 +1526,6 @@ const elementColors = {
   S: '#d7bd42',
 };
 
-function shuffle(items) {
-  return [...items].sort(() => Math.random() - 0.5);
-}
-
 function parseLineNotation(value) {
   if (/\s/.test(value)) return null;
   const atoms = [];
@@ -1381,7 +1582,7 @@ function parseLineNotation(value) {
     } else if (/[A-Z]/.test(character)) {
       element = character;
       index += 1;
-      if (index < value.length && /[a-z]/.test(value[index])) {
+      if (index < value.length && ['Br', 'Cl'].includes(character + value[index])) {
         element += value[index];
         index += 1;
       }
@@ -1394,7 +1595,11 @@ function parseLineNotation(value) {
     }
 
     const atomIndex = atoms.length;
-    atoms.push({ element, aromatic: element === element.toLowerCase() });
+    atoms.push({
+      element,
+      aromatic: /^[cnosp]/.test(element),
+      aromaticPi: element === 'c' || element === 'n',
+    });
     if (currentAtom !== null) {
       const aromaticBond = bondOrder === 1 && atoms[currentAtom].aromatic && atoms[atomIndex].aromatic;
       bonds.push({ a: currentAtom, b: atomIndex, order: aromaticBond ? 1.5 : bondOrder });
@@ -1404,6 +1609,77 @@ function parseLineNotation(value) {
   }
 
   if (!atoms.length || ringClosures.size || branches.length || bonds.length < atoms.length - 1) return null;
+  atoms.forEach((atom, atomIndex) => {
+    const hasAliphaticSubstituent = bonds.some((bond) => {
+      const neighbor = bond.a === atomIndex ? bond.b : bond.b === atomIndex ? bond.a : null;
+      return neighbor !== null && !atoms[neighbor].aromatic;
+    });
+    if (atom.element === 'n' && hasAliphaticSubstituent) {
+      atom.aromaticPi = false;
+    }
+  });
+  const unmatchedAromaticAtoms = new Set(atoms.flatMap((atom, atomIndex) => atom.aromaticPi ? [atomIndex] : []));
+  const aromaticBondIndexes = bonds.flatMap((bond, bondIndex) => bond.order === 1.5 ? [bondIndex] : []);
+  const aromaticMatching = [];
+  function matchAromaticAtoms(unmatched) {
+    if (unmatched.size === 0) return true;
+    let atomToMatch = null;
+    let availableBonds = null;
+    unmatched.forEach((atomIndex) => {
+      const candidates = aromaticBondIndexes.filter((bondIndex) => {
+        const bond = bonds[bondIndex];
+        const neighbor = bond.a === atomIndex ? bond.b : bond.b === atomIndex ? bond.a : null;
+        return neighbor !== null && unmatched.has(neighbor) && atoms[neighbor].aromaticPi;
+      });
+      if (availableBonds === null || candidates.length < availableBonds.length) {
+        atomToMatch = atomIndex;
+        availableBonds = candidates;
+      }
+    });
+    if (!availableBonds?.length) return false;
+    for (const bondIndex of availableBonds) {
+      const bond = bonds[bondIndex];
+      const neighbor = bond.a === atomToMatch ? bond.b : bond.a;
+      const remaining = new Set(unmatched);
+      remaining.delete(atomToMatch);
+      remaining.delete(neighbor);
+      aromaticMatching.push(bondIndex);
+      if (matchAromaticAtoms(remaining)) return true;
+      aromaticMatching.pop();
+    }
+    return false;
+  }
+  if (aromaticBondIndexes.length && !matchAromaticAtoms(unmatchedAromaticAtoms)) {
+    const unmatched = new Set(unmatchedAromaticAtoms);
+    while (unmatched.size) {
+      let atomToMatch = null;
+      let availableBonds = [];
+      unmatched.forEach((atomIndex) => {
+        const candidates = aromaticBondIndexes.filter((bondIndex) => {
+          const bond = bonds[bondIndex];
+          const neighbor = bond.a === atomIndex ? bond.b : bond.b === atomIndex ? bond.a : null;
+          return neighbor !== null && unmatched.has(neighbor) && atoms[neighbor].aromaticPi;
+        });
+        if (atomToMatch === null || candidates.length < availableBonds.length) {
+          atomToMatch = atomIndex;
+          availableBonds = candidates;
+        }
+      });
+      if (!availableBonds.length) {
+        unmatched.delete(atomToMatch);
+        continue;
+      }
+      const bondIndex = availableBonds[0];
+      const bond = bonds[bondIndex];
+      unmatched.delete(atomToMatch);
+      unmatched.delete(bond.a === atomToMatch ? bond.b : bond.a);
+      aromaticMatching.push(bondIndex);
+    }
+  }
+  const doubleAromaticBonds = new Set(aromaticMatching);
+  aromaticBondIndexes.forEach((bondIndex) => {
+    bonds[bondIndex].order = doubleAromaticBonds.has(bondIndex) ? 2 : 1;
+  });
   return { atoms, bonds };
 }
 
@@ -1460,10 +1736,10 @@ function drawLineNotation(item, notation, category) {
     const length = Math.max(1, Math.hypot(dx, dy));
     const offsetX = (-dy / length) * 4;
     const offsetY = (dx / length) * 4;
-    const lineCount = bond.order === 1.5 ? 2 : bond.order;
+    const lineCount = bond.order;
     for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
       const offset = lineIndex - ((lineCount - 1) / 2);
-      const shortening = bond.order === 1.5 && lineIndex === 1 ? 0.16 : 0;
+      const shortening = bond.order === 2 && lineIndex === 1 ? 0.16 : 0;
       const line = document.createElementNS(svgNamespace, 'line');
       line.setAttribute('x1', String(first.x + (dx * shortening) + (offsetX * offset)));
       line.setAttribute('y1', String(first.y + (dy * shortening) + (offsetY * offset)));
@@ -1497,9 +1773,12 @@ function drawLineNotation(item, notation, category) {
 function drawQuestion(item) {
   const category = categoryNames[item.family].toLowerCase();
   const article = /^[aeiou]/.test(category) ? 'an' : 'a';
-  document.querySelector('#question-category').textContent = categoryNames[item.family];
+  questionCategory.textContent = categoryNames[item.family];
+  questionCategory.classList.add('is-censored');
+  questionCategory.setAttribute('aria-label', 'Reveal compound type');
+  questionCategory.setAttribute('aria-pressed', 'false');
   if (item.promptType === 'text') {
-    const notation = item.diagram ?? item.prompt;
+    const notation = item.structure.notation ?? item.prompt;
     if (drawLineNotation(item, notation, category)) return;
     const displayNotation = notation.replace(/[0-9]/g, (digit) => '₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);
     const words = displayNotation.split(/\s+/);
@@ -1533,9 +1812,9 @@ function drawQuestion(item) {
     diagramViewHint.textContent = 'Displayed structural formula · enter the compound name or identity';
     return;
   }
-  const segments = item.bonds.map((bond) => {
-    const first = item.atoms[bond.a];
-    const second = item.atoms[bond.b];
+  const segments = item.structure.bonds.map((bond) => {
+    const first = item.structure.atoms[bond.a];
+    const second = item.structure.atoms[bond.b];
     const dx = second.x - first.x;
     const dy = second.y - first.y;
     const length = Math.hypot(dx, dy) || 1;
@@ -1544,18 +1823,18 @@ function drawQuestion(item) {
     const lines = Array.from({ length: bond.order }, (_, index) => index - (bond.order - 1) / 2);
     return lines.map((offset) => `<line x1="${first.x + offsetX * offset}" y1="${first.y + offsetY * offset}" x2="${second.x + offsetX * offset}" y2="${second.y + offsetY * offset}"/>`).join('');
   }).join('');
-  const labels = item.atoms.map((atom) => atom.element === 'C' ? '' : `<text class="skeletal-name-label" x="${atom.x}" y="${atom.y + 5}">${atom.label ?? atom.element}</text>`).join('');
+  const labels = item.structure.atoms.map((atom) => atom.element === 'C' ? '' : `<text class="skeletal-name-label" x="${atom.x}" y="${atom.y + 5}">${atom.label ?? atom.element}</text>`).join('');
   diagram.innerHTML = `<g class="skeletal-name-bonds">${segments}</g><g>${labels}</g>`;
   const padding = 80;
-  const minX = Math.min(...item.atoms.map((atom) => atom.x)) - padding;
-  const maxX = Math.max(...item.atoms.map((atom) => atom.x)) + padding;
-  const minY = Math.min(...item.atoms.map((atom) => atom.y)) - padding;
-  const maxY = Math.max(...item.atoms.map((atom) => atom.y)) + padding;
+  const minX = Math.min(...item.structure.atoms.map((atom) => atom.x)) - padding;
+  const maxX = Math.max(...item.structure.atoms.map((atom) => atom.x)) + padding;
+  const minY = Math.min(...item.structure.atoms.map((atom) => atom.y)) - padding;
+  const maxY = Math.max(...item.structure.atoms.map((atom) => atom.y)) + padding;
   diagramBaseViewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
   updateDiagramZoom();
   diagram.setAttribute(
     'aria-label',
-    `Skeletal formula for ${article} ${category} with ${item.carbons} carbon${item.carbons === 1 ? '' : 's'}`,
+    `Skeletal formula for ${article} ${category} with ${item.carbonCount} carbon${item.carbonCount === 1 ? '' : 's'}`,
   );
   diagramViewHint.textContent = 'Skeletal question · press Tab to draw the structural formula';
 }
@@ -1597,7 +1876,7 @@ function nextQuestion() {
   const pool = [...typeCheckboxes]
     .filter((checkbox) => checkbox.checked)
     .flatMap((checkbox) => questionBank[checkbox.value]);
-  current = HydrocarbonRandomizer.pick(pool, (item) => item.name, lastQuestionName);
+  current = pickQuestion(pool, (item) => item.name, lastQuestionName);
   lastQuestionName = current.name;
   roundNumber += 1;
   zoomLevel = 1;
@@ -1630,20 +1909,18 @@ function nextQuestion() {
   feedback.textContent = '';
   feedback.className = 'feedback';
   note.textContent = current.promptType === 'text'
-    ? current.answerKind === 'formula'
-      ? 'Read the displayed structure and enter its molecular formula.'
-      : 'Identify the compound or chemical species represented in the diagram.'
+    ? 'Identify the compound or chemical species represented in the diagram.'
     : current.family === 'multiplicativePrefixes'
     ? 'Repeated groups: di- = 2, tri- = 3; repeated double bonds use -diene, -triene, or -tetraene. Include every locant.'
     : 'Identify the parent chain, number it, then build the name.';
   answerEntry.placeholder = current.promptType === 'text'
-    ? current.answerKind === 'formula' ? 'Enter the molecular formula' : 'Enter the name or identity'
+    ? 'Enter the name or identity'
     : 'e.g. 3-methylbut-1-ene';
   answerEntry.value = '';
   locked = false;
   answeredThisRound = false;
   document.querySelector('#round-label').textContent = `round ${String(roundNumber).padStart(2, '0')}`;
-  diagram.focus();
+  answerEntry.focus();
 }
 
 function normaliseName(value) {
@@ -1653,12 +1930,12 @@ function normaliseName(value) {
 function countAtoms(question) {
   const counts = {};
   let hydrogens = 0;
-  question.atoms.forEach((atom, atomIndex) => {
+  question.structure.atoms.forEach((atom, atomIndex) => {
     counts[atom.element] = (counts[atom.element] ?? 0) + 1;
     const labelledHydrogens = atom.label?.match(/H(\d*)/);
     if (labelledHydrogens) hydrogens += Number(labelledHydrogens[1] || 1);
     if (atom.element === 'C') {
-      const bondOrder = question.bonds
+      const bondOrder = question.structure.bonds
         .filter((bond) => bond.a === atomIndex || bond.b === atomIndex)
         .reduce((total, bond) => total + bond.order, 0);
       hydrogens += Math.max(0, 4 - bondOrder);
@@ -1714,7 +1991,7 @@ function submitAtomCounts() {
     feedback.textContent = streak > 1 ? `Correct. ${streak} in a row.` : 'Correct. Every atom counted.';
     feedback.className = 'feedback good';
     note.textContent = `Atom counts: ${Object.entries(expectedCounts).map(([element, count]) => `${element} ${count}`).join(', ')}.`;
-    advanceTimer = setTimeout(nextQuestion, 1900);
+    advanceTimer = setTimeout(nextQuestion, 475);
   } else {
     streak = 0;
     feedback.textContent = `Not quite. Counts: ${Object.entries(expectedCounts).map(([element, count]) => `${element} ${count}`).join(', ')}.`;
@@ -1751,9 +2028,11 @@ function submitAnswer(value) {
         : `Accepted alternative. Systematic name: ${current.name}.`;
   } else {
     streak = 0;
-    feedback.textContent = current.promptType === 'text'
-      ? `Not quite. The accepted answer is ${current.name}.`
-      : `Not quite. The systematic name is ${current.name}. Retry or press Tab to draw it.`;
+    feedback.textContent = current.family === 'dihydropyran'
+      ? `Incorrect. The correct name(s) for this structure: ${[current.name, ...current.aliases].join(' | ')}`
+      : current.promptType === 'text'
+        ? `Not quite. The accepted answer is ${current.name}.`
+        : `Not quite. The systematic name is ${current.name}. Retry or press Tab to draw it.`;
     feedback.className = 'feedback bad';
     note.textContent = current.promptType === 'text'
       ? 'Check the nomenclature convention and answer format requested.'
@@ -1762,7 +2041,7 @@ function submitAnswer(value) {
 
   updateStats();
   if (correct) {
-    advanceTimer = setTimeout(nextQuestion, 1900);
+    advanceTimer = setTimeout(nextQuestion, 475);
   }
 }
 
@@ -1833,16 +2112,16 @@ function sameStructure(drawn, expected) {
 }
 
 function expectedStructure(item) {
-  const nodes = item.atoms.map((atom, index) => ({ id: index + 1, element: atom.element }));
-  const bonds = item.bonds.map((bond) => ({ a: bond.a + 1, b: bond.b + 1, order: bond.order }));
-  const valences = Array(item.atoms.length).fill(0);
-  item.bonds.forEach((bond) => {
+  const nodes = item.structure.atoms.map((atom, index) => ({ id: index + 1, element: atom.element }));
+  const bonds = item.structure.bonds.map((bond) => ({ a: bond.a + 1, b: bond.b + 1, order: bond.order }));
+  const valences = Array(item.structure.atoms.length).fill(0);
+  item.structure.bonds.forEach((bond) => {
     valences[bond.a] += bond.order;
     valences[bond.b] += bond.order;
   });
   let id = nodes.length + 1;
   valences.forEach((valence, index) => {
-    const element = item.atoms[index].element;
+    const element = item.structure.atoms[index].element;
     const maximumValence = element === 'C' ? 4 : element === 'O' ? 2 : element === 'N' ? 3 : 1;
     const hydrogenCount = Math.max(0, maximumValence - valence);
     for (let count = 0; count < hydrogenCount; count += 1) {
@@ -2333,7 +2612,7 @@ function finishDrawingCheck(correct) {
     feedback.textContent = streak > 1 ? `Correct drawing. ${streak} in a row.` : 'Correct. The structural formula matches.';
     feedback.className = 'feedback good';
     note.textContent = `Correct structural formula for ${current.name}.`;
-    advanceTimer = setTimeout(nextQuestion, 1900);
+    advanceTimer = setTimeout(nextQuestion, 475);
   } else {
     streak = 0;
     feedback.textContent = 'Not yet. Check the atom count, connections, and bond orders. You can edit and retry.';
@@ -2384,10 +2663,32 @@ answerForm.addEventListener('submit', (event) => {
   submitAnswer(answerEntry.value);
 });
 
+questionCategory.addEventListener('click', () => {
+  const revealed = questionCategory.classList.toggle('is-censored') === false;
+  questionCategory.setAttribute('aria-label', revealed
+    ? `Hide compound type: ${questionCategory.textContent}`
+    : 'Reveal compound type');
+  questionCategory.setAttribute('aria-pressed', String(revealed));
+});
+
 atomCountForm.addEventListener('submit', (event) => {
   event.preventDefault();
   submitAtomCounts();
 });
+
+function updatePracticeGroupCheckboxes() {
+  practiceGroupControls.forEach(({ checkbox, leaves }) => {
+    const selectedLeaves = leaves.filter((leaf) => leaf.checked).length;
+    checkbox.checked = selectedLeaves === leaves.length;
+    checkbox.indeterminate = selectedLeaves > 0 && selectedLeaves < leaves.length;
+  });
+}
+
+updatePracticeGroupCheckboxes();
+
+function hasSelectedPracticeSet() {
+  return [...typeCheckboxes].some((checkbox) => checkbox.checked);
+}
 
 typeCheckboxes.forEach((checkbox) => {
   let shiftClick = false;
@@ -2401,10 +2702,40 @@ typeCheckboxes.forEach((checkbox) => {
         option.checked = option === checkbox;
       });
     } else if (![...typeCheckboxes].some((option) => option.checked)) {
-      event.target.checked = true;
+      checkbox.checked = true;
       feedback.textContent = 'Select at least one practice set.';
       return;
     }
+    updatePracticeGroupCheckboxes();
+    lastQuestionName = '';
+    nextQuestion();
+  });
+});
+
+practiceGroupControls.forEach(({ checkbox, leaves }) => {
+  let shiftClick = false;
+  checkbox.addEventListener('click', (event) => {
+    shiftClick = event.shiftKey;
+  });
+  checkbox.addEventListener('change', () => {
+    if (shiftClick) {
+      shiftClick = false;
+      typeCheckboxes.forEach((option) => {
+        option.checked = leaves.includes(option);
+      });
+      checkbox.checked = true;
+    } else {
+      leaves.forEach((leaf) => {
+        leaf.checked = checkbox.checked;
+      });
+      if (!hasSelectedPracticeSet()) {
+        leaves.forEach((leaf) => {
+          leaf.checked = true;
+        });
+        feedback.textContent = 'Select at least one practice set.';
+      }
+    }
+    updatePracticeGroupCheckboxes();
     lastQuestionName = '';
     nextQuestion();
   });

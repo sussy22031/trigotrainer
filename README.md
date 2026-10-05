@@ -1,0 +1,27 @@
+# Chemistry Practice
+
+## Run locally
+
+Pages that use JavaScript modules must be served over HTTP; opening the HTML files directly with `file://` will block module imports in the browser.
+
+From the project root on Windows, start Python's built-in static server:
+
+```powershell
+py -m http.server 8000
+```
+
+Then open `http://localhost:8000/`. Stop the server with `Ctrl+C`.
+
+## Chemistry question data
+
+The skeletal-naming trainer normalizes its question bank to a common shape:
+
+- `family`, `promptType`, `prompt`, `name`, and `aliases`
+- `carbonCount`
+- `structure.format`, `structure.notation`, `structure.atoms`, and `structure.bonds`
+
+Text/line-notation prompts and atom-bond graph prompts share this envelope while retaining their distinct representation formats. The small line-notation renderer supports a subset of SMILES; unsupported notation is displayed as text rather than silently interpreted as a complete SMILES implementation. Purine-family prompts render their line notation as atom-and-bond diagrams, including aromatic fused rings.
+
+The dihydropyran practice questions cover the O-adjacent and O-separated double-bond structures. Their grading accepts the PIN and the supported systematic synonyms, and incorrect-answer feedback lists every accepted name.
+
+Taxonomy leaves are normalized to `{ id, label }` records before validation and UI rendering. Compound and hydrocarbon randomizers export domain-specific records and functions as ES modules; acid/base equivalence data and hydrocarbon carbon counts are intentionally not flattened into one unrelated record type.

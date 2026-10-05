@@ -7,7 +7,9 @@
 .practice-set-options legend{margin-bottom:10px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
 .practice-set-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
 .practice-set-group{display:grid;align-content:start;gap:8px;padding:12px;border:1px solid var(--line);background:var(--paper-light)}
+.practice-set-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .practice-set-group h3{margin:0 0 2px;color:var(--aqua);font:11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
+.practice-set-heading label{align-items:center;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
 .practice-set-subgroup{display:grid;gap:7px;padding:9px 0 2px 10px;border-left:1px solid var(--line)}
 .practice-set-subgroup h4{margin:0 0 2px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
 .practice-set-list label{display:flex;align-items:flex-start;gap:8px;color:var(--ink);font:12px 'Space Grotesk',sans-serif;cursor:pointer}
@@ -19,7 +21,9 @@
 .naming-question-heading .question-note{margin:0}
 .diagram-view-hint{margin:7px 0 0;color:var(--aqua);font:10px 'DM Mono',monospace}
 .naming-question-tools{display:flex;align-items:center;gap:8px;flex:none}
-.question-name{color:var(--lime);font:12px 'DM Mono',monospace}
+.question-name{padding:2px 4px;border:0;background:transparent;color:var(--lime);font:12px 'DM Mono',monospace;white-space:nowrap;cursor:pointer}
+.question-name.is-censored{background:#000;color:transparent}
+.question-name:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 .diagram-zoom{width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);font:16px 'DM Mono',monospace;cursor:pointer}
 .diagram-zoom:hover,.diagram-zoom:focus-visible{border-color:var(--aqua);outline:none}
 .diagram-theme-toggle{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:11px 'DM Mono',monospace;cursor:pointer}

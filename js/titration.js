@@ -1,3 +1,6 @@
+import { pickAcid, pickBase } from './compound-randomizer.js';
+import { pickDistinct } from './random-utils.js';
+
 const formats = [
   { title: 'Buret run', description: 'A measured analyte aliquot reaches its equivalence point during a standard buret run.', layout: 1 },
   { title: 'Aliquot worksheet', description: 'Use the recorded aliquot and standard solution values to complete the calculation.', layout: 2 },
@@ -32,7 +35,7 @@ const questionNote = document.querySelector('#question-note');
 const typeCheckboxes = [...document.querySelectorAll('.titration-type-list input[type="checkbox"]')];
 
 function randomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
+  return pickDistinct(items);
 }
 
 function randomConcentration() {
@@ -47,8 +50,8 @@ function formatGivenValue(value, unit) {
 }
 
 function makeScenario() {
-  const acid = CompoundRandomizer.pickAcid();
-  const base = CompoundRandomizer.pickBase();
+  const acid = pickAcid();
+  const base = pickBase();
   const analyteConcentration = randomConcentration();
   const analyteVolume = randomItem([10, 15, 20, 25, 30, 35, 40]);
   const titrantConcentration = randomConcentration();

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dihydropyran Isomers & Orbital Mechanics Visualizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for formula rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .glow-cyan { filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.4)); }
+        .glow-emerald { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.4)); }
+        .glow-purple { filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.4)); }
+        
+        canvas { touch-action: none; }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Header / Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-teal-500 to-indigo-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
+                        HeteroOrbital Lab
+                    </h1>
+                    <p class="text-xs text-slate-400">All Dihydropyran Isomers & Orbital Mechanics</p>
+                </div>
+            </div>
+
+            <!-- Tab Buttons -->
+            <nav class="flex items-center space-x-1 sm:space-x-2 bg-slate-950/60 p-1.5 rounded-xl border border-slate-800/80 text-xs sm:text-sm font-medium">
+                <button onclick="switchTab('viewer')" id="nav-viewer" class="tab-btn px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    <i class="fa-solid fa-flask"></i>
+                    <span class="hidden sm:inline">2D Viewer</span>
+                </button>
+                <button onclick="switchTab('orbitals')" id="nav-orbitals" class="tab-btn px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span class="hidden sm:inline">Orbital Sandbox</span>
+                </button>
+                <button onclick="switchTab('iupac')" id="nav-iupac" class="tab-btn px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span class="hidden sm:inline">IUPAC & Indicated H</span>
+                </button>
+                <button onclick="switchTab('trainer')" id="nav-trainer" class="tab-btn px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span class="hidden sm:inline">Quiz & Trainer</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        
+        <!-- ================= TAB 1: MOLECULE VIEWER ================= -->
+        <section id="tab-viewer" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Controls Panel -->
+            <div class="lg:col-span-4 space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-base font-semibold text-slate-200 mb-4 flex items-center justify-between">
+                        <span><i class="fa-solid fa-sliders text-cyan-400 mr-2"></i>Isomer Selector</span>
+                        <span id="isomer-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                            3,4-dihydro-2H-pyran
+                        </span>
+                    </h2>
+
+                    <!-- Complete Isomer Selection -->
+                    <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                        <label class="text-xs text-slate-400 uppercase tracking-wider font-mono">Dihydropyran Isomers</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            <!-- 3,4-dihydro-2H-pyran -->
+                            <button onclick="setIsomer('3,4-dihydro-2H-pyran')" id="iso-dhp34" class="iso-btn text-left p-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">3,4-dihydro-2H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">C5=C6 Double Bond (Enol ether, $p-\pi$ conjugated)</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check"></i>
+                            </button>
+
+                            <!-- 3,6-dihydro-2H-pyran -->
+                            <button onclick="setIsomer('3,6-dihydro-2H-pyran')" id="iso-dhp36" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">3,6-dihydro-2H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">C4=C5 Double Bond (Isolated, non-conjugated)</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+
+                            <!-- 5,6-dihydro-2H-pyran -->
+                            <button onclick="setIsomer('5,6-dihydro-2H-pyran')" id="iso-dhp56" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">5,6-dihydro-2H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">C3=C4 Double Bond (Isolated, non-conjugated)</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+
+                            <!-- 2,3-dihydro-4H-pyran -->
+                            <button onclick="setIsomer('2,3-dihydro-4H-pyran')" id="iso-dhp23-4h" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">2,3-dihydro-4H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">C5=C6 Double Bond ($4H$-indicated site)</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+
+                            <!-- 3,4-dihydro-4H-pyran -->
+                            <button onclick="setIsomer('3,4-dihydro-4H-pyran')" id="iso-dhp34-4h" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">3,4-dihydro-4H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">C2=C3 Double Bond ($4H$-indicated site)</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+
+                            <label class="text-xs text-slate-400 uppercase tracking-wider font-mono mt-2 block">Unsaturated Parent Heterocycles</label>
+
+                            <!-- 2H-pyran -->
+                            <button onclick="setIsomer('2H-pyran')" id="iso-pyran2" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">2H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">Two C=C bonds (C3=C4, C5=C6), $2H$ saturated site</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+
+                            <!-- 4H-pyran -->
+                            <button onclick="setIsomer('4H-pyran')" id="iso-pyran4" class="iso-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold">4H-pyran</div>
+                                    <div class="text-[11px] text-slate-400 font-normal">Two C=C bonds (C2=C3, C5=C6), $4H$ saturated site</div>
+                                </div>
+                                <i class="fa-solid fa-check text-cyan-400 iso-check hidden"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Display Toggles -->
+                    <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-3">
+                        <label class="text-xs text-slate-400 uppercase tracking-wider font-mono">Display Toggles</label>
+                        
+                        <!-- Toggle Explicit Hydrogens -->
+                        <div class="flex items-center justify-between bg-slate-950/40 p-2.5 rounded-xl border border-slate-800 text-xs sm:text-sm">
+                            <div>
+                                <span class="font-medium text-slate-200">Explicit Hydrogens</span>
+                                <p class="text-[11px] text-slate-400">Show $sp^3$ ($\text{CH}_2$) & $sp^2$ ($\text{CH}$) vectors</p>
+                            </div>
+                            <button onclick="toggleHydrogens()" id="toggle-h-btn" class="w-11 h-6 bg-cyan-600 rounded-full transition relative p-1 shrink-0">
+                                <div id="toggle-h-dot" class="w-4 h-4 bg-white rounded-full transition transform translate-x-5"></div>
+                            </button>
+                        </div>
+
+                        <!-- Highlight Indicated Hydrogen -->
+                        <div class="flex items-center justify-between bg-slate-950/40 p-2.5 rounded-xl border border-slate-800 text-xs sm:text-sm">
+                            <div>
+                                <span class="font-medium text-slate-200">Highlight Indicated Sites</span>
+                                <p class="text-[11px] text-slate-400">Glow $2H$ / $4H$ saturated ring carbons</p>
+                            </div>
+                            <button onclick="toggleIndicatedHighlight()" id="toggle-ind-btn" class="w-11 h-6 bg-cyan-600 rounded-full transition relative p-1 shrink-0">
+                                <div id="toggle-ind-dot" class="w-4 h-4 bg-white rounded-full transition transform translate-x-5"></div>
+                            </button>
+                        </div>
+
+                        <!-- Toggle IUPAC Numbering Overlay -->
+                        <div class="flex items-center justify-between bg-slate-950/40 p-2.5 rounded-xl border border-slate-800 text-xs sm:text-sm">
+                            <div>
+                                <span class="font-medium text-slate-200">IUPAC 1–6 Numbering</span>
+                                <p class="text-[11px] text-slate-400">Oxygen = 1, proceeds around ring</p>
+                            </div>
+                            <button onclick="toggleNumbering()" id="toggle-num-btn" class="w-11 h-6 bg-cyan-600 rounded-full transition relative p-1 shrink-0">
+                                <div id="toggle-num-dot" class="w-4 h-4 bg-white rounded-full transition transform translate-x-5"></div>
+                            </button>
+                        </div>
+
+                        <!-- Toggle Hybridization Labels -->
+                        <div class="flex items-center justify-between bg-slate-950/40 p-2.5 rounded-xl border border-slate-800 text-xs sm:text-sm">
+                            <div>
+                                <span class="font-medium text-slate-200">Hybridization Badges</span>
+                                <p class="text-[11px] text-slate-400">$sp^3$ vs $sp^2$ badge per atom</p>
+                            </div>
+                            <button onclick="toggleHybridLabels()" id="toggle-hyb-btn" class="w-11 h-6 bg-slate-700 rounded-full transition relative p-1 shrink-0">
+                                <div id="toggle-hyb-dot" class="w-4 h-4 bg-white rounded-full transition transform translate-x-0"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas/SVG Molecule Display -->
+            <div class="lg:col-span-8 flex flex-col space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative min-h-[440px] flex flex-col items-center justify-center">
+                    
+                    <!-- Top HUD -->
+                    <div class="absolute top-4 left-4 right-4 flex justify-between items-center text-xs text-slate-400 pointer-events-none">
+                        <div class="flex items-center space-x-2 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 backdrop-blur">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                            <span class="font-mono text-slate-300" id="hud-formula">Formula: C₅H₈O</span>
+                        </div>
+                        <div class="bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 font-mono text-slate-300 backdrop-blur">
+                            System: <span id="hud-type" class="text-cyan-400 font-bold">Enol Ether</span>
+                        </div>
+                    </div>
+
+                    <!-- SVG Container -->
+                    <div class="w-full max-w-md aspect-square relative my-4">
+                        <svg id="molecule-svg" class="w-full h-full drop-shadow-2xl" viewBox="0 0 400 400">
+                            <!-- SVG Content generated dynamically via JS -->
+                        </svg>
+                    </div>
+
+                    <!-- Bottom Status Card -->
+                    <div id="viewer-info-box" class="w-full bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <!-- Dynamic text updated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: ORBITAL SANDBOX ================= -->
+        <section id="tab-orbitals" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <h2 class="text-base font-semibold text-slate-200 flex items-center justify-between">
+                        <span><i class="fa-solid fa-layer-group text-indigo-400 mr-2"></i>Orbital Modes</span>
+                    </h2>
+
+                    <div class="space-y-2">
+                        <button onclick="setOrbitalMode('sp3')" id="orb-btn-sp3" class="orb-mode-btn w-full text-left p-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 font-medium text-xs sm:text-sm transition">
+                            <div class="font-bold"><i class="fa-solid fa-shapes mr-2"></i>1. $sp^3$ Hybridization</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Four $sp^3$ hybrid lobes pointing tetrahedral ($109.5^\circ$). Forms single $\sigma$ bonds.</div>
+                        </button>
+
+                        <button onclick="setOrbitalMode('sp2')" id="orb-btn-sp2" class="orb-mode-btn w-full text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition">
+                            <div class="font-bold"><i class="fa-solid fa-play mr-2"></i>2. $sp^2$ + Unhybridized $p$-orbital</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Trigonal planar $sp^2$ lobes ($120^\circ$) + 1 perpendicular unhybridized $p_z$-orbital.</div>
+                        </button>
+
+                        <button onclick="setOrbitalMode('pi-bond')" id="orb-btn-pibond" class="orb-mode-btn w-full text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition">
+                            <div class="font-bold"><i class="fa-solid fa-link mr-2"></i>3. $\sigma$ Head-On vs $\pi$ Side-by-Side</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Double bond mechanism: $sp^2-sp^2$ head-on $\sigma$ + parallel $p_z-p_z$ $\pi$ clouds.</div>
+                        </button>
+
+                        <button onclick="setOrbitalMode('enol-ether')" id="orb-btn-enol" class="orb-mode-btn w-full text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition">
+                            <div class="font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-cyan-400"></i>4. Enol Ether $p-\pi$ Conjugation</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Oxygen lone pair in unhybridized $p$-orbital delocalizing into $\text{C5}=\text{C6}$ $\pi^*$ space (3,4-isomer).</div>
+                        </button>
+
+                        <button onclick="setOrbitalMode('isolated')" id="orb-btn-iso" class="orb-mode-btn w-full text-left p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 font-medium text-xs sm:text-sm transition">
+                            <div class="font-bold"><i class="fa-solid fa-ban mr-2 text-rose-400"></i>5. Isolated Double Bond (3,6-isomer)</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Double bond at $\text{C4}=\text{C5}$ isolated from oxygen by $sp^3$ $\text{CH}_2$ centers. No $p-\pi$ overlap.</div>
+                        </button>
+                    </div>
+
+                    <!-- Interactive Canvas Controls -->
+                    <div class="pt-4 border-t border-slate-800 space-y-3">
+                        <label class="text-xs text-slate-400 uppercase tracking-wider font-mono">View Alignment Controls</label>
+                        <div class="flex items-center justify-between text-xs text-slate-300">
+                            <span>Rotate 3D View (Drag Canvas)</span>
+                            <button onclick="resetOrbitalCamera()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs">
+                                Reset View
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs text-slate-400 w-16">Animate:</span>
+                            <input type="range" id="orbital-speed" min="0" max="2" step="0.1" value="1" class="w-full accent-indigo-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Viewport -->
+            <div class="lg:col-span-8 flex flex-col space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl relative min-h-[460px] flex flex-col items-center justify-center overflow-hidden">
+                    
+                    <!-- HUD overlay -->
+                    <div class="absolute top-4 left-4 z-10 bg-slate-950/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-mono text-indigo-300 flex items-center space-x-2">
+                        <i class="fa-solid fa-eye"></i>
+                        <span id="orbital-hud-title">3D Wavefunction Surface</span>
+                    </div>
+
+                    <canvas id="orbital-canvas" class="w-full h-[400px] cursor-grab active:cursor-grabbing rounded-xl bg-slate-950/90"></canvas>
+
+                    <!-- Interactive Explanation Box -->
+                    <div id="orbital-description" class="w-full mt-3 p-4 bg-slate-950/80 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <!-- Dynamic orbital description -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: IUPAC & INDICATED HYDROGEN ================= -->
+        <section id="tab-iupac" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-100 flex items-center space-x-3">
+                        <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+                        <span>IUPAC Heterocyclic Nomenclature Rules</span>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Understanding how extra hydrogens are assigned in monocyclic oxygen rings like pyran and dihydropyran systems.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Rule 1 -->
+                    <div class="bg-slate-950/60 border border-slate-800 p-5 rounded-xl space-y-3">
+                        <div class="flex items-center space-x-3 text-amber-400 font-bold text-base">
+                            <span class="w-7 h-7 rounded-lg bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xs">1</span>
+                            <h3>Heteroatom Priority (Position 1)</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            In monocyclic rings containing a single oxygen heteroatom, Oxygen is <strong>always designated as Position 1 (O1)</strong>. Numbering proceeds around the perimeter toward double bonds or saturated centers to give the lowest possible locants.
+                        </p>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-slate-950/60 border border-slate-800 p-5 rounded-xl space-y-3">
+                        <div class="flex items-center space-x-3 text-amber-400 font-bold text-base">
+                            <span class="w-7 h-7 rounded-lg bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xs">2</span>
+                            <h3>Indicated Hydrogen Notation ($2H$, $4H$)</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            When a parent ring name (like <em>pyran</em>) implies maximum non-cumulative double bonds, but one ring position remains saturated ($sp^3$), the position of this extra hydrogen is indicated with an italicized number and <em>H</em> (e.g., <strong>$2H$-pyran</strong> vs <strong>$4H$-pyran</strong>).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Comprehensive Isomer Comparison Table -->
+                <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-5 space-y-4">
+                    <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider font-mono">
+                        Complete Dihydropyran Isomer Matrix
+                    </h3>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm text-slate-300">
+                            <thead class="bg-slate-900 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3">Isomer Name</th>
+                                    <th class="p-3">Parent Ring</th>
+                                    <th class="p-3">Double Bond</th>
+                                    <th class="p-3">Saturated $sp^3$ Sites</th>
+                                    <th class="p-3">Conjugation Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 font-mono text-xs">
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-cyan-400">3,4-dihydro-2H-pyran</td>
+                                    <td class="p-3 text-slate-400">2H-pyran</td>
+                                    <td class="p-3 text-slate-300">C5=C6</td>
+                                    <td class="p-3 text-slate-300">C2, C3, C4</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Conjugated Enol Ether</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-cyan-400">3,6-dihydro-2H-pyran</td>
+                                    <td class="p-3 text-slate-400">2H-pyran</td>
+                                    <td class="p-3 text-slate-300">C4=C5</td>
+                                    <td class="p-3 text-slate-300">C2, C3, C6</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Isolated (Non-conjugated)</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-cyan-400">5,6-dihydro-2H-pyran</td>
+                                    <td class="p-3 text-slate-400">2H-pyran</td>
+                                    <td class="p-3 text-slate-300">C3=C4</td>
+                                    <td class="p-3 text-slate-300">C2, C5, C6</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Isolated (Non-conjugated)</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-indigo-400">2,3-dihydro-4H-pyran</td>
+                                    <td class="p-3 text-slate-400">4H-pyran</td>
+                                    <td class="p-3 text-slate-300">C5=C6</td>
+                                    <td class="p-3 text-slate-300">C2, C3, C4</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Conjugated Enol Ether</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-indigo-400">3,4-dihydro-4H-pyran</td>
+                                    <td class="p-3 text-slate-400">4H-pyran</td>
+                                    <td class="p-3 text-slate-300">C2=C3</td>
+                                    <td class="p-3 text-slate-300">C4, C5, C6</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Conjugated Enol Ether</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: QUIZ & TRAINER ================= -->
+        <section id="tab-trainer" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-6">
+                
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-100 flex items-center space-x-2">
+                            <i class="fa-solid fa-graduation-cap text-emerald-400"></i>
+                            <span>Orbital & Heterocycle Chemistry Quiz</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Test your understanding of isomers, indicated hydrogens, and orbital overlaps.</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block font-mono">Score</span>
+                        <span id="quiz-score" class="text-lg font-bold text-emerald-400">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- Active Question Container -->
+                <div id="quiz-container" class="space-y-5">
+                    <div id="quiz-question-card" class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                        <span id="quiz-category" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            Category: Hybridization
+                        </span>
+                        <p id="quiz-question-text" class="text-base font-medium text-slate-200">
+                            Loading quiz question...
+                        </p>
+                    </div>
+
+                    <!-- Answer Choices -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Explanation Feedback -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed border">
+                        <!-- Feedback text -->
+                    </div>
+
+                    <!-- Next Question Button -->
+                    <div class="flex justify-end">
+                        <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="hidden px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                            Next Question <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- App JavaScript Engine -->
+    <script>
+        // Global Application State
+        const state = {
+            activeTab: 'viewer',
+            isomer: '3,4-dihydro-2H-pyran',
+            showHydrogens: true,
+            highlightIndicated: true,
+            showNumbering: true,
+            showHybridization: false,
+            orbitalMode: 'sp3',
+            orbitalSpeed: 1,
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        // Ring Atom Geometry Definitions (Centered around 200, 200)
+        // IUPAC position 1 = Oxygen (bottom)
+        const RING_NODES = {
+            1: { symbol: 'O',  angle: 90,  color: '#f87171' },  // Bottom
+            2: { symbol: 'C',  angle: 30,  color: '#38bdf8' },  // Bottom right
+            3: { symbol: 'C',  angle: 330, color: '#38bdf8' },  // Top right
+            4: { symbol: 'C',  angle: 270, color: '#38bdf8' },  // Top
+            5: { symbol: 'C',  angle: 210, color: '#38bdf8' },  // Top left
+            6: { symbol: 'C',  angle: 150, color: '#38bdf8' }   // Bottom left
+        };
+
+        // Complete Isomer Database including ALL Dihydropyran variations
+        const ISOMERS = {
+            '3,4-dihydro-2H-pyran': {
+                formula: 'C₅H₈O',
+                type: 'Enol Ether (Conjugated)',
+                doubleBonds: [[5, 6]],
+                indicatedSites: [2],
+                satPositions: [2, 3, 4],
+                hCounts: { 1: 0, 2: 2, 3: 2, 4: 2, 5: 1, 6: 1 },
+                hybridization: { 1: 'sp2-like', 2: 'sp³', 3: 'sp³', 4: 'sp³', 5: 'sp²', 6: 'sp²' },
+                desc: '<strong>3,4-dihydro-2H-pyran:</strong> Double bond between C5=C6 directly adjacent to oxygen. Oxygen donates its p-orbital lone pair into the C5=C6 π bond (enol ether conjugation), making C5 highly nucleophilic.'
+            },
+            '3,6-dihydro-2H-pyran': {
+                formula: 'C₅H₈O',
+                type: 'Isolated Double Bond',
+                doubleBonds: [[4, 5]],
+                indicatedSites: [2],
+                satPositions: [2, 3, 6],
+                hCounts: { 1: 0, 2: 2, 3: 2, 4: 1, 5: 1, 6: 2 },
+                hybridization: { 1: 'sp³-like', 2: 'sp³', 3: 'sp³', 4: 'sp²', 5: 'sp²', 6: 'sp³' },
+                desc: '<strong>3,6-dihydro-2H-pyran:</strong> Double bond is located at C4=C5. It is separated from Oxygen by sp³ CH₂ carbons (C3 and C6), preventing p-π lone pair conjugation.'
+            },
+            '5,6-dihydro-2H-pyran': {
+                formula: 'C₅H₈O',
+                type: 'Isolated Double Bond',
+                doubleBonds: [[3, 4]],
+                indicatedSites: [2],
+                satPositions: [2, 5, 6],
+                hCounts: { 1: 0, 2: 2, 3: 1, 4: 1, 5: 2, 6: 2 },
+                hybridization: { 1: 'sp³-like', 2: 'sp³', 3: 'sp²', 4: 'sp²', 5: 'sp³', 6: 'sp³' },
+                desc: '<strong>5,6-dihydro-2H-pyran:</strong> Double bond is at C3=C4. Position C2 carries the indicated 2H hydrogens. The system is isolated and non-conjugated.'
+            },
+            '2,3-dihydro-4H-pyran': {
+                formula: 'C₅H₈O',
+                type: 'Enol Ether (Conjugated)',
+                doubleBonds: [[5, 6]],
+                indicatedSites: [4],
+                satPositions: [2, 3, 4],
+                hCounts: { 1: 0, 2: 2, 3: 2, 4: 2, 5: 1, 6: 1 },
+                hybridization: { 1: 'sp2-like', 2: 'sp³', 3: 'sp³', 4: 'sp³', 5: 'sp²', 6: 'sp²' },
+                desc: '<strong>2,3-dihydro-4H-pyran:</strong> Hydrogenation of 4H-pyran at C2 and C3 creates a saturated C2–C3 segment with C4 as the indicated sp³ site.'
+            },
+            '3,4-dihydro-4H-pyran': {
+                formula: 'C₅H₈O',
+                type: 'Enol Ether (Conjugated)',
+                doubleBonds: [[2, 3]],
+                indicatedSites: [4],
+                satPositions: [4, 5, 6],
+                hCounts: { 1: 0, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2 },
+                hybridization: { 1: 'sp2-like', 2: 'sp²', 3: 'sp²', 4: 'sp³', 5: 'sp³', 6: 'sp³' },
+                desc: '<strong>3,4-dihydro-4H-pyran:</strong> Double bond lies between C2=C3 adjacent to oxygen, forming another conjugated enol ether structure.'
+            },
+            '2H-pyran': {
+                formula: 'C₅H₆O',
+                type: 'Unsaturated Parent',
+                doubleBonds: [[3, 4], [5, 6]],
+                indicatedSites: [2],
+                satPositions: [2],
+                hCounts: { 1: 0, 2: 2, 3: 1, 4: 1, 5: 1, 6: 1 },
+                hybridization: { 1: 'sp2-like', 2: 'sp³', 3: 'sp²', 4: 'sp²', 5: 'sp²', 6: 'sp²' },
+                desc: '<strong>2H-pyran:</strong> Fully unsaturated parent ring with two double bonds (C3=C4 and C5=C6) and one saturated sp³ carbon at C2.'
+            },
+            '4H-pyran': {
+                formula: 'C₅H₆O',
+                type: 'Unsaturated Parent',
+                doubleBonds: [[2, 3], [5, 6]],
+                indicatedSites: [4],
+                satPositions: [4],
+                hCounts: { 1: 0, 2: 1, 3: 1, 4: 2, 5: 1, 6: 1 },
+                hybridization: { 1: 'sp2-like', 2: 'sp²', 3: 'sp²', 4: 'sp³', 5: 'sp²', 6: 'sp²' },
+                desc: '<strong>4H-pyran:</strong> Symmetrical unsaturated parent ring with double bonds flanking oxygen (C2=C3 and C5=C6) and saturated C4 at top.'
+            }
+        };
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/30');
+                el.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/30');
+            activeBtn.classList.remove('text-slate-400');
+
+            if (tabId === 'orbitals') {
+                initOrbitalCanvas();
+            }
+        }
+
+        // Calculate 2D coordinates for 6-membered ring
+        function calculateNodeCoords(radius = 100, centerX = 200, centerY = 210) {
+            const coords = {};
+            for (let i = 1; i <= 6; i++) {
+                const rad = (RING_NODES[i].angle * Math.PI) / 180;
+                coords[i] = {
+                    x: centerX + radius * Math.cos(rad),
+                    y: centerY + radius * Math.sin(rad)
+                };
+            }
+            return coords;
+        }
+
+        function renderMolecule() {
+            const svg = document.getElementById('molecule-svg');
+            const data = ISOMERS[state.isomer];
+            const coords = calculateNodeCoords();
+            
+            // Update HUD
+            document.getElementById('hud-formula').innerText = `Formula: ${data.formula}`;
+            document.getElementById('hud-type').innerText = data.type;
+            document.getElementById('isomer-badge').innerText = state.isomer;
+            document.getElementById('viewer-info-box').innerHTML = data.desc;
+
+            let html = '';
+
+            // 1. Draw Single Ring Bonds (Sigma framework)
+            for (let i = 1; i <= 6; i++) {
+                const next = i === 6 ? 1 : i + 1;
+                html += `<line x1="${coords[i].x}" y1="${coords[i].y}" x2="${coords[next].x}" y2="${coords[next].y}" 
+                               stroke="#475569" stroke-width="6" stroke-linecap="round" />`;
+            }
+
+            // 2. Draw Double Bonds (Pi bonds offset inward)
+            data.doubleBonds.forEach(([u, v]) => {
+                const p1 = coords[u];
+                const p2 = coords[v];
+                const midX = (p1.x + p2.x) / 2;
+                const midY = (p1.y + p2.y) / 2;
+                const dx = 200 - midX;
+                const dy = 210 - midY;
+                const len = Math.hypot(dx, dy);
+                const offsetX = (dx / len) * 12;
+                const offsetY = (dy / len) * 12;
+
+                html += `<line x1="${p1.x + offsetX}" y1="${p1.y + offsetY}" x2="${p2.x + offsetX}" y2="${p2.y + offsetY}" 
+                               stroke="#38bdf8" stroke-width="4" stroke-linecap="round" class="glow-cyan" />`;
+            });
+
+            // 3. Draw Explicit Hydrogens (if toggled ON)
+            if (state.showHydrogens) {
+                for (let i = 1; i <= 6; i++) {
+                    const hCount = data.hCounts[i];
+                    if (hCount === 0) continue;
+
+                    const pos = coords[i];
+                    const dx = pos.x - 200;
+                    const dy = pos.y - 210;
+                    const len = Math.hypot(dx, dy);
+                    const ux = dx / len;
+                    const uy = dy / len;
+                    const bondLen = 42;
+
+                    if (hCount === 1) {
+                        const hx = pos.x + ux * bondLen;
+                        const hy = pos.y + uy * bondLen;
+                        html += `<line x1="${pos.x}" y1="${pos.y}" x2="${hx}" y2="${hy}" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 3"/>`;
+                        html += `<circle cx="${hx}" cy="${hy}" r="11" fill="#0f172a" stroke="#64748b" stroke-width="2"/>`;
+                        html += `<text x="${hx}" y="${hy + 4}" fill="#cbd5e1" font-size="11" font-weight="bold" text-anchor="middle">H</text>`;
+                    } else if (hCount === 2) {
+                        const spreadAngle = 0.55;
+                        const angles = [Math.atan2(uy, ux) - spreadAngle, Math.atan2(uy, ux) + spreadAngle];
+
+                        angles.forEach(ang => {
+                            const hx = pos.x + Math.cos(ang) * bondLen;
+                            const hy = pos.y + Math.sin(ang) * bondLen;
+                            html += `<line x1="${pos.x}" y1="${pos.y}" x2="${hx}" y2="${hy}" stroke="#38bdf8" stroke-width="2.5"/>`;
+                            html += `<circle cx="${hx}" cy="${hy}" r="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2" class="glow-cyan"/>`;
+                            html += `<text x="${hx}" y="${hy + 4}" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">H</text>`;
+                        });
+                    }
+                }
+            }
+
+            // 4. Render Ring Atoms (Oxygen & Carbons)
+            for (let i = 1; i <= 6; i++) {
+                const pos = coords[i];
+                const node = RING_NODES[i];
+                const isOxygen = node.symbol === 'O';
+                const isIndicatedSite = state.highlightIndicated && data.indicatedSites.includes(i);
+
+                // Node circle background
+                html += `<circle cx="${pos.x}" cy="${pos.y}" r="22" 
+                                fill="${isOxygen ? '#7f1d1d' : (isIndicatedSite ? '#0284c7' : '#0f172a')}" 
+                                stroke="${isOxygen ? '#f87171' : (isIndicatedSite ? '#38bdf8' : '#475569')}" 
+                                stroke-width="${isIndicatedSite ? '4' : '3'}" 
+                                class="${isIndicatedSite ? 'glow-cyan' : ''}" />`;
+
+                // Symbol
+                html += `<text x="${pos.x}" y="${pos.y + 6}" 
+                              fill="${isOxygen ? '#fca5a5' : '#f8fafc'}" 
+                              font-size="16" font-weight="bold" text-anchor="middle">
+                              ${node.symbol}
+                         </text>`;
+
+                // Oxygen Lone Pairs
+                if (isOxygen) {
+                    html += `<circle cx="${pos.x - 10}" cy="${pos.y + 28}" r="2.5" fill="#f87171"/>`;
+                    html += `<circle cx="${pos.x - 16}" cy="${pos.y + 24}" r="2.5" fill="#f87171"/>`;
+                    html += `<circle cx="${pos.x + 10}" cy="${pos.y + 28}" r="2.5" fill="#f87171"/>`;
+                    html += `<circle cx="${pos.x + 16}" cy="${pos.y + 24}" r="2.5" fill="#f87171"/>`;
+                }
+
+                // IUPAC Numbering Badge
+                if (state.showNumbering) {
+                    html += `<circle cx="${pos.x + 18}" cy="${pos.y - 18}" r="11" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>`;
+                    html += `<text x="${pos.x + 18}" y="${pos.y - 14}" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">${i}</text>`;
+                }
+
+                // Hybridization Badge
+                if (state.showHybridization) {
+                    const hyb = data.hybridization[i];
+                    html += `<rect x="${pos.x - 18}" y="${pos.y + 24}" width="36" height="16" rx="4" fill="#1e1b4b" stroke="#818cf8" stroke-width="1"/>`;
+                    html += `<text x="${pos.x}" y="${pos.y + 35}" fill="#c7d2fe" font-size="9" font-weight="bold" text-anchor="middle">${hyb}</text>`;
+                }
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function setIsomer(name) {
+            state.isomer = name;
+            document.querySelectorAll('.iso-btn').forEach(btn => {
+                btn.classList.remove('border-cyan-500/40', 'bg-cyan-500/10', 'text-cyan-300');
+                btn.classList.add('border-slate-800', 'bg-slate-950/60', 'text-slate-300');
+                btn.querySelector('.iso-check').classList.add('hidden');
+            });
+
+            // Activate target button
+            const activeMap = {
+                '3,4-dihydro-2H-pyran': 'iso-dhp34',
+                '3,6-dihydro-2H-pyran': 'iso-dhp36',
+                '5,6-dihydro-2H-pyran': 'iso-dhp56',
+                '2,3-dihydro-4H-pyran': 'iso-dhp23-4h',
+                '3,4-dihydro-4H-pyran': 'iso-dhp34-4h',
+                '2H-pyran': 'iso-pyran2',
+                '4H-pyran': 'iso-pyran4'
+            };
+
+            const targetBtn = document.getElementById(activeMap[name]);
+            if (targetBtn) {
+                targetBtn.classList.add('border-cyan-500/40', 'bg-cyan-500/10', 'text-cyan-300');
+                targetBtn.classList.remove('border-slate-800', 'bg-slate-950/60', 'text-slate-300');
+                targetBtn.querySelector('.iso-check').classList.remove('hidden');
+            }
+
+            renderMolecule();
+        }
+
+        function toggleHydrogens() {
+            state.showHydrogens = !state.showHydrogens;
+            updateToggleUI('toggle-h-dot', 'toggle-h-btn', state.showHydrogens);
+            renderMolecule();
+        }
+
+        function toggleIndicatedHighlight() {
+            state.highlightIndicated = !state.highlightIndicated;
+            updateToggleUI('toggle-ind-dot', 'toggle-ind-btn', state.highlightIndicated);
+            renderMolecule();
+        }
+
+        function toggleNumbering() {
+            state.showNumbering = !state.showNumbering;
+            updateToggleUI('toggle-num-dot', 'toggle-num-btn', state.showNumbering);
+            renderMolecule();
+        }
+
+        function toggleHybridLabels() {
+            state.showHybridization = !state.showHybridization;
+            updateToggleUI('toggle-hyb-dot', 'toggle-hyb-btn', state.showHybridization);
+            renderMolecule();
+        }
+
+        function updateToggleUI(dotId, btnId, isActive) {
+            const dot = document.getElementById(dotId);
+            const btn = document.getElementById(btnId);
+            dot.style.transform = isActive ? 'translateX(20px)' : 'translateX(0px)';
+            btn.className = isActive 
+                ? 'w-11 h-6 bg-cyan-600 rounded-full transition relative p-1 shrink-0' 
+                : 'w-11 h-6 bg-slate-700 rounded-full transition relative p-1 shrink-0';
+        }
+
+        let orbCanvas, orbCtx;
+        let rotX = 0.3, rotY = 0.5;
+        let isDragging = false, lastMouseX = 0, lastMouseY = 0;
+        let animFrameId = null;
+        let timeAngle = 0;
+
+        function initOrbitalCanvas() {
+            orbCanvas = document.getElementById('orbital-canvas');
+            if (!orbCanvas) return;
+            orbCtx = orbCanvas.getContext('2d');
+
+            const rect = orbCanvas.getBoundingClientRect();
+            orbCanvas.width = rect.width * window.devicePixelRatio;
+            orbCanvas.height = rect.height * window.devicePixelRatio;
+
+            orbCanvas.addEventListener('mousedown', e => {
+                isDragging = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            });
+
+            window.addEventListener('mouseup', () => isDragging = false);
+
+            orbCanvas.addEventListener('mousemove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - lastMouseX;
+                const dy = e.clientY - lastMouseY;
+                rotY += dx * 0.008;
+                rotX += dy * 0.008;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            });
+
+            if (!animFrameId) {
+                renderOrbitalLoop();
+            }
+        }
+
+        function project3D(x, y, z, cx, cy) {
+            let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+            let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+            let x1 = x * cosY + z * sinY;
+            let z1 = -x * sinY + z * cosY;
+
+            let y2 = y * cosX - z1 * sinX;
+            let z2 = y * sinX + z1 * cosX;
+
+            const perspective = 400 / (400 + z2);
+            return {
+                x: cx + x1 * perspective,
+                y: cy + y2 * perspective,
+                scale: perspective,
+                z: z2
+            };
+        }
+
+        function setOrbitalMode(mode) {
+            state.orbitalMode = mode;
+            document.querySelectorAll('.orb-mode-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500/40', 'bg-indigo-500/10', 'text-indigo-300');
+                btn.classList.add('border-slate-800', 'bg-slate-950/60', 'text-slate-300');
+            });
+
+            const descriptions = {
+                'sp3': '<strong>1. sp³ Hybridization:</strong> One s-orbital and three p-orbitals mix to form 4 asymmetric hybrid lobes pointing tetrahedral (109.5°). Found in CH₂ ring positions (C2, C3, C4).',
+                'sp2': '<strong>2. sp² + Unhybridized p-orbital:</strong> One s and two p orbitals form 3 trigonal planar sp² lobes (120°). The 3rd p-orbital remains unhybridized, standing perpendicular (90°) for π bonding.',
+                'pi-bond': '<strong>3. σ Head-on vs π Side-by-side Overlap:</strong> Head-on sp²-sp² overlap creates a strong σ bond along the axis. Parallel unhybridized p-orbitals overlap side-by-side above and below.',
+                'enol-ether': '<strong>4. Enol Ether Conjugation (3,4-isomer):</strong> Oxygen’s unhybridized p lone pair overlaps with the C5=C6 π bond, creating a delocalized p-π system across O1–C6–C5.',
+                'isolated': '<strong>5. Isolated Double Bond (3,6-isomer):</strong> The double bond at C4=C5 is separated from Oxygen by sp³ CH₂ centers. Because no continuous p-orbital chain exists, there is zero p-π overlap.'
+            };
+
+            document.getElementById('orbital-description').innerHTML = descriptions[mode];
+        }
+
+        function renderOrbitalLoop() {
+            if (!orbCtx) return;
+            const width = orbCanvas.width;
+            const height = orbCanvas.height;
+            const cx = width / 2;
+            const cy = height / 2;
+
+            timeAngle += 0.02 * state.orbitalSpeed;
+            orbCtx.clearRect(0, 0, width, height);
+
+            if (state.orbitalMode === 'sp3') {
+                drawSP3Tetrahedral(cx, cy);
+            } else if (state.orbitalMode === 'sp2') {
+                drawSP2Trigonal(cx, cy);
+            } else if (state.orbitalMode === 'pi-bond') {
+                drawDoubleBondOverlap(cx, cy);
+            } else if (state.orbitalMode === 'enol-ether') {
+                drawEnolConjugation(cx, cy);
+            } else if (state.orbitalMode === 'isolated') {
+                drawIsolatedDoubleBond(cx, cy);
+            }
+
+            animFrameId = requestAnimationFrame(renderOrbitalLoop);
+        }
+
+        function drawLobe(cx, cy, x, y, z, rx, ry, color1, color2) {
+            const p = project3D(x, y, z, cx, cy);
+            const grad = orbCtx.createRadialGradient(p.x, p.y, 2, p.x, p.y, rx * p.scale);
+            grad.addColorStop(0, color1);
+            grad.addColorStop(1, color2);
+
+            orbCtx.beginPath();
+            orbCtx.arc(p.x, p.y, Math.max(2, rx * p.scale), 0, Math.PI * 2);
+            orbCtx.fillStyle = grad;
+            orbCtx.fill();
+        }
+
+        function drawSP3Tetrahedral(cx, cy) {
+            const nuc = project3D(0, 0, 0, cx, cy);
+            const vectors = [
+                { x: 0, y: -90, z: 0, color: 'rgba(56, 189, 248, 0.7)' },
+                { x: 85, y: 30, z: -40, color: 'rgba(56, 189, 248, 0.7)' },
+                { x: -85, y: 30, z: -40, color: 'rgba(56, 189, 248, 0.7)' },
+                { x: 0, y: 30, z: 90, color: 'rgba(129, 140, 248, 0.8)' }
+            ];
+
+            vectors.forEach(v => {
+                for (let t = 0.1; t <= 1; t += 0.1) {
+                    drawLobe(cx, cy, v.x * t, v.y * t, v.z * t, 28 * t, 28 * t, v.color, 'rgba(15, 23, 42, 0)');
+                }
+            });
+
+            orbCtx.beginPath();
+            orbCtx.arc(nuc.x, nuc.y, 10 * nuc.scale, 0, Math.PI * 2);
+            orbCtx.fillStyle = '#f8fafc';
+            orbCtx.fill();
+        }
+
+        function drawSP2Trigonal(cx, cy) {
+            const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+            angles.forEach(ang => {
+                const vx = Math.cos(ang) * 90;
+                const vy = Math.sin(ang) * 90;
+                for (let t = 0.1; t <= 1; t += 0.1) {
+                    drawLobe(cx, cy, vx * t, vy * t, 0, 25 * t, 25 * t, 'rgba(56, 189, 248, 0.7)', 'rgba(15, 23, 42, 0)');
+                }
+            });
+
+            for (let z = -90; z <= 90; z += 10) {
+                if (Math.abs(z) < 10) continue;
+                const isTop = z > 0;
+                const color = isTop ? 'rgba(244, 63, 94, 0.8)' : 'rgba(99, 102, 241, 0.8)';
+                const size = Math.sin((Math.abs(z) / 90) * Math.PI) * 35;
+                drawLobe(cx, cy, 0, 0, z, size, size, color, 'rgba(15, 23, 42, 0)');
+            }
+        }
+
+        function drawDoubleBondOverlap(cx, cy) {
+            const c1x = -70, c2x = 70;
+            for (let x = c1x; x <= c2x; x += 10) {
+                drawLobe(cx, cy, x, 0, 0, 22, 22, 'rgba(56, 189, 248, 0.6)', 'rgba(15, 23, 42, 0)');
+            }
+
+            [c1x, c2x].forEach(posX => {
+                for (let z = -80; z <= 80; z += 10) {
+                    if (Math.abs(z) < 10) continue;
+                    const color = z > 0 ? 'rgba(244, 63, 94, 0.7)' : 'rgba(99, 102, 241, 0.7)';
+                    const size = Math.sin((Math.abs(z) / 80) * Math.PI) * 30;
+                    drawLobe(cx, cy, posX, 0, z, size, size, color, 'rgba(15, 23, 42, 0)');
+                }
+            });
+        }
+
+        function drawEnolConjugation(cx, cy) {
+            const ox = -110, c6x = 0, c5x = 110;
+            for (let x = ox; x <= c5x; x += 8) {
+                const wave = Math.sin(timeAngle + x * 0.03) * 5;
+                drawLobe(cx, cy, x, wave, 50, 26, 26, 'rgba(168, 85, 247, 0.7)', 'rgba(15, 23, 42, 0)');
+                drawLobe(cx, cy, x, -wave, -50, 26, 26, 'rgba(6, 182, 212, 0.7)', 'rgba(15, 23, 42, 0)');
+            }
+        }
+
+        function drawIsolatedDoubleBond(cx, cy) {
+            // Oxygen (left) separated by sp3 carbon from C4=C5 (right)
+            const ox = -120;
+            drawLobe(cx, cy, ox, 0, 0, 25, 25, 'rgba(248, 113, 113, 0.8)', 'rgba(15, 23, 42, 0)');
+
+            // Isolated double bond at right
+            const c4x = 30, c5x = 110;
+            for (let x = c4x; x <= c5x; x += 8) {
+                drawLobe(cx, cy, x, 0, 45, 22, 22, 'rgba(244, 63, 94, 0.7)', 'rgba(15, 23, 42, 0)');
+                drawLobe(cx, cy, x, 0, -45, 22, 22, 'rgba(99, 102, 241, 0.7)', 'rgba(15, 23, 42, 0)');
+            }
+        }
+
+        function resetOrbitalCamera() {
+            rotX = 0.3;
+            rotY = 0.5;
+        }
+
+        const QUIZ_QUESTIONS = [
+            {
+                category: "Dihydropyran Isomers",
+                question: "Which dihydropyran isomer contains an isolated (non-conjugated) double bond?",
+                options: [
+                    "3,4-dihydro-2H-pyran",
+                    "3,6-dihydro-2H-pyran",
+                    "2,3-dihydro-4H-pyran",
+                    "3,4-dihydro-4H-pyran"
+                ],
+                correct: 1,
+                explanation: "In 3,6-dihydro-2H-pyran, the double bond sits at C4=C5, separated from the oxygen atom by sp³ CH₂ carbons at C3 and C6."
+            },
+            {
+                category: "Indicated Hydrogen",
+                question: "In 3,4-dihydro-2H-pyran, what does the '2H' in the IUPAC name represent?",
+                options: [
+                    "There are two double bonds present in the ring",
+                    "Position 2 is the saturated sp³ site carrying the extra indicated hydrogen",
+                    "The oxygen atom is located at position 2",
+                    "There are two total hydrogen atoms in the molecule"
+                ],
+                correct: 1,
+                explanation: "The '2H' is indicated hydrogen notation specifying that position C2 of the parent pyran ring retains its saturated sp³ CH₂ state."
+            },
+            {
+                category: "Orbital Hybridization",
+                question: "What is the hybridization state of C5 and C6 in 3,4-dihydro-2H-pyran?",
+                options: [
+                    "sp³ hybridized",
+                    "sp² hybridized",
+                    "sp hybridized",
+                    "Unhybridized"
+                ],
+                correct: 1,
+                explanation: "C5 and C6 form a C=C double bond, requiring sp² hybridization with one unhybridized p-orbital each to form the π bond."
+            },
+            {
+                category: "Heterocyclic Reactivity",
+                question: "Why is 3,4-dihydro-2H-pyran considered an electron-rich enol ether?",
+                options: [
+                    "The oxygen lone pair in an unhybridized p-orbital overlaps with the C5=C6 π system",
+                    "Oxygen pulls electron density away making the ring electron deficient",
+                    "It contains 3 double bonds in resonance",
+                    "All carbon atoms are sp³ hybridized"
+                ],
+                correct: 0,
+                explanation: "Oxygen donates its p-orbital lone pair into the adjacent C5=C6 π system through resonance, elevating the HOMO energy and making C5 nucleophilic."
+            }
+        ];
+
+        function loadQuizQuestion() {
+            const q = QUIZ_QUESTIONS[state.quizIndex];
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-category').innerText = `Category: ${q.category}`;
+            document.getElementById('quiz-question-text').innerText = q.question;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/80 text-slate-200 text-sm transition font-medium flex items-center justify-between';
+                btn.innerHTML = `<span>${opt}</span><i class="fa-regular fa-circle text-slate-600"></i>`;
+                btn.onclick = () => checkQuizAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const q = QUIZ_QUESTIONS[state.quizIndex];
+            const isCorrect = selectedIdx === q.correct;
+
+            if (isCorrect) state.quizScore++;
+            document.getElementById('quiz-score').innerText = `${state.quizScore} / ${QUIZ_QUESTIONS.length}`;
+
+            const options = document.getElementById('quiz-options').children;
+            for (let i = 0; i < options.length; i++) {
+                options[i].disabled = true;
+                if (i === q.correct) {
+                    options[i].className = 'w-full text-left p-4 rounded-xl border border-emerald-500/60 bg-emerald-500/10 text-emerald-300 text-sm font-medium flex items-center justify-between';
+                    options[i].querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
+                } else if (i === selectedIdx && !isCorrect) {
+                    options[i].className = 'w-full text-left p-4 rounded-xl border border-rose-500/60 bg-rose-500/10 text-rose-300 text-sm font-medium flex items-center justify-between';
+                    options[i].querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-400';
+                }
+            }
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = 'p-4 rounded-xl text-xs sm:text-sm leading-relaxed border bg-emerald-950/50 border-emerald-800 text-emerald-200';
+                feedback.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+            } else {
+                feedback.className = 'p-4 rounded-xl text-xs sm:text-sm leading-relaxed border bg-rose-950/50 border-rose-800 text-rose-200';
+                feedback.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+            }
+
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex = (state.quizIndex + 1) % QUIZ_QUESTIONS.length;
+            loadQuizQuestion();
+        }
+
+        window.onload = function () {
+            renderMolecule();
+            loadQuizQuestion();
+            setOrbitalMode('sp3');
+        };
+    </script>
+</body>
+</html>

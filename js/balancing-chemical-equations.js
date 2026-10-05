@@ -1,3 +1,7 @@
+import { pickCombustible } from './compound-randomizer.js';
+import { pickAlkane } from './hydrocarbon-randomizer.js';
+import { pickDistinct } from './random-utils.js';
+
 let currentCompound;
 let score = 0;
 let streak = 0;
@@ -31,12 +35,12 @@ function formulaMarkup({ carbons, hydrogens, oxygens = 0 }) {
 
 function nextQuestion() {
   const enabledPools = poolCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
-  const source = enabledPools[Math.floor(Math.random() * enabledPools.length)];
+  const source = pickDistinct(enabledPools);
   if (source === 'hydrocarbons') {
-    const alkane = HydrocarbonRandomizer.pickAlkane(currentCompound?.source === source ? currentCompound.carbons : null);
+    const alkane = pickAlkane(currentCompound?.source === source ? currentCompound.carbons : null);
     currentCompound = { ...alkane, carbons: alkane.carbons, hydrogens: 2 * alkane.carbons + 2, oxygens: 0, source };
   } else {
-    const compound = CompoundRandomizer.pickCombustible(currentCompound?.source === source ? currentCompound.name : null);
+    const compound = pickCombustible(currentCompound?.source === source ? currentCompound.name : null);
     currentCompound = { ...compound, source };
   }
 

@@ -1,25 +1,19 @@
-(() => {
-  const roots = [
-    'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec',
-    'tridec', 'tetradec', 'pentadec', 'hexadec', 'heptadec', 'octadec', 'nonadec', 'eicos',
-    'heneicos', 'docos', 'tricos', 'tetracos',
-  ];
-  const alkanes = roots.map((root, index) => Object.freeze({
-    name: `${root}ane`,
-    carbons: index + 1,
-  }));
+import { pickDistinct } from './random-utils.js';
 
-  function pick(items, key = (item) => item.name, previousKey = null) {
-    const differentItems = items.filter((item) => key(item) !== previousKey);
-    const choices = differentItems.length ? differentItems : items;
-    return choices[Math.floor(Math.random() * choices.length)];
-  }
+const roots = [
+  'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec',
+  'tridec', 'tetradec', 'pentadec', 'hexadec', 'heptadec', 'octadec', 'nonadec', 'eicos',
+  'heneicos', 'docos', 'tricos', 'tetracos',
+];
+export const alkanes = Object.freeze(roots.map((root, index) => Object.freeze({
+  name: `${root}ane`,
+  carbons: index + 1,
+})));
 
-  window.HydrocarbonRandomizer = Object.freeze({
-    alkanes: Object.freeze(alkanes),
-    pick,
-    pickAlkane(previousCarbons = null) {
-      return pick(alkanes, (alkane) => alkane.carbons, previousCarbons);
-    },
-  });
-})();
+export function pick(items, key = (item) => item.name, previousKey = null) {
+  return pickDistinct(items, key, previousKey);
+}
+
+export function pickAlkane(previousCarbons = null) {
+  return pick(alkanes, (alkane) => alkane.carbons, previousCarbons);
+}
