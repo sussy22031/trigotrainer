@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Transformations | Angle Switch</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/graph-transforms.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">∠</span><span>angle switch</span></a><span class="session">practice / 07</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Mode 07 / graph transformations</p><h1>Transform the graph.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <div class="transform-layout">
+        <section class="transform-trainer" aria-label="Graph transformation practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+          <div class="transform-content">
+            <p class="prompt-label">Compare the transformations between f(x) and g(x)</p>
+            <div class="transform-question" id="transform-question" aria-live="polite"></div>
+            <p class="transform-direction">For scale, select how to scale g(x) back to f(x). For translation, select how f(x) moves to form g(x). Ignore reflections.</p>
+            <div class="transform-feedback" id="transform-feedback" aria-live="polite"></div>
+            <div class="transform-answers" aria-label="Toggle all transformations that apply">
+              <button type="button" data-answer="y-enlarge" aria-pressed="false"><span class="answer-key">Numpad 7</span><span>Enlarge along y</span></button>
+              <button type="button" data-answer="translate-up" aria-pressed="false"><span class="answer-key">Numpad 8</span><span>Translate up</span></button>
+              <button type="button" data-answer="y-reduce" aria-pressed="false"><span class="answer-key">Numpad 9</span><span>Reduce along y</span></button>
+              <button type="button" data-answer="translate-left" aria-pressed="false"><span class="answer-key">Numpad 4</span><span>Translate left</span></button>
+              <button data-answer="translate-down" type="button" aria-pressed="false"><span class="answer-key">Numpad 5</span><span>Translate down</span></button>
+              <button type="button" data-answer="translate-right" aria-pressed="false"><span class="answer-key">Numpad 6</span><span>Translate right</span></button>
+              <button type="button" data-answer="x-enlarge" aria-pressed="false"><span class="answer-key">Numpad 1</span><span>Enlarge along x</span></button>
+              <button class="no-action" type="button" aria-label="No action"></button>
+              <button type="button" data-answer="x-reduce" aria-pressed="false"><span class="answer-key">Numpad 3</span><span>Reduce along x</span></button>
+            </div>
+            <p class="neutral-note">Leave both choices off for any unchanged scale or translation.</p>
+            <div class="transform-actions">
+              <button class="check-transform" id="check-answer" type="button">Check answer <kbd>Enter</kbd></button>
+            </div>
+          </div>
+          <div class="transform-stats">
+            <div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div>
+            <div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div>
+            <div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div>
+          </div>
+        </section>
+        <aside class="transform-settings" aria-label="Question settings and scaling guide">
+          <section class="settings-section">
+            <p class="eyebrow">Question settings</p>
+            <label class="integer-setting" for="integer-mode"><input id="integer-mode" type="checkbox"><span>Use integer coefficients</span></label>
+            <p class="setting-hint">Unchecked uses decimal coefficients. a and c are always nonzero.</p>
+            <div class="range-settings">
+              <label for="range-upper">Upper range (I)<input id="range-upper" type="number" step="any" value="5"></label>
+              <label for="range-lower">Lower range (J)<input id="range-lower" type="number" step="any" value="-5"></label>
+            </div>
+            <p class="settings-feedback" id="settings-feedback" aria-live="polite"></p>
+          </section>
+          <section class="scale-guide">
+            <p class="eyebrow">Scaling guide</p>
+            <p>For <code>g(x) = c · f(ax + b) + d</code>, scale from g back to f:</p>
+            <div><span>y-axis factor</span><strong>1 / |c|</strong></div>
+            <div><span>x-axis factor</span><strong>|a|</strong></div>
+            <p class="translation-guide">To form g from f, vertical shift is d and horizontal shift is −b/a.</p>
+            <p class="key-guide">Button layout follows the numpad. Numpad 2 is blank.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer><span>function transformation training</span><span>vertical scale · horizontal scale · translation</span></footer>
+  </div>
+  <script src="js/graph-transforms.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ const subjectByPage = {
   'polygon-naming.html': 'mathematics',
   'skeletal-naming.html': 'chemistry',
   'trig-shifts.html': 'mathematics',
+  'graph-transforms.html': 'mathematics',
   'balancing-chemical-equations.html': 'chemistry',
   'titration.html': 'chemistry',
   'writing-practice.html': 'language',
