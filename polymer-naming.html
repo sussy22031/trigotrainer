@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monomer and Polymer Naming | Chemistry Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/chemistry.css">
+  <link rel="stylesheet" href="css/polymer-naming.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark chemistry-mark">P</span><span>chemistry practice</span></a><span class="session">polymers / naming</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow chemistry-eyebrow">Polymer chemistry / names</p><h1>Name the monomer or polymer.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <section class="trainer polymer-trainer" aria-label="Monomer and polymer naming practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <div class="polymer-controls" role="group" aria-label="Choose question type">
+          <button type="button" data-mode="monomer" aria-pressed="true">Name the monomer</button>
+          <button type="button" data-mode="polymer" aria-pressed="false">Name the polymer</button>
+        </div>
+        <div class="prompt-area polymer-prompt">
+          <p class="prompt-label" id="prompt-label">Name the monomer that forms this polymer.</p>
+          <div class="polymer-given" id="polymer-given"></div>
+          <form id="answer-form" class="polymer-answer">
+            <label class="visually-hidden" for="answer-entry">Chemical name</label>
+            <input id="answer-entry" type="text" maxlength="80" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type the chemical name" required>
+            <button class="polymer-submit" type="submit">Check name</button>
+          </form>
+          <p id="question-note" class="question-note">There are 20 different question variations in each direction.</p>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+      <section class="polymer-reference">
+        <p class="eyebrow chemistry-eyebrow">Naming cheat sheet</p>
+        <h2>Monomers and polymers.</h2>
+        <p>For many addition polymers, name the repeating monomer in parentheses after <em>poly</em>, such as ethene → poly(ethene). Some polymers have retained or source-based names, including nylon-6 and polyisoprene. Learn the accepted systematic and common names for each pair.</p>
+        <a class="back-button" href="skeletal-naming.html">← Back to skeletal naming</a>
+      </section>
+    </main>
+    <footer><span>20 monomer prompts · 20 polymer prompts</span><span>accepted names include common synonyms</span></footer>
+  </div>
+  <script type="module" src="js/polymer-naming.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>

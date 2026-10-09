@@ -14,7 +14,6 @@ const feedbackElement = document.querySelector('#shift-feedback');
 const scoreElement = document.querySelector('#score');
 const streakElement = document.querySelector('#streak');
 const accuracyElement = document.querySelector('#accuracy');
-const timerElement = document.querySelector('#timer');
 const functionButtons = [...document.querySelectorAll('[data-function]')];
 
 let currentQuestion;
@@ -26,10 +25,7 @@ let answered = 0;
 let roundNumber = 0;
 let locked = false;
 let answeredThisRound = false;
-let raceMode = false;
-let elapsedSeconds = 0;
 let nextQuestionTimer = null;
-const timeHistory = [];
 
 function formatAnswer(sign, functionIndex) {
   return `${sign > 0 ? '+' : '-'}${functions[functionIndex]}(x)`;
@@ -67,30 +63,6 @@ function renderResponse() {
   });
 }
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
-}
-
-function updateRaceRecords() {
-  const best = timeHistory.length ? Math.min(...timeHistory) : null;
-  const average = timeHistory.length
-    ? Math.floor(timeHistory.reduce((sum, seconds) => sum + seconds, 0) / timeHistory.length)
-    : null;
-  document.querySelector('#personal-best').textContent = best === null ? '--' : formatTime(best);
-  document.querySelector('#average-time').textContent = average === null ? '--' : formatTime(average);
-  document.querySelector('#run-count').textContent = String(timeHistory.length);
-  const historyList = document.querySelector('#time-history');
-  historyList.innerHTML = timeHistory.length
-    ? timeHistory.slice(-8).reverse().map((seconds, index) => `<li><span>Run ${timeHistory.length - index}</span><strong>${formatTime(seconds)}</strong></li>`).join('')
-    : '<li class="empty-history">No runs yet</li>';
-}
-
-function updateTimer() {
-  timerElement.textContent = formatTime(elapsedSeconds);
-}
-
 function resetResponse() {
   inputFunction = 0;
   inputSign = 1;
@@ -106,8 +78,6 @@ function nextQuestion() {
   document.querySelector('#round-label').textContent = `round ${String(roundNumber).padStart(2, '0')}`;
   feedbackElement.textContent = '';
   feedbackElement.className = 'shift-feedback';
-  elapsedSeconds = 0;
-  updateTimer();
   locked = false;
   answeredThisRound = false;
   resetResponse();
@@ -130,11 +100,9 @@ function checkAnswer() {
     locked = true;
     score += 1;
     streak += 1;
-    if (raceMode) timeHistory.push(elapsedSeconds);
     feedbackElement.textContent = streak > 1 ? `Correct. ${streak} in a row.` : 'Correct. Nice start.';
     feedbackElement.className = 'shift-feedback good';
     updateStats();
-    updateRaceRecords();
     nextQuestionTimer = setTimeout(nextQuestion, 800);
   } else {
     streak = 0;
@@ -143,14 +111,6 @@ function checkAnswer() {
     updateStats();
     resetResponse();
   }
-}
-
-function toggleRaceMode() {
-  raceMode = !raceMode;
-  const raceToggle = document.querySelector('#race-toggle');
-  raceToggle.setAttribute('aria-pressed', String(raceMode));
-  document.querySelector('#race-toggle-label').textContent = raceMode ? 'On' : 'Off';
-  nextQuestion();
 }
 
 function skipQuestion() {
@@ -170,8 +130,6 @@ function handleKeydown(event) {
     renderResponse();
   } else if (key === 'q') {
     skipQuestion();
-  } else if (key === 'm') {
-    toggleRaceMode();
   } else if (event.key === 'Enter') {
     checkAnswer();
   } else {
@@ -193,13 +151,7 @@ document.querySelector('#flip-sign').addEventListener('click', () => {
 });
 document.querySelector('#skip-question').addEventListener('click', skipQuestion);
 document.querySelector('#check-answer').addEventListener('click', checkAnswer);
-document.querySelector('#race-toggle').addEventListener('click', toggleRaceMode);
 document.addEventListener('keydown', handleKeydown);
-setInterval(() => {
-  if (!raceMode || locked) return;
-  elapsedSeconds += 1;
-  updateTimer();
-}, 1000);
+window.addEventListener('racing-mode-change', () => nextQuestion());
 
-updateRaceRecords();
 nextQuestion();

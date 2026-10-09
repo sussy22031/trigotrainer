@@ -25,3 +25,5 @@ Text/line-notation prompts and atom-bond graph prompts share this envelope while
 The dihydropyran practice questions cover the O-adjacent and O-separated double-bond structures. Their grading accepts the PIN and the supported systematic synonyms, and incorrect-answer feedback lists every accepted name.
 
 Taxonomy leaves are normalized to `{ id, label }` records before validation and UI rendering. Compound and hydrocarbon randomizers export domain-specific records and functions as ES modules; acid/base equivalence data and hydrocarbon carbon counts are intentionally not flattened into one unrelated record type.
+
+The mathematics menu includes randomized triangle-centre and rational-function asymptote drills. The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.

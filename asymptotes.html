@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asymptotes | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/asymptotes.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">ƒ</span><span>function practice</span></a><span class="session">mathematics / asymptotes</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Rational functions / asymptotes</p><h1>Find every asymptote.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <section class="trainer" aria-label="Asymptote practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <div class="prompt-area asymptote-prompt">
+          <p class="prompt-label">Determine all vertical and horizontal or oblique asymptotes.</p>
+          <div class="rational-function" id="function-display" aria-live="polite"></div>
+          <p class="question-note">Enter each line as an equation, separated by semicolons. For example: <code>x = 2; y = 0</code></p>
+          <form id="answer-form" class="asymptote-answer">
+            <label class="visually-hidden" for="answer-entry">Asymptote equations</label>
+            <input id="answer-entry" type="text" autocomplete="off" spellcheck="false" placeholder="x = ...; y = ..." required>
+            <button class="answer-submit" type="submit">Check asymptotes</button>
+            <button class="small-button" id="skip-question" type="button">Skip</button>
+          </form>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+    </main>
+    <footer><span>vertical · horizontal · oblique</span><span>factor, cancel, compare degrees, divide</span></footer>
+  </div>
+  <script src="js/asymptotes.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>

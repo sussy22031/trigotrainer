@@ -1,5 +1,6 @@
 import { alkanes, pick as pickQuestion } from './hydrocarbon-randomizer.js';
 import { shuffle } from './random-utils.js';
+import { polymerPairs } from './polymer-pairs.js';
 
 const parentRoots = [
   'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec',
@@ -364,6 +365,8 @@ Object.assign(categoryNames, {
   carbohydrates: 'Carbohydrate',
   additionPolymers: 'Addition polymer',
   condensationPolymers: 'Condensation polymer',
+  monomerNames: 'Monomer naming',
+  polymerNames: 'Polymer naming',
   ionicCompounds: 'Ionic compound',
   molecularCompounds: 'Molecular compound',
   oxoacids: 'Oxoacid',
@@ -374,6 +377,93 @@ Object.assign(categoryNames, {
   coordination: 'Coordination compound',
   coordinationIsomerism: 'Coordination isomerism',
   organometallics: 'Organometallic compound',
+});
+
+const namingCues = {
+  alkanes: 'Choose the longest carbon chain; use the -ane ending.',
+  branchedAlkanes: 'Number the longest parent chain and alphabetize alkyl substituents.',
+  multiplicativePrefixes: 'Add locants and di-, tri-, or other multiplicative prefixes.',
+  alkenes: 'Include the C=C bond in the parent and use -ene with its locant.',
+  alkynes: 'Include the C≡C bond in the parent and use -yne with its locant.',
+  alcohols: 'Use the -ol suffix and give the hydroxyl group the lowest locant.',
+  acids: 'Use the -oic acid suffix; the carboxyl carbon is C1.',
+  aldehydes: 'Use the -al suffix; the aldehyde carbon is C1.',
+  ketones: 'Use the -one suffix and number the carbonyl position.',
+  amines: 'Use -amine as a suffix or amino- as a prefix when subordinate.',
+  ethers: 'Name as an alkoxy substituent or use an accepted retained name.',
+  esters: 'Name the alcohol-derived alkyl group first, then the -oate.',
+  amides: 'Use the -amide suffix; identify substituents on nitrogen with N-.',
+  nitriles: 'Use the -nitrile suffix; include the nitrile carbon in the parent.',
+  haloalkanes: 'Use fluoro-, chloro-, bromo-, or iodo- prefixes with locants.',
+  cycloalkanes: 'Use cyclo- with the ring parent and number substituents for lowest locants.',
+  cycloalkene: 'Number the ring double bond first, then the substituents.',
+  aromatics: 'Use benzene or another accepted aromatic parent and number substituents.',
+  monocyclicArene: 'Use the aromatic ring parent; apply the lowest locant set.',
+  polycyclicArene: 'Use the retained fused-ring parent name and its standard numbering.',
+  imines: 'Use imine naming; specify the C=N position or N-substituents when needed.',
+  sulfides: 'Name the sulfur-linked groups as substituents or use the accepted sulfide name.',
+  sulfonicAcids: 'Use the -sulfonic acid ending and identify its attachment locant.',
+  thiols: 'Use -thiol as the suffix or mercapto-/sulfanyl- as a prefix.',
+  phenols: 'Use phenol as the retained parent and number the ring substituents.',
+  acylHalides: 'Name the acyl group followed by the halide (for example, ethanoyl chloride).',
+  acidAnhydrides: 'Name the corresponding acid-derived anhydride.',
+  nitroCompounds: 'Use nitro- as a substituent prefix with its locant.',
+  oxoacids: 'Use the accepted oxoacid name and oxidation-state convention.',
+  peroxides: 'Identify the peroxide linkage and name the attached groups.',
+  organolithium: 'Name the organic group attached to lithium.',
+  grignard: 'Name the alkyl or aryl group followed by magnesium halide.',
+  silanes: 'Use silane as the parent and number attached substituents.',
+  phosphines: 'Name the groups attached to phosphorus; use phosphine as the parent.',
+  boranes: 'Use borane or the appropriate polyborane parent and its numbering.',
+  monosaccharides: 'Use the sugar family name and specify stereochemistry where shown.',
+  oligosaccharides: 'Name sugar residues and their glycosidic linkage positions.',
+  polysaccharides: 'Use the accepted polysaccharide name and identify its sugar unit.',
+  carbohydrates: 'Use the accepted carbohydrate name; include linkage and stereochemical details.',
+  peptides: 'Name the amino-acid residues in sequence, ending with the C-terminal residue.',
+  proteins: 'Use the accepted protein name or sequence convention.',
+  aminoAcids: 'Use the amino-acid parent name and indicate stereochemistry where needed.',
+  nucleosides: 'Name the nitrogenous base and sugar, including attachment position.',
+  nucleotides: 'Name the nucleoside and phosphate position(s).',
+  nucleicAcids: 'Use sequence notation or the accepted nucleic-acid name.',
+  lipids: 'Use the lipid class and name its fatty-acid or head-group components.',
+  steroids: 'Use the steroid parent framework and standard ring numbering.',
+  terpenes: 'Use the accepted terpene parent name and substituent locants.',
+  alkaloids: 'Use the accepted natural-product name or its systematic heterocyclic parent.',
+  structurePolymers: 'Use poly(parent monomer) for structure-based polymer names.',
+  sourcePolymers: 'Use poly(source-derived name) or the accepted retained polymer name.',
+  monomerNames: 'Given a polymer, identify a monomer that forms its repeating unit.',
+  polymerNames: 'Given the monomer, name its polymer using the accepted systematic or retained name.',
+  additionPolymers: 'Use poly(monomer name), except for established retained names.',
+  condensationPolymers: 'Use the accepted polyamide/polyester name or the reactant-based name.',
+  ionicCompounds: 'Name the cation first, then the anion; use Roman numerals when needed.',
+  molecularCompounds: 'Use element names and numerical prefixes for molecular compounds.',
+  hydrates: 'Name the compound followed by the hydrate prefix and water count.',
+  inorganicHydrides: 'Name the element and hydride using the appropriate ionic or molecular convention.',
+  oxosalts: 'Name the cation and oxoanion; account for charge and oxidation state.',
+  coordinationComplexes: 'Name ligands alphabetically, then the metal and its oxidation state.',
+  coordination: 'Name ligands alphabetically before the central metal; include its charge state.',
+  coordinationIsomerism: 'Distinguish the coordination isomer by which ligands bind each centre.',
+  organometallicClusters: 'Name the metal framework, bridging ligands, and overall charge.',
+  organometallics: 'Name the organic ligand(s) and metal centre with oxidation state.',
+  polyoxometalates: 'Use the accepted polyoxoanion framework and its metal/oxo count.',
+  spiro: 'Use spiro[a.b]alkane numbering for the two rings.',
+  bridged: 'Use von Baeyer numbering for the bicyclic or polycyclic framework.',
+  cyclophanes: 'Use the accepted cyclophane parent and bridge locants.',
+  crownEthers: 'Use the crown-ether ring size and heteroatom count.',
+  cryptands: 'Use the cryptand framework and bridge-length descriptors.',
+  fullerene: 'Use the fullerene cage designation or accepted carbon-cluster name.',
+};
+
+const namingTypeReference = document.querySelector('#naming-type-reference');
+Object.entries(categoryNames).forEach(([family, label]) => {
+  const row = document.createElement('tr');
+  const typeCell = document.createElement('th');
+  typeCell.scope = 'row';
+  typeCell.textContent = label;
+  const cueCell = document.createElement('td');
+  cueCell.textContent = namingCues[family] ?? 'Use the recognized retained name or identify the parent framework, substituents, and locants.';
+  row.append(typeCell, cueCell);
+  namingTypeReference.append(row);
 });
 
 function makeTextPool(family, entries) {
@@ -1262,6 +1352,16 @@ questionBank.structurePolymers = structurePolymerPool.map((item) => ({
   ...item,
   diagram: item.prompt.replace(/^Name\s*/, '').replace(/\.$/, ''),
 }));
+questionBank.monomerNames = makeTextPool('monomerNames', polymerPairs.map((pair) => [
+  `Name a monomer that forms ${pair.polymer}.`,
+  pair.monomer,
+  pair.monomerAliases,
+])).map((item) => ({ ...item, diagram: item.prompt }));
+questionBank.polymerNames = makeTextPool('polymerNames', polymerPairs.map((pair) => [
+  `Name the polymer formed from ${pair.monomer}.`,
+  pair.polymer,
+  pair.polymerAliases,
+])).map((item) => ({ ...item, diagram: item.prompt }));
 
 const practiceTaxonomy = [
   { group: 'Hydrocarbons', subgroups: [
@@ -1293,6 +1393,7 @@ const practiceTaxonomy = [
   ] },
   { group: 'Polymers', subgroups: [
     { name: 'Nomenclature approaches', leaves: [['structurePolymer', 'Structure-based'], ['sourcePolymer', 'Source-based']] },
+    { name: 'Monomer and polymer names', leaves: [['monomerNames', 'Name the monomer'], ['polymerNames', 'Name the polymer']] },
   ] },
   { group: 'Specialized architectures', subgroups: [
     { name: 'Cages, rings, and host molecules', leaves: [['spiro', 'Spiro compounds'], ['bridged', 'Von Baeyer bridged systems'], ['cyclophane', 'Cyclophanes'], ['crownEther', 'Crown ethers'], ['cryptand', 'Cryptands']] },
@@ -1808,8 +1909,10 @@ function drawQuestion(item) {
     diagram.replaceChildren(text);
     diagramBaseViewBox = { x: 20, y: 70, width: 960, height: 400 };
     updateDiagramZoom();
-    diagram.setAttribute('aria-label', `${categoryNames[item.family]} structural representation: ${notation}`);
-    diagramViewHint.textContent = 'Displayed structural formula · enter the compound name or identity';
+    diagram.setAttribute('aria-label', `${categoryNames[item.family]} prompt: ${notation}`);
+    diagramViewHint.textContent = ['monomerNames', 'polymerNames'].includes(item.family)
+      ? 'Naming prompt · enter the corresponding monomer or polymer name'
+      : 'Displayed structural formula · enter the compound name or identity';
     return;
   }
   const segments = item.structure.bonds.map((bond) => {
@@ -1908,7 +2011,11 @@ function nextQuestion() {
   drawDrawerCanvas();
   feedback.textContent = '';
   feedback.className = 'feedback';
-  note.textContent = current.promptType === 'text'
+  note.textContent = current.family === 'monomerNames'
+    ? 'Use the polymer name to recall a monomer that forms it.'
+    : current.family === 'polymerNames'
+    ? 'Use the monomer name to recall the corresponding polymer.'
+    : current.promptType === 'text'
     ? 'Identify the compound or chemical species represented in the diagram.'
     : current.family === 'multiplicativePrefixes'
     ? 'Repeated groups: di- = 2, tri- = 3; repeated double bonds use -diene, -triene, or -tetraene. Include every locant.'
