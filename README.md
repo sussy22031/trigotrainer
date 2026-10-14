@@ -26,4 +26,6 @@ The dihydropyran practice questions cover the O-adjacent and O-separated double-
 
 Taxonomy leaves are normalized to `{ id, label }` records before validation and UI rendering. Compound and hydrocarbon randomizers export domain-specific records and functions as ES modules; acid/base equivalence data and hydrocarbon carbon counts are intentionally not flattened into one unrelated record type.
 
-The mathematics menu includes randomized triangle-centre and rational-function asymptote drills. The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.
+The mathematics menu includes randomized triangle-centre and rational-function asymptote drills. The nCr memorisation page quizzes exact binomial-coefficient values for a chosen n or a randomized n within a configurable range.
+
+The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.
