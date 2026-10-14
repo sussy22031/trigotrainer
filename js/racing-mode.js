@@ -12,8 +12,9 @@ const racePanelMarkup = `
   <div class="key-guide"><span class="panel-label">Keyboard</span><div><kbd>M</kbd><span>toggle speedrun</span><kbd>Enter</kbd><span>check answer</span></div></div>`;
 
 function formatTime(seconds) {
-  const wholeSeconds = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(wholeSeconds / 60)).padStart(2, '0')}:${String(wholeSeconds % 60).padStart(2, '0')}`;
+  const tenths = Math.max(0, Math.floor(seconds * 10));
+  const wholeSeconds = Math.floor(tenths / 10);
+  return `${String(Math.floor(wholeSeconds / 60)).padStart(2, '0')}:${String(wholeSeconds % 60).padStart(2, '0')}.${tenths % 10}`;
 }
 
 function isSuccessfulFeedback(element) {
@@ -56,9 +57,9 @@ function startRacingMode() {
   const countValue = panel.querySelector('.race-count, #run-count');
   const historyList = panel.querySelector('.race-history, #time-history');
   const toggleLabel = panel.querySelector('.race-toggle-label, #race-toggle-label');
-  const feedback = document.querySelector('#feedback, #shift-feedback, #integral-feedback, #transform-feedback, #builder-feedback, #heat-feedback');
+  const feedback = document.querySelector('#feedback, #shift-feedback, #integral-feedback, #transform-feedback, #builder-feedback, #heat-feedback, #math-feedback');
   const round = document.querySelector('#round-label');
-  const question = document.querySelector('#shift-question, #function-display, #product-prompt, #sum-prompt, #heat-question, #question-note, #question, #prompt, .shift-question, .question-area, .naming-prompt');
+  const question = document.querySelector('#shift-question, #function-display, #product-prompt, #sum-prompt, #heat-question, #question-note, #binomial-question, #math-question, #question, #prompt, .shift-question, .question-area, .naming-prompt');
   const history = [];
   let enabled = false;
   let startedAt = performance.now();
@@ -67,7 +68,7 @@ function startRacingMode() {
   const renderHistory = () => {
     const best = history.length ? Math.min(...history) : null;
     const average = history.length
-      ? Math.floor(history.reduce((sum, value) => sum + value, 0) / history.length)
+      ? history.reduce((sum, value) => sum + value, 0) / history.length
       : null;
     bestValue.textContent = best === null ? '--' : formatTime(best);
     averageValue.textContent = average === null ? '--' : formatTime(average);
@@ -79,7 +80,7 @@ function startRacingMode() {
 
   const resetClock = () => {
     startedAt = performance.now();
-    timer.textContent = '00:00';
+    timer.textContent = '00:00.0';
   };
 
   const questionKey = () => `${round?.textContent ?? ''}|${question?.textContent ?? ''}`;
@@ -105,7 +106,7 @@ function startRacingMode() {
 
   window.setInterval(() => {
     if (enabled) timer.textContent = formatTime((performance.now() - startedAt) / 1000);
-  }, 250);
+  }, 100);
 
   const observer = new MutationObserver(() => {
     const currentQuestion = questionKey();
@@ -116,7 +117,7 @@ function startRacingMode() {
     }
     const success = isSuccessfulFeedback(feedback);
     if (enabled && success && !previousSuccess) {
-      history.push(Math.floor((performance.now() - startedAt) / 1000));
+      history.push((performance.now() - startedAt) / 1000);
       renderHistory();
     }
     previousSuccess = success;

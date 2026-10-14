@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trigonometric Substitution | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/math-drills.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">∫</span><span>mathematics practice</span></a><span class="session">calculus / trigonometric substitution</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Calculus / trig substitution</p><h1>Substitute. Simplify. Integrate.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a href="fraction-arithmetic.html">Fraction arithmetic</a>
+        <a aria-current="page" href="trig-substitution.html">Trig substitution</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Trigonometric substitution and integration practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> step-by-step drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <p class="prompt-label" id="question-stage">Choose the correct step</p>
+            <div class="math-question trig-question" id="math-question" aria-live="polite"></div>
+            <div class="math-choices" id="math-choices" aria-label="Answer choices"></div>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <button class="small-button trig-skip" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+      <section class="trig-reference" aria-label="Substitution patterns">
+        <h2>Substitution patterns</h2>
+        <p><strong>√(a² − x²)</strong> → x = a sin θ &nbsp; · &nbsp; <strong>√(a² + x²)</strong> → x = a tan θ &nbsp; · &nbsp; <strong>√(x² − a²)</strong> → x = a sec θ</p>
+        <p>For √(a² − x²), practice simplifying the substituted integrand, using sin²θ = (1 − cos 2θ)/2, integrating, and substituting θ = sin⁻¹(x/a) back into the result.</p>
+      </section>
+    </main>
+    <footer><span>trigonometric substitution / trig-power integration</span><span>inverse trig back-substitution</span></footer>
+  </div>
+  <script src="js/trig-substitution.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>

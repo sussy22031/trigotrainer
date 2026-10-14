@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binomial Expansion | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/math-drills.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">Σ</span><span>mathematics practice</span></a><span class="session">algebra / binomial expansion</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Algebra / binomial theorem</p><h1>Expand the binomial.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a aria-current="page" href="binomial-expansion.html">Binomial expansion</a>
+        <a href="fraction-arithmetic.html">Fraction arithmetic</a>
+        <a href="trig-substitution.html">Trig substitution</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Binomial expansion practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <label class="mode-picker" for="question-mode">Question type
+              <select id="question-mode">
+                <option value="all">Find all coefficients</option>
+                <option value="one">Find one coefficient</option>
+              </select>
+            </label>
+            <p class="prompt-label" id="question-instruction">Enter coefficients in descending powers, from xⁿ to the constant.</p>
+            <div class="math-question" id="binomial-question" aria-live="polite"></div>
+            <form id="answer-form" class="math-answer-form">
+              <label class="visually-hidden" id="answer-label" for="answer-entry">Coefficients</label>
+              <input id="answer-entry" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1, 6, 12, 8" required>
+              <button class="answer-submit" type="submit">Check <kbd>Enter</kbd></button>
+              <button class="small-button" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+            </form>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+    </main>
+    <footer><span>binomial theorem / exact integer coefficients</span><span>all coefficients or one selected power</span></footer>
+  </div>
+  <script src="js/binomial-expansion.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>
