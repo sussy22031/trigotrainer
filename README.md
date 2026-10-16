@@ -28,4 +28,8 @@ Taxonomy leaves are normalized to `{ id, label }` records before validation and 
 
 The mathematics menu includes randomized triangle-centre and rational-function asymptote drills. The nCr memorisation page quizzes exact binomial-coefficient values for a chosen n or a randomized n within a configurable range.
 
+The binomial coefficient race includes selectable randomized Cak × Cak coefficient questions and the original solve-for-a-and-b format. Cak expressions and their exact Laurent-polynomial coefficients are implemented in `js/cak.js`; the page-level Cak.UI exposes configurable integer ranges and optional decimal coefficients. Both formats retain the shared optional Speedrun timer.
+
+The trig-composition drill generates `shiftsct(shiftsct⁻¹(Cak))` expressions for all six trigonometric functions. Its settings control whether square-root, unit, or random positive-integer Cak powers can appear, with a configurable integer range for random powers.
+
 The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.

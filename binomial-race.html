@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binomial Coefficient Race | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/math-drills.css">
+  <link rel="stylesheet" href="css/cak-ui.css">
+  <link rel="stylesheet" href="css/binomial-race.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">Σ</span><span>mathematics practice</span></a><span class="session">algebra / coefficient race</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Algebra / binomial theorem</p><h1>Coefficient race.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a aria-current="page" href="binomial-race.html">Coefficient race</a>
+        <a href="ncr-memorisation.html">nCr memorisation</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Binomial coefficient practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> coefficient drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <div class="preset-buttons" role="group" aria-label="Question format presets">
+              <button class="preset-button" id="preset-product" type="button" aria-pressed="true">Cak × Cak coefficient</button>
+              <button class="preset-button" id="preset-solve" type="button" aria-pressed="false">Solve for a, b</button>
+            </div>
+            <section class="cak-ui" aria-label="Cak randomizer settings">
+              <h2>Cak.UI <span>Random expression settings</span></h2>
+              <div class="cak-setting-grid">
+                <fieldset class="cak-range">
+                  <legend>y power</legend>
+                  <label for="cak-y-min">Min <input id="cak-y-min" type="number" min="-1000" max="1000" step="1" value="-2"></label>
+                  <label for="cak-y-max">Max <input id="cak-y-max" type="number" min="-1000" max="1000" step="1" value="3"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>z power</legend>
+                  <label for="cak-z-min">Min <input id="cak-z-min" type="number" min="-1000" max="1000" step="1" value="-2"></label>
+                  <label for="cak-z-max">Max <input id="cak-z-max" type="number" min="-1000" max="1000" step="1" value="3"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>n coefficient <label class="decimal-toggle" for="cak-n-decimal"><input id="cak-n-decimal" type="checkbox"> decimals</label></legend>
+                  <label for="cak-n-min">Min <input id="cak-n-min" type="number" min="-1000" max="1000" step="1" value="1"></label>
+                  <label for="cak-n-max">Max <input id="cak-n-max" type="number" min="-1000" max="1000" step="1" value="6"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>m coefficient <label class="decimal-toggle" for="cak-m-decimal"><input id="cak-m-decimal" type="checkbox"> decimals</label></legend>
+                  <label for="cak-m-min">Min <input id="cak-m-min" type="number" min="-1000" max="1000" step="1" value="1"></label>
+                  <label for="cak-m-max">Max <input id="cak-m-max" type="number" min="-1000" max="1000" step="1" value="6"></label>
+                </fieldset>
+                <fieldset class="cak-range cak-w-range">
+                  <legend>Cak exponent w</legend>
+                  <label for="cak-w-min">Min <input id="cak-w-min" type="number" min="1" max="12" step="1" value="1"></label>
+                  <label for="cak-w-max">Max <input id="cak-w-max" type="number" min="1" max="12" step="1" value="5"></label>
+                </fieldset>
+              </div>
+            </section>
+            <div class="ncr-settings race-range-settings solve-settings" id="solve-settings" hidden aria-label="Question value ranges">
+              <fieldset class="race-range">
+                <legend>Constant term range</legend>
+                <label class="ncr-number-setting" for="constant-minimum">Minimum
+                  <input id="constant-minimum" type="number" min="-1000" max="1000" step="1" value="10">
+                </label>
+                <label class="ncr-number-setting" for="constant-maximum">Maximum
+                  <input id="constant-maximum" type="number" min="-1000" max="1000" step="1" value="50">
+                </label>
+              </fieldset>
+              <fieldset class="race-range">
+                <legend>Coefficient range</legend>
+                <label class="ncr-number-setting" for="coefficient-minimum">Minimum
+                  <input id="coefficient-minimum" type="number" min="-1000" max="1000" step="1" value="-10">
+                </label>
+                <label class="ncr-number-setting" for="coefficient-maximum">Maximum
+                  <input id="coefficient-maximum" type="number" min="-1000" max="1000" step="1" value="10">
+                </label>
+              </fieldset>
+            </div>
+            <p class="prompt-label" id="question-instruction">Find the coefficient of the requested power in the product of two randomized Caks. Exact fractions are accepted.</p>
+            <div class="math-question coefficient-question" id="binomial-question" aria-live="polite"></div>
+            <form id="answer-form" class="math-answer-form">
+              <label class="visually-hidden" for="answer-entry">Coefficient or values of a and b</label>
+              <input id="answer-entry" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. 3/2 or 3/2, -4" required>
+              <button class="answer-submit" type="submit">Check <kbd>Enter</kbd></button>
+              <button class="small-button" id="skip-question" type="button">Next <kbd>Q</kbd></button>
+            </form>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <div class="math-feedback ncr-settings-feedback" id="settings-feedback" aria-live="polite"></div>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+    </main>
+    <footer><span>exact coefficient extraction</span><span>randomized Cak presets / optional speedrun</span></footer>
+  </div>
+  <script type="module" src="js/binomial-race.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>

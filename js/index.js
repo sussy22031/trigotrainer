@@ -23,6 +23,12 @@ const subjectByPage = {
   'shader-toy.html': 'mathematics',
   'heat-shader-lab.html': 'mathematics',
   'physics-masterclass.html': 'mathematics',
+  'binomial-expansion.html': 'mathematics',
+  'binomial-race.html': 'mathematics',
+  'fraction-arithmetic.html': 'mathematics',
+  'ncr-memorisation.html': 'mathematics',
+  'trig-substitution.html': 'mathematics',
+  'definite-integration.html': 'mathematics',
 };
 modeCards.forEach((card) => {
   card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';

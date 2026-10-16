@@ -1,3 +1,4 @@
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .math-nav{display:flex;flex-wrap:wrap;gap:8px;margin:-7px 0 18px}
 .math-nav a{padding:9px 12px;border:1px solid var(--line);color:var(--muted);background:var(--paper);font:10px 'DM Mono',monospace;text-decoration:none;text-transform:uppercase;letter-spacing:.05em}
 .math-nav a:hover,.math-nav a:focus-visible,.math-nav a[aria-current="page"]{border-color:var(--aqua);color:var(--aqua);outline:none}

@@ -1,0 +1,7 @@
+.race-range-settings{grid-template-columns:repeat(2,minmax(0,1fr));text-align:left}
+.race-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:12px;border:1px solid var(--line)}
+.race-range legend{grid-column:1/-1;padding:0 5px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.race-range .ncr-number-setting{min-width:0}
+.race-range .ncr-number-setting input{width:100%}
+.coefficient-question{white-space:pre-line;font-size:clamp(20px,3.1vw,31px)}
+@media(max-width:620px){.race-range-settings{grid-template-columns:1fr}.race-range{padding:10px}}
