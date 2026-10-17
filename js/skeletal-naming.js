@@ -1,8 +1,7 @@
 import { alkanes, pick as pickQuestion } from './hydrocarbon-randomizer.js';
 import { shuffle } from './random-utils.js';
 import { polymerPairs } from './polymer-pairs.js';
-import { practiceTaxonomy } from './data/taxonomy-scalar.js';
-import { UnlockController } from './core/unlock-controller.js';
+import { practiceTaxonomy } from './data/practice-taxonomy.js';
 import { attachCheckboxMechanic } from './core/checkbox-mechanic.js';
 import { renderBiomoleculePrompt, renderHeterocyclicTemplate } from './core/molecule-renderer.js';
 
@@ -1443,8 +1442,6 @@ const atomCountForm = document.querySelector('#atom-count-form');
 const atomCountFields = document.querySelector('#atom-count-fields');
 const practiceSetList = document.querySelector('#practice-set-list');
 const questionCategory = document.querySelector('#question-category');
-const unlockToolToggle = document.querySelector('#unlock-tool-toggle');
-const unlockStatus = document.querySelector('#unlock-status');
 const practiceGroupControls = [];
 practiceTaxonomy.forEach(({ group, subgroups }) => {
   const section = document.createElement('section');
@@ -1468,13 +1465,12 @@ practiceTaxonomy.forEach(({ group, subgroups }) => {
     const subgroupHeading = document.createElement('h4');
     subgroupHeading.textContent = name;
     subgroup.append(subgroupHeading);
-    leaves.forEach(({ id: value, label: labelText, scalar }) => {
+    leaves.forEach(({ id: value, label: labelText }) => {
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.className = 'practice-set-leaf-checkbox';
       checkbox.value = value;
-      checkbox.dataset.scalar = scalar.toFixed(1);
       leafCheckboxes.push(checkbox);
       label.append(checkbox, document.createTextNode(labelText));
       subgroup.append(label);
@@ -1485,10 +1481,7 @@ practiceTaxonomy.forEach(({ group, subgroups }) => {
   practiceGroupControls.push({ checkbox: groupCheckbox, leaves: leafCheckboxes });
 });
 const typeCheckboxes = practiceSetList.querySelectorAll('.practice-set-leaf-checkbox');
-const unlockController = new UnlockController(typeCheckboxes, practiceTaxonomy);
-typeCheckboxes.forEach((checkbox) => {
-  checkbox.checked = unlockController.isUnlocked(checkbox.value);
-});
+typeCheckboxes.forEach((checkbox) => { checkbox.checked = true; });
 const skipButton = document.querySelector('#skip-question');
 const diagramViewHint = document.querySelector('#diagram-view-hint');
 const diagramFrame = document.querySelector('.naming-skeletal-frame');
@@ -2051,21 +2044,6 @@ function renderAtomCountFields(question) {
   });
 }
 
-function updateUnlockProgress(correct) {
-  if (!correct) {
-    unlockController.recordIncorrect();
-    return;
-  }
-  const nextLeaf = unlockController.recordCorrect(current.family);
-  updatePracticeGroupCheckboxes();
-  if (!nextLeaf) return;
-  const target = [...typeCheckboxes].find((checkbox) => checkbox.value === nextLeaf);
-  const targetLabel = target.closest('label').textContent.trim();
-  const scalar = unlockController.scalarFor(nextLeaf);
-  updateUnlockStatus(`New target unlocked · ${targetLabel} (scalar ${scalar.toFixed(1)}). Select it to practise.`);
-  feedback.textContent += ` Learning target unlocked: ${targetLabel}.`;
-}
-
 function submitAtomCounts() {
   if (locked) {
     feedback.textContent = 'This round is already scored. Skip when ready for the next question.';
@@ -2094,7 +2072,6 @@ function submitAtomCounts() {
     feedback.className = 'feedback bad';
     note.textContent = 'Count each vertex and labelled atom; include the implied hydrogens.';
   }
-  updateUnlockProgress(correct);
   updateStats();
 }
 
@@ -2136,7 +2113,6 @@ function submitAnswer(value) {
       : 'Check the parent chain, locants, and suffix in the memory sheet.';
   }
 
-  updateUnlockProgress(correct);
   updateStats();
   if (correct) {
     advanceTimer = setTimeout(nextQuestion, 475);
@@ -2718,7 +2694,6 @@ function finishDrawingCheck(correct) {
     drawerStatus.textContent = 'Keep editing the drawing, then check it again.';
     note.textContent = 'Include each atom and every bond, including the hydrogens, then check again.';
   }
-  updateUnlockProgress(correct);
   updateStats();
 }
 
@@ -2774,13 +2749,6 @@ atomCountForm.addEventListener('submit', (event) => {
   submitAtomCounts();
 });
 
-function updateUnlockStatus(message) {
-  unlockStatus.textContent = message ??
-    `Scalar ${unlockController.userMaxScalar.toFixed(1)} unlocked · complete a 3-streak on the active frontier to advance.`;
-}
-
-updateUnlockStatus();
-
 function hasSelectedPracticeSet() {
   return [...typeCheckboxes].some((checkbox) => checkbox.checked);
 }
@@ -2788,38 +2756,6 @@ function hasSelectedPracticeSet() {
 const checkboxMechanic = attachCheckboxMechanic({
   checkboxes: typeCheckboxes,
   groups: practiceGroupControls,
-  isSelectable: (checkbox) => unlockController.isUnlocked(checkbox.value),
-  isGroupEnabled: () => unlockController.unlockMode,
-  prepareLeaf: (checkbox, wasChecked) => {
-    if (unlockController.isUnlocked(checkbox.value)) {
-      if (!unlockController.unlockMode || !unlockController.unlockedOverrides.includes(checkbox.value) ||
-        unlockController.scalarFor(checkbox.value) <= unlockController.userMaxScalar) {
-        return true;
-      }
-      if (wasChecked && ![...typeCheckboxes].some((option) =>
-        option !== checkbox && option.checked && unlockController.isUnlocked(option.value))) {
-        updateUnlockStatus('Keep at least one practice set selected before locking this one.');
-        return false;
-      }
-      unlockController.lockOverride(checkbox.value);
-      updateUnlockStatus(`Locked ${checkbox.value} again. Unlock it manually to practise it.`);
-      return true;
-    }
-    if (!unlockController.unlockMode) {
-      updateUnlockStatus('That practice set is locked. Turn on the unlock tool to select it manually.');
-      return false;
-    }
-    unlockController.unlock(checkbox.value);
-    updateUnlockStatus(`Unlocked and selected ${checkbox.value} · scalar ${unlockController.scalarFor(checkbox.value).toFixed(1)}.`);
-    return true;
-  },
-  prepareGroup: (leaves) => {
-    if (!unlockController.unlockMode) return;
-    const unlocked = unlockController.unlockMany(leaves.map((leaf) => leaf.value));
-    if (unlocked.length > 0) {
-      updateUnlockStatus(`Unlocked ${unlocked.length} practice sets in this group. Select or clear them with All.`);
-    }
-  },
   hasSelection: hasSelectedPracticeSet,
   onSelectionChange: () => {
     lastQuestionName = '';
@@ -2833,19 +2769,6 @@ const checkboxMechanic = attachCheckboxMechanic({
 function updatePracticeGroupCheckboxes() {
   checkboxMechanic.refresh();
 }
-
-function toggleUnlockTool() {
-  const enabled = unlockToolToggle.getAttribute('aria-pressed') !== 'true';
-  unlockController.setUnlockMode(enabled);
-  unlockToolToggle.setAttribute('aria-pressed', String(enabled));
-  unlockToolToggle.textContent = `Unlock tool: ${enabled ? 'on' : 'off'}`;
-  updatePracticeGroupCheckboxes();
-  updateUnlockStatus(enabled
-    ? 'Unlock tool on · click a locked practice set to select one; click All to unlock and select the whole group.'
-    : undefined);
-}
-
-unlockToolToggle.addEventListener('click', toggleUnlockTool);
 
 skipButton.addEventListener('click', nextQuestion);
 
@@ -3065,11 +2988,6 @@ document.addEventListener('keydown', (event) => {
     target instanceof HTMLSelectElement ||
     (target instanceof HTMLElement && target.isContentEditable)
   ) return;
-  if (event.key.toLowerCase() === 'u' && !event.ctrlKey && !event.altKey && !event.metaKey) {
-    event.preventDefault();
-    toggleUnlockTool();
-    return;
-  }
   if (event.key.toLowerCase() === 'i' && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
     answerEntry.focus();

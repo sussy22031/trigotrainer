@@ -15,15 +15,6 @@
 .practice-set-list label{display:flex;align-items:flex-start;gap:8px;color:var(--ink);font:12px 'Space Grotesk',sans-serif;cursor:pointer}
 .practice-set-list input{width:15px;height:15px;flex:none;margin:0;accent-color:var(--lime)}
 .practice-set-list input:focus-visible{outline:2px solid rgba(215,241,113,.5);outline-offset:2px}
-.practice-set-list label.is-locked{opacity:.38}
-.practice-set-list label.next-unlock-target{opacity:1;color:var(--ink)}
-.practice-set-list input[aria-disabled="true"]{cursor:not-allowed}
-.practice-set-list label.next-unlock-target input{animation:unlockPulse 1.4s ease-in-out infinite}
-@keyframes unlockPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,111,97,.45),0 0 3px rgba(255,111,97,.3)}50%{box-shadow:0 0 0 3px rgba(255,111,97,.9),0 0 12px rgba(255,111,97,.75)}}
-.unlock-tools{display:flex;align-items:center;gap:12px;margin-top:14px}
-.unlock-tool-toggle{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:11px 'DM Mono',monospace;cursor:pointer}
-.unlock-tool-toggle:hover,.unlock-tool-toggle:focus-visible,.unlock-tool-toggle[aria-pressed="true"]{border-color:#ff6f61;color:#ff8f82;outline:none}
-#unlock-status{color:var(--muted);font:10px 'DM Mono',monospace}
 .biomolecule-bonds,.biomolecule-double-bond,.biomolecule-substituent-bond{stroke:#263733;stroke-width:3;stroke-linecap:round;fill:none}
 .biomolecule-double-bond{stroke-width:2}
 .biomolecule-label,.biomolecule-carbon-label,.biomolecule-tag{fill:#263733;text-anchor:middle;font:600 18px 'DM Mono',monospace}
@@ -121,5 +112,5 @@
 .naming-table tbody td:nth-child(2){color:var(--aqua);font-family:'DM Mono',monospace}
 .naming-table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
 .reference-note{margin:0 0 18px;font-size:12px}
-@media(max-width:620px){.naming-prompt{padding:18px 16px}.naming-controls{padding:14px 16px}.practice-set-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}.unlock-tools{align-items:flex-start;flex-direction:column;gap:8px}.naming-skeletal-frame{padding:8px}.naming-skeletal-frame svg{height:210px}.naming-answer{flex-direction:column}.naming-submit{width:100%}.naming-bottom{align-items:stretch;flex-direction:column}.naming-skip{width:100%}.naming-reference{margin-top:42px}.naming-reference .reference-heading{display:block}.naming-reference .reference-heading h2{margin-top:8px}.naming-drawer-toolbar{align-items:stretch;flex-direction:column}.drawer-label{width:100%}.naming-drawer-actions button{flex:1}.naming-drawer-status{flex-direction:column;gap:2px}}
+@media(max-width:620px){.naming-prompt{padding:18px 16px}.naming-controls{padding:14px 16px}.practice-set-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}.naming-skeletal-frame{padding:8px}.naming-skeletal-frame svg{height:210px}.naming-answer{flex-direction:column}.naming-submit{width:100%}.naming-bottom{align-items:stretch;flex-direction:column}.naming-skip{width:100%}.naming-reference{margin-top:42px}.naming-reference .reference-heading{display:block}.naming-reference .reference-heading h2{margin-top:8px}.naming-drawer-toolbar{align-items:stretch;flex-direction:column}.drawer-label{width:100%}.naming-drawer-actions button{flex:1}.naming-drawer-status{flex-direction:column;gap:2px}}
 @media(max-width:420px){.recall-method{grid-template-columns:60px 1fr}.naming-table th,.naming-table td{padding:7px 8px;font-size:11px}.naming-table tbody th{width:90px}}
