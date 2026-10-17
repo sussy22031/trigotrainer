@@ -20,6 +20,10 @@
             <legend>Practice set</legend>
             <div class="practice-set-list" id="practice-set-list"></div>
           </fieldset>
+          <div class="unlock-tools">
+            <button class="unlock-tool-toggle" id="unlock-tool-toggle" type="button" aria-pressed="false">Unlock tool: off</button>
+            <span id="unlock-status" aria-live="polite">Scalar 0.0 unlocked · complete a 3-streak on the active frontier to advance.</span>
+          </div>
         </div>
         <div class="naming-prompt">
           <div class="naming-question-heading">
@@ -59,7 +63,7 @@
             <button class="naming-submit drawer-check" id="drawer-check" type="button">Check drawing</button>
           </section>
           <div class="feedback" id="feedback" aria-live="polite"></div>
-          <div class="naming-bottom"><div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div><button id="skip-question" class="naming-skip" type="button">Skip question</button></div>
+          <div class="naming-bottom"><div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div><button id="skip-question" class="naming-skip" type="button">Skip question <kbd>Q</kbd></button></div>
         </div>
       </section>
 
@@ -104,7 +108,7 @@
         </details>
       </section>
     </main>
-    <footer><span>structures / formulae / IUPAC names</span><span>Tab switches structure modes / + and − zoom / N skips question</span></footer>
+    <footer><span>structures / formulae / IUPAC names</span><span>I focuses answer / U toggles unlock tool / Tab switches structure modes / Q skips question</span></footer>
   </div>
   <script type="module" src="js/skeletal-naming.js"></script>
   <script type="module" src="js/racing-mode.js"></script>

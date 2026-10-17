@@ -1,6 +1,10 @@
 import { alkanes, pick as pickQuestion } from './hydrocarbon-randomizer.js';
 import { shuffle } from './random-utils.js';
 import { polymerPairs } from './polymer-pairs.js';
+import { practiceTaxonomy } from './data/taxonomy-scalar.js';
+import { UnlockController } from './core/unlock-controller.js';
+import { attachCheckboxMechanic } from './core/checkbox-mechanic.js';
+import { renderBiomoleculePrompt, renderHeterocyclicTemplate } from './core/molecule-renderer.js';
 
 const parentRoots = [
   'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec',
@@ -1363,53 +1367,6 @@ questionBank.polymerNames = makeTextPool('polymerNames', polymerPairs.map((pair)
   pair.polymerAliases,
 ])).map((item) => ({ ...item, diagram: item.prompt }));
 
-const practiceTaxonomy = [
-  { group: 'Hydrocarbons', subgroups: [
-    { name: 'Acyclic · saturated', leaves: [['alkane', 'Alkane']] },
-    { name: 'Acyclic · unsaturated', leaves: [['alkene', 'Alkene'], ['alkyne', 'Alkyne'], ['alkadiene', 'Alkadiene']] },
-    { name: 'Cycloaliphatics', leaves: [['cycloalkane', 'Cycloalkane'], ['cycloalkene', 'Cycloalkene']] },
-    { name: 'Arenes · monocyclic and polycyclic', leaves: [['monocyclicArene', 'Monocyclic arene'], ['polycyclicArene', 'Polycyclic arene']] },
-  ] },
-  { group: 'Heterocycles', subgroups: [
-    { name: 'Alicyclic · saturated', leaves: [['oxirane', 'Oxirane'], ['tetrahydrofuran', 'Tetrahydrofuran (THF)'], ['piperidine', 'Piperidine']] },
-    { name: 'Alicyclic · unsaturated', leaves: [['dihydropyran', 'Dihydropyran'], ['pyrroline', 'Pyrroline']] },
-    { name: 'Heteroaromatics · monocyclic', leaves: [['pyridine', 'Pyridine'], ['pyrimidine', 'Pyrimidine / diazines'], ['furan', 'Furan'], ['pyrrole', 'Pyrrole'], ['thiophene', 'Thiophene']] },
-    { name: 'Heteroaromatics · polycyclic / fused', leaves: [['indole', 'Indole'], ['quinoline', 'Quinoline'], ['purine', 'Purine']] },
-  ] },
-  { group: 'Functional', subgroups: [
-    { name: 'Oxygen-containing', leaves: [['alcohol', 'Alcohol'], ['phenol', 'Phenol'], ['ether', 'Ether'], ['aldehyde', 'Aldehyde'], ['ketone', 'Ketone'], ['carboxylicAcid', 'Carboxylic acid'], ['ester', 'Ester'], ['anhydride', 'Anhydride'], ['acylHalide', 'Acyl halide']] },
-    { name: 'Nitrogen-containing', leaves: [['amide', 'Amide'], ['amine', 'Amine'], ['nitrile', 'Nitrile'], ['nitro', 'Nitro compound'], ['imine', 'Imine']] },
-    { name: 'Sulfur- and halogen-containing', leaves: [['thiol', 'Thiol'], ['sulfide', 'Sulfide'], ['sulfonicAcid', 'Sulfonic acid'], ['haloalkane', 'Haloalkane'], ['haloarene', 'Haloarene']] },
-  ] },
-  { group: 'Organometallic / main-group', subgroups: [
-    { name: 'Main-group compounds and reagents', leaves: [['organolithium', 'Organolithium'], ['grignard', 'Grignard reagent'], ['silane', 'Silane'], ['phosphine', 'Phosphine'], ['borane', 'Borane']] },
-  ] },
-  { group: 'Biomolecules', subgroups: [
-    { name: 'Carbohydrates', leaves: [['monosaccharide', 'Monosaccharide'], ['oligosaccharide', 'Oligosaccharide'], ['polysaccharide', 'Polysaccharide']] },
-    { name: 'Amino acids, peptides, and proteins', leaves: [['aminoAcid', 'Amino acid'], ['peptide', 'Peptide'], ['protein', 'Protein']] },
-    { name: 'Nucleosides, nucleotides, and nucleic acids', leaves: [['nucleoside', 'Nucleoside'], ['nucleotide', 'Nucleotide'], ['nucleicAcid', 'Nucleic acid']] },
-    { name: 'Lipids and steroids', leaves: [['lipid', 'Lipid'], ['steroid', 'Steroid']] },
-    { name: 'Terpenes and alkaloids', leaves: [['terpene', 'Terpene'], ['alkaloid', 'Alkaloid']] },
-  ] },
-  { group: 'Polymers', subgroups: [
-    { name: 'Nomenclature approaches', leaves: [['structurePolymer', 'Structure-based'], ['sourcePolymer', 'Source-based']] },
-    { name: 'Monomer and polymer names', leaves: [['monomerNames', 'Name the monomer'], ['polymerNames', 'Name the polymer']] },
-  ] },
-  { group: 'Specialized architectures', subgroups: [
-    { name: 'Cages, rings, and host molecules', leaves: [['spiro', 'Spiro compounds'], ['bridged', 'Von Baeyer bridged systems'], ['cyclophane', 'Cyclophanes'], ['crownEther', 'Crown ethers'], ['cryptand', 'Cryptands']] },
-    { name: 'Nanocarbons', leaves: [['fullerene', 'Fullerenes and nanocarbons']] },
-  ] },
-  { group: 'Inorganic / coordination', subgroups: [
-    { name: 'Coordination and extended inorganic species', leaves: [['coordinationComplex', 'Coordination complexes'], ['organometallicCluster', 'Organometallic clusters'], ['polyoxometalate', 'Polyoxometalates']] },
-  ] },
-].map(({ group, subgroups }) => ({
-  group,
-  subgroups: subgroups.map(({ name, leaves }) => ({
-    name,
-    leaves: leaves.map(([id, label]) => ({ id, label })),
-  })),
-}));
-
 const bankAliases = {
   alkadiene: 'alkadienes', cycloalkene: 'cycloalkenes', polycyclicArene: 'polycyclicArenes',
   oxirane: 'oxirane', tetrahydrofuran: 'tetrahydrofuran', piperidine: 'piperidine',
@@ -1486,6 +1443,8 @@ const atomCountForm = document.querySelector('#atom-count-form');
 const atomCountFields = document.querySelector('#atom-count-fields');
 const practiceSetList = document.querySelector('#practice-set-list');
 const questionCategory = document.querySelector('#question-category');
+const unlockToolToggle = document.querySelector('#unlock-tool-toggle');
+const unlockStatus = document.querySelector('#unlock-status');
 const practiceGroupControls = [];
 practiceTaxonomy.forEach(({ group, subgroups }) => {
   const section = document.createElement('section');
@@ -1509,13 +1468,13 @@ practiceTaxonomy.forEach(({ group, subgroups }) => {
     const subgroupHeading = document.createElement('h4');
     subgroupHeading.textContent = name;
     subgroup.append(subgroupHeading);
-    leaves.forEach(({ id: value, label: labelText }) => {
+    leaves.forEach(({ id: value, label: labelText, scalar }) => {
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.className = 'practice-set-leaf-checkbox';
       checkbox.value = value;
-      checkbox.checked = true;
+      checkbox.dataset.scalar = scalar.toFixed(1);
       leafCheckboxes.push(checkbox);
       label.append(checkbox, document.createTextNode(labelText));
       subgroup.append(label);
@@ -1526,6 +1485,10 @@ practiceTaxonomy.forEach(({ group, subgroups }) => {
   practiceGroupControls.push({ checkbox: groupCheckbox, leaves: leafCheckboxes });
 });
 const typeCheckboxes = practiceSetList.querySelectorAll('.practice-set-leaf-checkbox');
+const unlockController = new UnlockController(typeCheckboxes, practiceTaxonomy);
+typeCheckboxes.forEach((checkbox) => {
+  checkbox.checked = unlockController.isUnlocked(checkbox.value);
+});
 const skipButton = document.querySelector('#skip-question');
 const diagramViewHint = document.querySelector('#diagram-view-hint');
 const diagramFrame = document.querySelector('.naming-skeletal-frame');
@@ -1786,7 +1749,13 @@ function parseLineNotation(value) {
 
 function drawLineNotation(item, notation, category) {
   const structure = parseLineNotation(notation);
-  if (!structure) return false;
+  if (!structure) {
+    if (!renderHeterocyclicTemplate(diagram, item)) return false;
+    diagramBaseViewBox = { x: 350, y: 35, width: 420, height: 490 };
+    updateDiagramZoom();
+    diagramViewHint.textContent = 'Heterocycle template · compare the structural framework with its label';
+    return true;
+  }
   const { atoms, bonds } = structure;
   const positions = atoms.map((_, index) => {
     const angle = (2 * Math.PI * index) / atoms.length - Math.PI / 2;
@@ -1878,6 +1847,12 @@ function drawQuestion(item) {
   questionCategory.classList.add('is-censored');
   questionCategory.setAttribute('aria-label', 'Reveal compound type');
   questionCategory.setAttribute('aria-pressed', 'false');
+  if (renderBiomoleculePrompt(diagram, item)) {
+    diagramBaseViewBox = { x: 350, y: 35, width: 420, height: 490 };
+    updateDiagramZoom();
+    diagramViewHint.textContent = 'Haworth projection · compare the stereochemical tag above the ring';
+    return;
+  }
   if (item.promptType === 'text') {
     const notation = item.structure.notation ?? item.prompt;
     if (drawLineNotation(item, notation, category)) return;
@@ -2027,7 +2002,6 @@ function nextQuestion() {
   locked = false;
   answeredThisRound = false;
   document.querySelector('#round-label').textContent = `round ${String(roundNumber).padStart(2, '0')}`;
-  answerEntry.focus();
 }
 
 function normaliseName(value) {
@@ -2077,6 +2051,21 @@ function renderAtomCountFields(question) {
   });
 }
 
+function updateUnlockProgress(correct) {
+  if (!correct) {
+    unlockController.recordIncorrect();
+    return;
+  }
+  const nextLeaf = unlockController.recordCorrect(current.family);
+  updatePracticeGroupCheckboxes();
+  if (!nextLeaf) return;
+  const target = [...typeCheckboxes].find((checkbox) => checkbox.value === nextLeaf);
+  const targetLabel = target.closest('label').textContent.trim();
+  const scalar = unlockController.scalarFor(nextLeaf);
+  updateUnlockStatus(`New target unlocked · ${targetLabel} (scalar ${scalar.toFixed(1)}). Select it to practise.`);
+  feedback.textContent += ` Learning target unlocked: ${targetLabel}.`;
+}
+
 function submitAtomCounts() {
   if (locked) {
     feedback.textContent = 'This round is already scored. Skip when ready for the next question.';
@@ -2105,6 +2094,7 @@ function submitAtomCounts() {
     feedback.className = 'feedback bad';
     note.textContent = 'Count each vertex and labelled atom; include the implied hydrogens.';
   }
+  updateUnlockProgress(correct);
   updateStats();
 }
 
@@ -2146,6 +2136,7 @@ function submitAnswer(value) {
       : 'Check the parent chain, locants, and suffix in the memory sheet.';
   }
 
+  updateUnlockProgress(correct);
   updateStats();
   if (correct) {
     advanceTimer = setTimeout(nextQuestion, 475);
@@ -2727,6 +2718,7 @@ function finishDrawingCheck(correct) {
     drawerStatus.textContent = 'Keep editing the drawing, then check it again.';
     note.textContent = 'Include each atom and every bond, including the hydrogens, then check again.';
   }
+  updateUnlockProgress(correct);
   updateStats();
 }
 
@@ -2745,7 +2737,6 @@ function toggleQuestionView() {
     atomCountForm.hidden = true;
     drawingView.hidden = true;
     diagramViewHint.textContent = 'Displayed structural formula · answer in the field below';
-    answerEntry.focus();
     return;
   }
   answerMode = answerMode === 'name' ? 'draw' : answerMode === 'draw' ? 'count' : 'name';
@@ -2783,70 +2774,78 @@ atomCountForm.addEventListener('submit', (event) => {
   submitAtomCounts();
 });
 
-function updatePracticeGroupCheckboxes() {
-  practiceGroupControls.forEach(({ checkbox, leaves }) => {
-    const selectedLeaves = leaves.filter((leaf) => leaf.checked).length;
-    checkbox.checked = selectedLeaves === leaves.length;
-    checkbox.indeterminate = selectedLeaves > 0 && selectedLeaves < leaves.length;
-  });
+function updateUnlockStatus(message) {
+  unlockStatus.textContent = message ??
+    `Scalar ${unlockController.userMaxScalar.toFixed(1)} unlocked · complete a 3-streak on the active frontier to advance.`;
 }
 
-updatePracticeGroupCheckboxes();
+updateUnlockStatus();
 
 function hasSelectedPracticeSet() {
   return [...typeCheckboxes].some((checkbox) => checkbox.checked);
 }
 
-typeCheckboxes.forEach((checkbox) => {
-  let shiftClick = false;
-  checkbox.addEventListener('click', (event) => {
-    shiftClick = event.shiftKey;
-  });
-  checkbox.addEventListener('change', (event) => {
-    if (shiftClick) {
-      shiftClick = false;
-      typeCheckboxes.forEach((option) => {
-        option.checked = option === checkbox;
-      });
-    } else if (![...typeCheckboxes].some((option) => option.checked)) {
-      checkbox.checked = true;
-      feedback.textContent = 'Select at least one practice set.';
-      return;
+const checkboxMechanic = attachCheckboxMechanic({
+  checkboxes: typeCheckboxes,
+  groups: practiceGroupControls,
+  isSelectable: (checkbox) => unlockController.isUnlocked(checkbox.value),
+  isGroupEnabled: () => unlockController.unlockMode,
+  prepareLeaf: (checkbox, wasChecked) => {
+    if (unlockController.isUnlocked(checkbox.value)) {
+      if (!unlockController.unlockMode || !unlockController.unlockedOverrides.includes(checkbox.value) ||
+        unlockController.scalarFor(checkbox.value) <= unlockController.userMaxScalar) {
+        return true;
+      }
+      if (wasChecked && ![...typeCheckboxes].some((option) =>
+        option !== checkbox && option.checked && unlockController.isUnlocked(option.value))) {
+        updateUnlockStatus('Keep at least one practice set selected before locking this one.');
+        return false;
+      }
+      unlockController.lockOverride(checkbox.value);
+      updateUnlockStatus(`Locked ${checkbox.value} again. Unlock it manually to practise it.`);
+      return true;
     }
-    updatePracticeGroupCheckboxes();
+    if (!unlockController.unlockMode) {
+      updateUnlockStatus('That practice set is locked. Turn on the unlock tool to select it manually.');
+      return false;
+    }
+    unlockController.unlock(checkbox.value);
+    updateUnlockStatus(`Unlocked and selected ${checkbox.value} · scalar ${unlockController.scalarFor(checkbox.value).toFixed(1)}.`);
+    return true;
+  },
+  prepareGroup: (leaves) => {
+    if (!unlockController.unlockMode) return;
+    const unlocked = unlockController.unlockMany(leaves.map((leaf) => leaf.value));
+    if (unlocked.length > 0) {
+      updateUnlockStatus(`Unlocked ${unlocked.length} practice sets in this group. Select or clear them with All.`);
+    }
+  },
+  hasSelection: hasSelectedPracticeSet,
+  onSelectionChange: () => {
     lastQuestionName = '';
     nextQuestion();
-  });
+  },
+  onInvalidSelection: () => {
+    feedback.textContent = 'Select at least one practice set.';
+  },
 });
 
-practiceGroupControls.forEach(({ checkbox, leaves }) => {
-  let shiftClick = false;
-  checkbox.addEventListener('click', (event) => {
-    shiftClick = event.shiftKey;
-  });
-  checkbox.addEventListener('change', () => {
-    if (shiftClick) {
-      shiftClick = false;
-      typeCheckboxes.forEach((option) => {
-        option.checked = leaves.includes(option);
-      });
-      checkbox.checked = true;
-    } else {
-      leaves.forEach((leaf) => {
-        leaf.checked = checkbox.checked;
-      });
-      if (!hasSelectedPracticeSet()) {
-        leaves.forEach((leaf) => {
-          leaf.checked = true;
-        });
-        feedback.textContent = 'Select at least one practice set.';
-      }
-    }
-    updatePracticeGroupCheckboxes();
-    lastQuestionName = '';
-    nextQuestion();
-  });
-});
+function updatePracticeGroupCheckboxes() {
+  checkboxMechanic.refresh();
+}
+
+function toggleUnlockTool() {
+  const enabled = unlockToolToggle.getAttribute('aria-pressed') !== 'true';
+  unlockController.setUnlockMode(enabled);
+  unlockToolToggle.setAttribute('aria-pressed', String(enabled));
+  unlockToolToggle.textContent = `Unlock tool: ${enabled ? 'on' : 'off'}`;
+  updatePracticeGroupCheckboxes();
+  updateUnlockStatus(enabled
+    ? 'Unlock tool on · click a locked practice set to select one; click All to unlock and select the whole group.'
+    : undefined);
+}
+
+unlockToolToggle.addEventListener('click', toggleUnlockTool);
 
 skipButton.addEventListener('click', nextQuestion);
 
@@ -3066,6 +3065,16 @@ document.addEventListener('keydown', (event) => {
     target instanceof HTMLSelectElement ||
     (target instanceof HTMLElement && target.isContentEditable)
   ) return;
+  if (event.key.toLowerCase() === 'u' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    toggleUnlockTool();
+    return;
+  }
+  if (event.key.toLowerCase() === 'i' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    answerEntry.focus();
+    return;
+  }
   if (event.key === '+' || (event.key === '=' && event.shiftKey) || event.code === 'NumpadAdd') {
     event.preventDefault();
     setZoom(1);
@@ -3076,7 +3085,7 @@ document.addEventListener('keydown', (event) => {
     setZoom(-1);
     return;
   }
-  if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  if (event.key.toLowerCase() === 'q' && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
     if (!event.repeat) nextQuestion();
     return;

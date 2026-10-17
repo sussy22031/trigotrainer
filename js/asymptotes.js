@@ -134,4 +134,18 @@ answerForm.addEventListener('submit', (event) => {
 });
 
 document.querySelector('#skip-question').addEventListener('click', nextQuestion);
+document.addEventListener('keydown', (event) => {
+  if (
+    event.repeat ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement ||
+    (event.target instanceof HTMLElement && event.target.isContentEditable) ||
+    event.key.toLowerCase() !== 'q'
+  ) return;
+  nextQuestion();
+  event.preventDefault();
+});
 nextQuestion();
