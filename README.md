@@ -1,17 +1,5 @@
 # Chemistry Practice
 
-## Run locally
-
-Pages that use JavaScript modules must be served over HTTP; opening the HTML files directly with `file://` will block module imports in the browser.
-
-From the project root on Windows, start Python's built-in static server:
-
-```powershell
-py -m http.server 8000
-```
-
-Then open `http://localhost:8000/`. Stop the server with `Ctrl+C`.
-
 ## Chemistry question data
 
 The skeletal-naming trainer normalizes its question bank to a common shape:
@@ -24,11 +12,15 @@ Text/line-notation prompts and atom-bond graph prompts share this envelope while
 
 The dihydropyran practice questions cover the O-adjacent and O-separated double-bond structures. Their grading accepts the PIN and the supported systematic synonyms, and incorrect-answer feedback lists every accepted name.
 
+Nucleotide practice includes adenosine diphosphate (ADP), adenosine triphosphate (ATP), NADP+, and reduced NADPH.
+
 Practice-set taxonomy is defined in `js/data/practice-taxonomy.js`. The skeletal-naming trainer uses `js/core/checkbox-mechanic.js` for leaf selection, group “All,” and Shift-click selection behavior. Its molecule renderer in `js/core/molecule-renderer.js` draws Haworth projections for monosaccharide prompts and provides fused-purine and pyrimidine templates; supported line notation continues to render as atom-and-bond diagrams. Compound and hydrocarbon randomizers export domain-specific records and functions as ES modules; acid/base equivalence data and hydrocarbon carbon counts are intentionally not flattened into one unrelated record type.
 
 The mathematics menu includes randomized triangle-centre and rational-function asymptote drills. The nCr memorisation page quizzes exact binomial-coefficient values for a chosen n or a randomized n within a configurable range.
 
 The binomial coefficient race includes selectable randomized Cak × Cak coefficient questions and the original solve-for-a-and-b format. Cak expressions and their exact Laurent-polynomial coefficients are implemented in `js/cak.js`; the page-level Cak.UI exposes configurable integer ranges and optional decimal coefficients. Both formats retain the shared optional Speedrun timer.
+
+The addition-pairs drill, linked from the binomial coefficient race, asks for every ordered pair from two randomized arrays whose values sum to the target. Values are unique within each array and range from -10 to 10; Array A and B have separate configurable length ranges.
 
 The trig-composition drill generates `shiftsct(shiftsct⁻¹(Cak))` expressions for all six trigonometric functions. Its settings control whether square-root, unit, or random positive-integer Cak powers can appear, with a configurable integer range for random powers.
 

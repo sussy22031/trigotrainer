@@ -1190,6 +1190,8 @@ const advancedPools = {
     ['Name adenine–N9–β-D-ribofuranose–5′-O-PO3H2.', 'adenosine 5′-monophosphate', ['AMP']],
     ['Name adenine–N9–β-D-ribofuranose–5′-O-P(O)(OH)-O-P(O)(OH)2.', 'adenosine diphosphate', ['ADP']],
     ['Name adenine–N9–β-D-ribofuranose–5′-O-P(O)(OH)-O-P(O)(OH)-O-P(O)(OH)2.', 'adenosine triphosphate', ['ATP']],
+    ['Name NADP+ (oxidized nicotinamide adenine dinucleotide phosphate).', 'nicotinamide adenine dinucleotide phosphate', ['NADP', 'NADP+']],
+    ['Name NADPH (reduced nicotinamide adenine dinucleotide phosphate).', 'reduced nicotinamide adenine dinucleotide phosphate', ['NADPH']],
     ['Name guanine–N9–β-D-ribofuranose–5′-triphosphate.', 'guanosine triphosphate', ['GTP']],
     ['Name cytosine–N1–β-D-ribofuranose–5′-triphosphate.', 'cytidine triphosphate', ['CTP']],
     ['Name uracil–N1–β-D-ribofuranose–5′-triphosphate.', 'uridine triphosphate', ['UTP']],

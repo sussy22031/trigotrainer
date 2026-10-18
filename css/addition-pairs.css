@@ -1,0 +1,3 @@
+.pair-range-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair-range-settings .race-range{min-width:0}
+@media(max-width:620px){.pair-range-settings{grid-template-columns:1fr}}
