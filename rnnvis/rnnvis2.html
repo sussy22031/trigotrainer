@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Demo: RNN Line-by-Line Step-In Visualizer</title>
+<style>
+  :root {
+    --bg-main: #141413;
+    --bg-card: #1c1c1a;
+    --bg-panel: #222220;
+    --border: #383834;
+    --text-main: #e8e6df;
+    --text-muted: #9e9c94;
+    --accent: #b4690e;
+    --accent-bright: #f59e0b;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  h2 { font-size: 1.25rem; margin-bottom: 4px; color: #fff; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
+
+  /* Top Parameter Controls */
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+    background: var(--bg-panel);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 4px; }
+  .input-group label { font-size: 0.78rem; color: var(--text-muted); }
+  .input-group input {
+    background: #141413;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: 6px;
+    width: 120px;
+    font-size: 0.88rem;
+  }
+
+  .btn {
+    background: #2b2b28;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #3a3a36; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: #d97706;
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #d97706; }
+
+  .btn-step {
+    background: #1e293b;
+    border-color: var(--blue);
+    color: #93c5fd;
+    font-weight: 600;
+  }
+  .btn-step:hover { background: #1d4ed8; color: #fff; }
+
+  /* Dual Sliders Panel */
+  .slider-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slider-block { display: flex; flex-direction: column; gap: 4px; }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+  .slider-header strong { color: var(--accent-bright); font-family: monospace; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-bright);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Playback Bar */
+  .playback-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    background: #181816;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+
+  /* Unfolded Sequence Strip */
+  .strip-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: #181816;
+  }
+
+  .strip-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+  }
+
+  .step-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .step-card:hover { border-color: #666; }
+  .step-card.active-current {
+    border-color: var(--blue);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.09);
+  }
+  .step-card.active-prev {
+    border-color: var(--purple);
+    background: rgba(168, 85, 247, 0.08);
+  }
+  .step-card.completed { border-color: #2e4d36; }
+
+  .step-idx { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+  .badge-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.75rem;
+  }
+  .val-x { color: var(--green); }
+  .val-a { color: var(--cyan); }
+  .val-h { color: #60a5fa; font-weight: 600; }
+  .val-y { color: var(--orange); }
+
+  /* Main Two-Column Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .viz-panel, .code-panel {
+    background: #181816;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .panel-heading {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .phase-badge {
+    background: rgba(245, 158, 11, 0.18);
+    color: var(--accent-bright);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.76rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Variable Watch Table */
+  .watch-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.77rem;
+    background: var(--bg-panel);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .watch-table th, .watch-table td {
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    text-align: left;
+  }
+  .watch-table th { background: #141413; color: var(--text-muted); }
+  .watch-changed {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .math-box {
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-bright);
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-top: 10px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    min-height: 64px;
+  }
+
+  /* Code Trace Panel */
+  pre {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.78rem;
+    overflow-x: auto;
+    line-height: 1.5;
+    background: #121211;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #2a2a26;
+  }
+
+  .code-line {
+    padding: 1px 8px;
+    border-radius: 4px;
+    display: flex;
+    gap: 10px;
+    color: #b8b5ad;
+    transition: background 0.12s;
+  }
+  .line-num {
+    color: #555;
+    user-select: none;
+    width: 20px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .code-line.highlight {
+    background: rgba(245, 158, 11, 0.25);
+    border-left: 3px solid var(--accent-bright);
+    color: #fff;
+    font-weight: 600;
+  }
+  .code-line.highlight .line-num { color: var(--accent-bright); }
+
+  .status-banner {
+    background: var(--bg-panel);
+    border-left: 4px solid var(--accent-bright);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.86rem;
+    color: #f3f2ee;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Interactive Demo: RNN Unfolded Forward Propagation (Micro-Step Debugger)</h2>
+  <p class="subtitle">
+    Use <strong>Step In (Micro)</strong> and <strong>Step Back (Micro)</strong> to trace every single line of code inside <code>forward_propagate_sequence()</code>, or use the sliders to scrub across micro-operations and time steps.
+  </p>
+
+  <!-- Parameter Settings -->
+  <div class="controls-grid">
+    <div class="input-group">
+      <label>Sequence Length ($T$)</label>
+      <input type="number" id="seqLenInput" value="6" min="3" max="10">
+    </div>
+    <div class="input-group">
+      <label>Input Weight ($U$)</label>
+      <input type="number" id="wInput" value="0.8" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Recurrent Weight ($W$)</label>
+      <input type="number" id="wRec" value="0.6" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Hidden Bias ($B_h$)</label>
+      <input type="number" id="bHidden" value="0.1" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Output Weight ($V$)</label>
+      <input type="number" id="wOut" value="1.2" step="0.1">
+    </div>
+    <button class="btn btn-primary" onclick="generateAndReset()">Generate Sequence & Start</button>
+  </div>
+
+  <!-- Dual Sliders: Micro-Step Slider + Coarse Time-Step Slider -->
+  <div class="slider-panel">
+    <div class="slider-block">
+      <div class="slider-header">
+        <span>1. Detailed Code Execution Slider (Micro-Step)</span>
+        <strong id="microSliderLabel">Micro-Step 0 / 51</strong>
+      </div>
+      <input type="range" id="microSlider" min="0" max="51" value="0" oninput="onMicroSliderChange(this.value)">
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-header">
+        <span>2. Sequence Time Step Slider (Jump to Time Step $t$)</span>
+        <strong id="timeSliderLabel">Initialization (Before Loop)</strong>
+      </div>
+      <input type="range" id="timeSlider" min="0" max="6" value="0" oninput="onTimeSliderChange(this.value)">
+      <div class="slider-ticks" id="sliderTicks"></div>
+    </div>
+  </div>
+
+  <!-- Debugger & Playback Controls -->
+  <div class="playback-row">
+    <button class="btn btn-step" onclick="stepMicro(-1)" title="Step backward 1 line of code">
+      ⏮ Step Back (Line)
+    </button>
+    <button class="btn btn-step" onclick="stepMicro(1)" title="Step forward into the next line of code">
+      ⏭ Step In (Line)
+    </button>
+
+    <div class="divider"></div>
+
+    <button class="btn" onclick="stepTime(-1)">⏪ Prev Time Step (t-1)</button>
+    <button class="btn" onclick="stepTime(1)">⏩ Next Time Step (t+1)</button>
+
+    <div class="divider"></div>
+
+    <button class="btn" id="autoBtn" onclick="toggleAuto()">▶ Auto Play</button>
+    <button class="btn" onclick="stopAuto()">⏹ Stop</button>
+    <button class="btn" onclick="jumpToMicro(0)">↺ Reset</button>
+    <button class="btn" onclick="jumpToMicro(microSteps.length - 1)">⏭ Jump to End</button>
+  </div>
+
+  <!-- Unfolded Sequence History Cards -->
+  <div class="strip-box">
+    <div class="strip-title">
+      <span>▼ Unfolded Sequence History (Click any card to jump to that time step's start)</span>
+      <span id="historyLenTag">hidden['outputs'] len: 0 | output['outputs'] len: 0</span>
+    </div>
+    <div class="cards-row" id="cardsContainer"></div>
+  </div>
+
+  <!-- Main Visualization + Code Trace -->
+  <div class="main-grid">
+    <!-- Left: RNN Cell Diagram + Live Watch Table -->
+    <div class="viz-panel">
+      <div>
+        <div class="panel-heading">
+          <span>Active RNN Cell Sub-Step</span>
+          <span class="phase-badge" id="cellPhaseBadge">Phase: Init</span>
+        </div>
+
+        <div class="svg-container">
+          <svg width="370" height="205" viewBox="0 0 370 205">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#666"/>
+              </marker>
+              <marker id="arrow-glow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- Edge: prev_hidden -> h_t -->
+            <line id="edgePrevH" x1="82" y1="105" x2="144" y2="105" stroke="#555" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="113" y="95" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle">W</text>
+
+            <!-- Edge: x_t -> h_t -->
+            <line id="edgeInputX" x1="185" y1="160" x2="185" y2="141" stroke="#555" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="200" y="155" fill="#4ade80" font-size="11" font-weight="bold">U</text>
+
+            <!-- Edge: h_t -> y_t -->
+            <line id="edgeOutY" x1="185" y1="69" x2="185" y2="49" stroke="#555" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="200" y="63" fill="#fb923c" font-size="11" font-weight="bold">V</text>
+
+            <!-- Edge: h_t -> next prev_hidden -->
+            <line id="edgeCarry" x1="223" y1="105" x2="290" y2="105" stroke="#555" stroke-width="2.5" stroke-dasharray="4" marker-end="url(#arrow)"/>
+            <text x="257" y="95" fill="#9ca3af" font-size="10" text-anchor="middle">carry</text>
+
+            <!-- Node: prev_hidden -->
+            <rect id="boxPrevH" x="10" y="82" width="72" height="46" rx="8" fill="#23192e" stroke="#6b21a8" stroke-width="2"/>
+            <text x="46" y="99" fill="#e9d5ff" font-size="10" text-anchor="middle">prev_hidden</text>
+            <text id="svgPrevH" x="46" y="117" fill="#fff" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">---</text>
+
+            <!-- Node: h_t (Center) -->
+            <circle id="nodeHt" cx="185" cy="105" r="35" fill="#17253b" stroke="#1d4ed8" stroke-width="2.5"/>
+            <text id="svgHtLabel" x="185" y="96" fill="#93c5fd" font-size="10" text-anchor="middle">h_t / act</text>
+            <text id="svgHt" x="185" y="115" fill="#fff" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">---</text>
+
+            <!-- Node: x_t (Bottom) -->
+            <circle id="nodeXt" cx="185" cy="182" r="20" fill="#142e1f" stroke="#15803d" stroke-width="2"/>
+            <text id="svgXt" x="185" y="186" fill="#fff" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">x=-</text>
+
+            <!-- Node: y_t (Top) -->
+            <circle id="nodeYt" cx="185" cy="25" r="20" fill="#331d0e" stroke="#c2410c" stroke-width="2"/>
+            <text id="svgYt" x="185" y="29" fill="#fff" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">y=-</text>
+
+            <!-- Node: next step target -->
+            <rect id="boxNextH" x="292" y="85" width="66" height="40" rx="6" fill="#1f1f1d" stroke="#444" stroke-width="1.5"/>
+            <text x="325" y="102" fill="#888" font-size="10" text-anchor="middle">next step</text>
+            <text id="svgNextH" x="325" y="116" fill="#aaa" font-size="11" font-family="monospace" text-anchor="middle">t+1</text>
+          </svg>
+        </div>
+
+        <!-- Live Variable Watch Table -->
+        <table class="watch-table">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Current Value in Memory</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="rowWatchT">
+              <td><code>t</code> (row idx)</td>
+              <td id="watchT">-</td>
+              <td>Current sequence step</td>
+            </tr>
+            <tr id="rowWatchInputs">
+              <td><code>inputs</code> ($x_t$)</td>
+              <td id="watchInputs">-</td>
+              <td>Current input feature</td>
+            </tr>
+            <tr id="rowWatchPrevH">
+              <td><code>prev_hidden</code></td>
+              <td id="watchPrevH">-</td>
+              <td>Memory from $t-1$</td>
+            </tr>
+            <tr id="rowWatchActH">
+              <td><code>act_h</code> ($a_t$)</td>
+              <td id="watchActH">-</td>
+              <td>Pre-activation sum</td>
+            </tr>
+            <tr id="rowWatchHt">
+              <td><code>h_t</code></td>
+              <td id="watchHt">-</td>
+              <td>New hidden state $\tanh(a_t)$</td>
+            </tr>
+            <tr id="rowWatchYt">
+              <td><code>y_t</code></td>
+              <td id="watchYt">-</td>
+              <td>Prediction $\text{sigmoid}(V \cdot h_t)$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="math-box" id="mathFormulaBox"></div>
+    </div>
+
+    <!-- Right: Exact Code Trace -->
+    <div class="code-panel">
+      <div class="panel-heading">
+        <span>Python Execution Trace (<code>forward_propagate_sequence</code>)</span>
+        <span id="lineIndicator" style="font-family:monospace; color:var(--accent-bright)">Line 1</span>
+      </div>
+      <pre id="codeBlock">
+<div class="code-line" id="L1"><span class="line-num">1</span><span>def forward_propagate_sequence(network, sequence):</span></div>
+<div class="code-line" id="L2"><span class="line-num">2</span><span>    hidden_layer, output_layer = network[0], network[1]</span></div>
+<div class="code-line" id="L3"><span class="line-num">3</span><span>    # Reset history lists for unfolding</span></div>
+<div class="code-line" id="L4"><span class="line-num">4</span><span>    for neuron in hidden_layer: neuron['outputs'] = list()</span></div>
+<div class="code-line" id="L5"><span class="line-num">5</span><span>    for neuron in output_layer: neuron['outputs'] = list()</span></div>
+<div class="code-line" id="L6"><span class="line-num">6</span><span>    prev_hidden = [0.0 for _ in range(len(hidden_layer))]</span></div>
+<div class="code-line" id="L7"><span class="line-num">7</span><span></span></div>
+<div class="code-line" id="L8"><span class="line-num">8</span><span>    for row in sequence:</span></div>
+<div class="code-line" id="L9"><span class="line-num">9</span><span>        inputs = row[:-1]</span></div>
+<div class="code-line" id="L10"><span class="line-num">10</span><span>        # 1. Update Hidden State (h_t)</span></div>
+<div class="code-line" id="L11"><span class="line-num">11</span><span>        current_hidden = list()</span></div>
+<div class="code-line" id="L12"><span class="line-num">12</span><span>        for neuron in hidden_layer:</span></div>
+<div class="code-line" id="L13"><span class="line-num">13</span><span>            activation = activate_recurrent(U, W, inputs, prev_hidden)</span></div>
+<div class="code-line" id="L14"><span class="line-num">14</span><span>            h_t = transfer_tanh(activation)</span></div>
+<div class="code-line" id="L15"><span class="line-num">15</span><span>            neuron['outputs'].append(h_t)</span></div>
+<div class="code-line" id="L16"><span class="line-num">16</span><span>            current_hidden.append(h_t)</span></div>
+<div class="code-line" id="L17"><span class="line-num">17</span><span></span></div>
+<div class="code-line" id="L18"><span class="line-num">18</span><span>        # 2. Calculate Output (y_t)</span></div>
+<div class="code-line" id="L19"><span class="line-num">19</span><span>        current_outputs = list()</span></div>
+<div class="code-line" id="L20"><span class="line-num">20</span><span>        for neuron in output_layer:</span></div>
+<div class="code-line" id="L21"><span class="line-num">21</span><span>            act_out = activate(V, current_hidden)</span></div>
+<div class="code-line" id="L22"><span class="line-num">22</span><span>            y_t = transfer_sigmoid(act_out)</span></div>
+<div class="code-line" id="L23"><span class="line-num">23</span><span>            neuron['outputs'].append(y_t)</span></div>
+<div class="code-line" id="L24"><span class="line-num">24</span><span>            current_outputs.append(y_t)</span></div>
+<div class="code-line" id="L25"><span class="line-num">25</span><span></span></div>
+<div class="code-line" id="L26"><span class="line-num">26</span><span>        prev_hidden = current_hidden</span></div>
+<div class="code-line" id="L27"><span class="line-num">27</span><span>    return current_outputs</span></div></pre>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  <div class="status-banner" id="statusBar"></div>
+</div>
+
+<script>
+  let seqData = [];
+  let microSteps = [];
+  let currentMicroIdx = 0;
+  let autoTimer = null;
+
+  function sigmoid(z) {
+    return 1 / (1 + Math.exp(-z));
+  }
+
+  function generateAndReset() {
+    stopAuto();
+    const T = Math.min(10, Math.max(3, parseInt(document.getElementById('seqLenInput').value) || 6));
+    const U = parseFloat(document.getElementById('wInput').value) || 0.8;
+    const W = parseFloat(document.getElementById('wRec').value) || 0.6;
+    const B = parseFloat(document.getElementById('bHidden').value) || 0.1;
+    const V = parseFloat(document.getElementById('wOut').value) || 1.2;
+
+    seqData = [];
+    microSteps = [];
+
+    let prev_h = 0.0;
+    for (let t = 0; t < T; t++) {
+      const x_t = Math.random() > 0.45 ? 1 : 0;
+      const a_t = (U * x_t) + (W * prev_h) + B;
+      const h_t = Math.tanh(a_t);
+      const act_y = V * h_t;
+      const y_t = sigmoid(act_y);
+
+      seqData.push({ t, x: x_t, prev_h, a_t, h: h_t, act_y, y: y_t });
+      prev_h = h_t;
+    }
+
+    // Build granular line-by-line microSteps
+    // Step 0: Function Entry & Unpack Layers
+    microSteps.push({
+      timeIdx: 0, t: null, phase: "Init: Unpack Layers",
+      lines: [1, 2], changed: [],
+      vars: { t: "-", inputs: "-", prev_h: "-", act_h: "-", h_t: "-", y_t: "-" },
+      h_hist: 0, y_hist: 0,
+      svg: { prev_h: "---", x: "x=-", h_label: "h_t", h: "---", y: "y=-", glow: [] },
+      math: `<strong>Function Entry:</strong><br>Unpack <code>hidden_layer = network[0]</code> and <code>output_layer = network[1]</code>.`,
+      status: `Entering forward_propagate_sequence(network, sequence) with sequence length T = ${T}.`
+    });
+
+    // Step 1: Reset History Lists
+    microSteps.push({
+      timeIdx: 0, t: null, phase: "Init: Clear History",
+      lines: [3, 4, 5], changed: [],
+      vars: { t: "-", inputs: "-", prev_h: "-", act_h: "-", h_t: "-", y_t: "-" },
+      h_hist: 0, y_hist: 0,
+      svg: { prev_h: "---", x: "x=-", h_label: "cleared", h: "[]", y: "[]", glow: [] },
+      math: `<strong>Reset Unfolding History:</strong><br><code>neuron['outputs'] = list()</code> clears old sequence states before unfolding a new sequence.`,
+      status: `Cleared neuron['outputs'] history lists for both hidden_layer and output_layer.`
+    });
+
+    // Step 2: Zero-initialize prev_hidden
+    microSteps.push({
+      timeIdx: 0, t: null, phase: "Init: Zero prev_hidden",
+      lines: [6], changed: ["rowWatchPrevH"],
+      vars: { t: "-", inputs: "-", prev_h: "[0.000]", act_h: "-", h_t: "-", y_t: "-" },
+      h_hist: 0, y_hist: 0,
+      svg: { prev_h: "0.00", x: "x=-", h_label: "h_t", h: "---", y: "y=-", glow: ["boxPrevH"] },
+      math: `<strong>Zero-Initialize Memory:</strong><br>At $t = 0$, there is no prior step, so <code>prev_hidden = [0.0]</code> ($h_0 = 0$).`,
+      status: `Initialized prev_hidden = [0.0] so the first time step starts with clean memory.`
+    });
+
+    // Loop over each row in sequence (8 micro-steps per time step t)
+    seqData.forEach((d, idx) => {
+      const tNum = idx + 1;
+
+      // Sub-step A: Loop header & extract inputs
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Read Input`,
+        lines: [8, 9], changed: ["rowWatchT", "rowWatchInputs"],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: "-", h_t: "-", y_t: "-" },
+        h_hist: idx, y_hist: idx,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "h_t", h: "...", y: "y=-", glow: ["nodeXt"] },
+        math: `<strong>Time Step $t = ${d.t}$ — Read Input Row:</strong><br>Extract feature <code>inputs = row[:-1] = [${d.x}]</code>.`,
+        status: `[t=${d.t}] Extracted input x_${d.t} = ${d.x} from sequence row ${d.t}.`
+      });
+
+      // Sub-step B: activate_recurrent
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Hidden Activation`,
+        lines: [11, 12, 13], changed: ["rowWatchActH"],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: d.a_t.toFixed(4), h_t: "-", y_t: "-" },
+        h_hist: idx, y_hist: idx,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "act_h", h: d.a_t.toFixed(2), y: "y=-", glow: ["edgePrevH", "edgeInputX", "nodeHt"] },
+        math: `<strong>Recurrent Linear Activation ($a_{${d.t}}$):</strong><br>$a_{${d.t}} = (U \\cdot x_{${d.t}}) + (W \\cdot h_{${d.t}-1}) + B_h = (${U}\\times ${d.x}) + (${W}\\times ${d.prev_h.toFixed(3)}) + ${B} = $ <strong>${d.a_t.toFixed(4)}</strong>`,
+        status: `[t=${d.t}] activate_recurrent() combined input (${d.x}) and prev_hidden (${d.prev_h.toFixed(3)}) -> a_${d.t} = ${d.a_t.toFixed(4)}.`
+      });
+
+      // Sub-step C: transfer_tanh
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Tanh Transfer`,
+        lines: [14], changed: ["rowWatchHt"],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: d.a_t.toFixed(4), h_t: d.h.toFixed(4), y_t: "-" },
+        h_hist: idx, y_hist: idx,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "tanh(a_t)", h: d.h.toFixed(2), y: "y=-", glow: ["nodeHt"] },
+        math: `<strong>Hidden Transfer Function ($\\tanh$):</strong><br>$h_{${d.t}} = \\tanh(${d.a_t.toFixed(4)}) = $ <strong style="color:#60a5fa">${d.h.toFixed(4)}</strong> (squashed to $[-1, 1]$)`,
+        status: `[t=${d.t}] Applied transfer_tanh() -> h_${d.t} = ${d.h.toFixed(4)}.`
+      });
+
+      // Sub-step D: Append h_t to outputs history
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Store Hidden State`,
+        lines: [15, 16], changed: [],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: d.a_t.toFixed(4), h_t: d.h.toFixed(4), y_t: "-" },
+        h_hist: idx + 1, y_hist: idx,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "saved h_t", h: d.h.toFixed(2), y: "y=-", glow: ["nodeHt"] },
+        math: `<strong>Save Unfolded Hidden State:</strong><br>Appended $h_{${d.t}} = ${d.h.toFixed(3)}$ into <code>hidden_layer['outputs'][${d.t}]</code> for BPTT.`,
+        status: `[t=${d.t}] Saved h_${d.t} (${d.h.toFixed(3)}) to neuron['outputs'] history list.`
+      });
+
+      // Sub-step E: Output layer activate + sigmoid
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Output Layer`,
+        lines: [19, 20, 21, 22], changed: ["rowWatchYt"],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: d.a_t.toFixed(4), h_t: d.h.toFixed(4), y_t: d.y.toFixed(4) },
+        h_hist: idx + 1, y_hist: idx,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "h_t", h: d.h.toFixed(2), y: `y=${d.y.toFixed(2)}`, glow: ["edgeOutY", "nodeYt"] },
+        math: `<strong>Output Layer Prediction ($y_{${d.t}}$):</strong><br>$y_{${d.t}} = \\text{sigmoid}(V \\cdot h_{${d.t}}) = \\text{sigmoid}(${V} \\times ${d.h.toFixed(3)}) = $ <strong style="color:#f97316">${d.y.toFixed(4)}</strong>`,
+        status: `[t=${d.t}] Computed output prediction y_${d.t} = ${d.y.toFixed(4)} via transfer_sigmoid().`
+      });
+
+      // Sub-step F: Append y_t to output history
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Store Output`,
+        lines: [23, 24], changed: [],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.prev_h.toFixed(3)}]`, act_h: d.a_t.toFixed(4), h_t: d.h.toFixed(4), y_t: d.y.toFixed(4) },
+        h_hist: idx + 1, y_hist: idx + 1,
+        svg: { prev_h: d.prev_h.toFixed(2), x: `x=${d.x}`, h_label: "h_t", h: d.h.toFixed(2), y: `y=${d.y.toFixed(2)}`, glow: ["nodeYt"] },
+        math: `<strong>Save Unfolded Output:</strong><br>Appended $y_{${d.t}} = ${d.y.toFixed(3)}$ into <code>output_layer['outputs'][${d.t}]</code>.`,
+        status: `[t=${d.t}] Saved output y_${d.t} (${d.y.toFixed(3)}) to output_layer history.`
+      });
+
+      // Sub-step G: Carry prev_hidden = current_hidden
+      microSteps.push({
+        timeIdx: tNum, t: d.t, phase: `t=${d.t}: Carry Memory Forward`,
+        lines: [26], changed: ["rowWatchPrevH"],
+        vars: { t: d.t, inputs: `[${d.x}]`, prev_h: `[${d.h.toFixed(3)}] (updated!)`, act_h: d.a_t.toFixed(4), h_t: d.h.toFixed(4), y_t: d.y.toFixed(4) },
+        h_hist: idx + 1, y_hist: idx + 1,
+        svg: { prev_h: d.h.toFixed(2), x: `x=${d.x}`, h_label: "h_t", h: d.h.toFixed(2), y: `y=${d.y.toFixed(2)}`, glow: ["edgeCarry", "boxNextH", "boxPrevH"] },
+        math: `<strong>Pass Memory to Next Step:</strong><br><code>prev_hidden = current_hidden</code> ($${d.h.toFixed(4)}$) so time step $t = ${d.t + 1}$ receives this context.`,
+        status: `[t=${d.t}] Updated prev_hidden = [${d.h.toFixed(3)}] for the next iteration.`
+      });
+    });
+
+    // Final Step: Return current_outputs
+    const last = seqData[seqData.length - 1];
+    microSteps.push({
+      timeIdx: T, t: T - 1, phase: "Complete: Return Outputs",
+      lines: [27], changed: [],
+      vars: { t: "Done", inputs: `[${last.x}]`, prev_h: `[${last.h.toFixed(3)}]`, act_h: last.a_t.toFixed(4), h_t: last.h.toFixed(4), y_t: last.y.toFixed(4) },
+      h_hist: T, y_hist: T,
+      svg: { prev_h: last.h.toFixed(2), x: `x=${last.x}`, h_label: "Done", h: last.h.toFixed(2), y: `y=${last.y.toFixed(2)}`, glow: ["nodeYt"] },
+      math: `<strong>Sequence Complete!</strong><br>All ${T} time steps unfolded and stored in <code>neuron['outputs']</code>. Ready for Backpropagation Through Time (BPTT).`,
+      status: `Finished forward_propagate_sequence(). Returned final output [${last.y.toFixed(4)}].`
+    });
+
+    // Configure Sliders
+    const mSlider = document.getElementById('microSlider');
+    mSlider.max = microSteps.length - 1;
+    mSlider.value = 0;
+
+    const tSlider = document.getElementById('timeSlider');
+    tSlider.max = T;
+    tSlider.value = 0;
+
+    // Render Ticks
+    const ticks = document.getElementById('sliderTicks');
+    let tickHTML = `<span>Init</span>`;
+    for (let t = 0; t < T; t++) tickHTML += `<span>t=${t}</span>`;
+    ticks.innerHTML = tickHTML;
+
+    jumpToMicro(0);
+  }
+
+  function onMicroSliderChange(val) {
+    stopAuto();
+    jumpToMicro(parseInt(val));
+  }
+
+  function onTimeSliderChange(val) {
+    stopAuto();
+    const targetTimeIdx = parseInt(val);
+    const foundIdx = microSteps.findIndex(s => s.timeIdx === targetTimeIdx);
+    if (foundIdx !== -1) jumpToMicro(foundIdx);
+  }
+
+  function stepMicro(delta) {
+    stopAuto();
+    const next = Math.min(microSteps.length - 1, Math.max(0, currentMicroIdx + delta));
+    jumpToMicro(next);
+  }
+
+  function stepTime(delta) {
+    stopAuto();
+    const curTimeIdx = microSteps[currentMicroIdx].timeIdx;
+    const targetTimeIdx = Math.min(seqData.length, Math.max(0, curTimeIdx + delta));
+    const foundIdx = microSteps.findIndex(s => s.timeIdx === targetTimeIdx);
+    if (foundIdx !== -1) jumpToMicro(foundIdx);
+  }
+
+  function jumpToTimeStepCard(tIndex) {
+    stopAuto();
+    const foundIdx = microSteps.findIndex(s => s.t === tIndex);
+    if (foundIdx !== -1) jumpToMicro(foundIdx);
+  }
+
+  function jumpToMicro(idx) {
+    currentMicroIdx = idx;
+    const state = microSteps[idx];
+    document.getElementById('microSlider').value = idx;
+    document.getElementById('timeSlider').value = state.timeIdx;
+    renderState(state);
+  }
+
+  function toggleAuto() {
+    if (autoTimer) {
+      stopAuto();
+      return;
+    }
+    if (currentMicroIdx >= microSteps.length - 1) currentMicroIdx = 0;
+    document.getElementById('autoBtn').textContent = '⏸ Playing...';
+    autoTimer = setInterval(() => {
+      if (currentMicroIdx < microSteps.length - 1) {
+        jumpToMicro(currentMicroIdx + 1);
+      } else {
+        stopAuto();
+      }
+    }, 650);
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    document.getElementById('autoBtn').textContent = '▶ Auto Play';
+  }
+
+  function renderState(state) {
+    const T = seqData.length;
+
+    // Labels
+    document.getElementById('microSliderLabel').textContent =
+      `Micro-Step ${currentMicroIdx} / ${microSteps.length - 1} (${state.phase})`;
+    document.getElementById('timeSliderLabel').textContent =
+      state.t === null ? `Initialization (Before Loop)` : `Time Step t = ${state.t} (Step ${state.timeIdx} / ${T})`;
+    document.getElementById('cellPhaseBadge').textContent = state.phase;
+    document.getElementById('historyLenTag').textContent =
+      `hidden['outputs'] len: ${state.h_hist} | output['outputs'] len: ${state.y_hist}`;
+
+    // Render Sequence Strip Cards
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+    seqData.forEach((item, idx) => {
+      const hasH = idx < state.h_hist;
+      const hasY = idx < state.y_hist;
+      const isCurrent = state.t === idx;
+      const isPrev = state.t !== null && idx === state.t - 1;
+
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      card.onclick = () => jumpToTimeStepCard(idx);
+      if (isCurrent) card.classList.add('active-current');
+      else if (isPrev) card.classList.add('active-prev');
+      else if (hasY) card.classList.add('completed');
+
+      card.innerHTML = `
+        <div class="step-idx">t = ${idx} ${isCurrent ? '●' : (isPrev ? '(prev)' : '')}</div>
+        <div class="badge-row">
+          <span class="val-x">x_${idx} = ${item.x}</span>
+          <span class="val-a">a_${idx} = ${isCurrent || hasH ? item.a_t.toFixed(2) : '?'}</span>
+          <span class="val-h">h_${idx} = ${hasH ? item.h.toFixed(2) : '?'}</span>
+          <span class="val-y">y_${idx} = ${hasY ? item.y.toFixed(2) : '?'}</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    // Update SVG Texts & Highlights
+    document.getElementById('svgPrevH').textContent = state.svg.prev_h;
+    document.getElementById('svgXt').textContent = state.svg.x;
+    document.getElementById('svgHtLabel').textContent = state.svg.h_label;
+    document.getElementById('svgHt').textContent = state.svg.h;
+    document.getElementById('svgYt').textContent = state.svg.y;
+    document.getElementById('svgNextH').textContent = state.t !== null ? `t=${state.t + 1}` : `t=0`;
+
+    // Reset SVG strokes
+    ['edgePrevH', 'edgeInputX', 'edgeOutY', 'edgeCarry'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('stroke', '#555');
+      el.setAttribute('marker-end', 'url(#arrow)');
+    });
+    ['boxPrevH', 'nodeHt', 'nodeXt', 'nodeYt', 'boxNextH'].forEach(id => {
+      document.getElementById(id).style.filter = 'none';
+    });
+
+    state.svg.glow.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id.startsWith('edge')) {
+        el.setAttribute('stroke', '#f59e0b');
+        el.setAttribute('marker-end', 'url(#arrow-glow)');
+      } else {
+        el.style.filter = 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.75))';
+      }
+    });
+
+    // Update Watch Table
+    document.getElementById('watchT').textContent = state.vars.t;
+    document.getElementById('watchInputs').textContent = state.vars.inputs;
+    document.getElementById('watchPrevH').textContent = state.vars.prev_h;
+    document.getElementById('watchActH').textContent = state.vars.act_h;
+    document.getElementById('watchHt').textContent = state.vars.h_t;
+    document.getElementById('watchYt').textContent = state.vars.y_t;
+
+    ['rowWatchT', 'rowWatchInputs', 'rowWatchPrevH', 'rowWatchActH', 'rowWatchHt', 'rowWatchYt'].forEach(rId => {
+      document.getElementById(rId).classList.remove('watch-changed');
+    });
+    state.changed.forEach(rId => {
+      const el = document.getElementById(rId);
+      if (el) el.classList.add('watch-changed');
+    });
+
+    // Update Math & Code Highlight
+    document.getElementById('mathFormulaBox').innerHTML = state.math;
+    document.getElementById('statusBar').textContent =
+      `[Micro-Step ${currentMicroIdx}/${microSteps.length - 1}] ${state.status}`;
+
+    for (let i = 1; i <= 27; i++) {
+      const lineEl = document.getElementById('L' + i);
+      if (lineEl) lineEl.classList.remove('highlight');
+    }
+    state.lines.forEach(lineNum => {
+      const lineEl = document.getElementById('L' + lineNum);
+      if (lineEl) lineEl.classList.add('highlight');
+    });
+    document.getElementById('lineIndicator').textContent = `Line ${state.lines.join(', ')}`;
+  }
+
+  window.onload = generateAndReset;
+</script>
+
+</body>
+</html>
