@@ -29,6 +29,9 @@ const subjectByPage = {
   'ncr-memorisation.html': 'mathematics',
   'trig-substitution.html': 'mathematics',
   'definite-integration.html': 'mathematics',
+  'addition-pairs.html': 'mathematics',
+  'non-x-calculus.html': 'mathematics',
+  'hydrocarbon-isomerism.html': 'chemistry',
 };
 modeCards.forEach((card) => {
   card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';

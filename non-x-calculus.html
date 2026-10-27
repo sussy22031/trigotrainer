@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>d/dg(x) Calculus | Mathematics Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/math-drills.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="index.html"><span class="brand-mark">d</span><span>mathematics practice</span></a><span class="session">calculus / non-x differentials</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Calculus / generalized differentials</p><h1>Treat u = g(x) as parent.</h1></div><a class="back-button" href="index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="definite-integration.html">Definite integration</a>
+        <a aria-current="page" href="non-x-calculus.html">d/dg(x) calculus</a>
+        <a href="trig-substitution.html">Trig substitution</a>
+        <a href="binomial-race.html">Coefficient race</a>
+        <a href="addition-pairs.html">Addition pairs</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Non-x differential and integral practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> differential parent drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <div class="ncr-settings" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+              <label class="mode-picker" for="calc-mode">Question mode
+                <select id="calc-mode">
+                  <option value="both">Both (Differentiation &amp; Integration)</option>
+                  <option value="diff">Differentiation only — d[f(x)] / d[g(x)]</option>
+                  <option value="int">Indefinite Integration only — ∫ f(g(x)) d(g(x))</option>
+                </select>
+              </label>
+              <label class="mode-picker" for="parent-filter">Parent variable g(x)
+                <select id="parent-filter">
+                  <option value="all">All parent functions (ln x, eˣ, xⁿ, trig)</option>
+                  <option value="ln">Logarithmic: d(ln x)</option>
+                  <option value="exp">Exponential: d(eˣ)</option>
+                  <option value="pow">Power: d(x²) / d(x³) / d(√x)</option>
+                  <option value="trig">Trigonometric: d(sin x) / d(cos x) / d(tan x)</option>
+                </select>
+              </label>
+            </div>
+            <p class="prompt-label" id="question-instruction">Evaluate with respect to the differential parent.</p>
+            <div class="math-question trig-question" id="calculus-question" aria-live="polite"></div>
+            <div class="math-choices" id="calculus-choices" aria-label="Answer choices"></div>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <button class="small-button trig-skip" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+      <section class="trig-reference" aria-label="Generalized differential reference">
+        <h2>How non-x differentials work</h2>
+        <p><strong>1. Differentiation:</strong> By the chain rule, <strong>df(x) / dg(x) = f′(x) / g′(x)</strong>, or rewrite f(x) in terms of u = g(x) first (for example, x = e<sup>ln x</sup> so dx / d(ln x) = x).</p>
+        <p><strong>2. Indefinite Integration:</strong> In <strong>∫ F(g(x)) d(g(x))</strong>, treat <strong>u = g(x)</strong> directly as the integration variable without expanding d(g(x)) unless needed.</p>
+      </section>
+    </main>
+    <footer><span>dx/d(ln x) · df/dg · ∫ f(u) du</span><span>keys 1–4 to answer · Q to skip</span></footer>
+  </div>
+  <script type="module" src="js/non-x-calculus.js"></script>
+  <script type="module" src="js/racing-mode.js"></script>
+</body>
+</html>
