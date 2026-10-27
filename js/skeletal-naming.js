@@ -455,6 +455,7 @@ const namingCues = {
   crownEthers: 'Use the crown-ether ring size and heteroatom count.',
   cryptands: 'Use the cryptand framework and bridge-length descriptors.',
   fullerene: 'Use the fullerene cage designation or accepted carbon-cluster name.',
+  parenthesizedSubstituents: 'Number complex branches from the attachment carbon (local C1) inside parentheses; use bis-, tris- for repeated complex groups and alphabetize by the first letter of the full group name.',
 };
 
 const namingTypeReference = document.querySelector('#naming-type-reference');
@@ -750,6 +751,18 @@ const textQuestionBank = {
     ['Name Co2(CO)8.', 'octacarbonyldicobalt(0)'],
     ['Name Ti(η5-C5H5)2.', 'bis(η5-cyclopentadienyl)titanium(II)', ['titanocene']],
     ['Name Ni(η5-C5H5)2.', 'bis(η5-cyclopentadienyl)nickel(II)', ['nickelocene']],
+  ]),
+  parenthesizedSubstituents: makeTextPool('parenthesizedSubstituents', [
+    ['Name CH3CH2CH(CH2Br)CH2CH2CH3.', '3-(bromomethyl)hexane'],
+    ['Name CH3CH2CH2CH(CH(Cl)CH3)CH2CH2CH2CH3.', '4-(1-chloroethyl)octane'],
+    ['Name (CH3)2CH-CH(CH2Cl)-CH2CH2CH3.', '3-(chloromethyl)-2-methylhexane'],
+    ['Name CH3CH2CH2CH(CH2Br)CH(CH2Br)CH2CH2CH3.', '4,5-bis(bromomethyl)octane'],
+    ['Name C6H11-CH2CH2Cl.', '(2-chloroethyl)cyclohexane'],
+    ['Name CH3(CH2)3C(CH3)(CF3)(CH2)3CH3.', '5-methyl-5-(trifluoromethyl)nonane'],
+    ['Name CH3(CH2)3CH(CH2CH2Br)(CH2)3CH3.', '5-(2-bromoethyl)nonane'],
+    ['Name CH3CH2CH2C(CH2Cl)2CH2CH2CH3.', '4,4-bis(chloromethyl)heptane'],
+    ['Name CH3(CH2)3CH(C(CH3)3)(CH2)3CH3.', '5-(1,1-dimethylethyl)nonane', ['5-tert-butylnonane', '5-(tert-butyl)nonane']],
+    ['Name CH3(CH2)4CH(CH(CH3)2)(CH2)4CH3.', '6-(1-methylethyl)undecane', ['6-isopropylundecane', '6-(isopropyl)undecane']],
   ]),
 };
 Object.assign(questionBank, textQuestionBank);

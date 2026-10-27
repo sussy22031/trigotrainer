@@ -1,6 +1,9 @@
 const taxonomyGroups = [
   { group: 'Hydrocarbons', subgroups: [
-    { name: 'Acyclic · saturated', leaves: [['alkane', 'Alkane']] },
+    { name: 'Acyclic · saturated', leaves: [
+      ['alkane', 'Alkane'],
+      ['parenthesizedSubstituents', 'Parenthesized branches (bis/tris)'],
+    ] },
     { name: 'Acyclic · unsaturated', leaves: [['alkene', 'Alkene'], ['alkyne', 'Alkyne'], ['alkadiene', 'Alkadiene']] },
     { name: 'Cycloaliphatics', leaves: [['cycloalkane', 'Cycloalkane'], ['cycloalkene', 'Cycloalkene']] },
     { name: 'Arenes · monocyclic and polycyclic', leaves: [['monocyclicArene', 'Monocyclic arene'], ['polycyclicArene', 'Polycyclic arene']] },
