@@ -27,3 +27,7 @@ The matrix multiplication hub organizes 21 methods into five folders. Each metho
 The trig-composition drill generates `shiftsct(shiftsct⁻¹(Cak))` expressions for all six trigonometric functions. Its settings control whether square-root, unit, or random positive-integer Cak powers can appear, with a configurable integer range for random powers.
 
 The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.
+
+## Page organization
+
+The root `index.html` is the practice menu. Subject pages are grouped under `mathematics/`, `chemistry/`, `physics/`, `language/`, `computer-science/graphics/`, and `machine-learning/rnnvis/`. Matrix multiplication's hub and method pages live together in `mathematics/matrix-multiplication/`.

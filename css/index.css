@@ -4,6 +4,8 @@
 .mode-subject[data-subject="mathematics"]{border-color:rgba(120,214,202,.35);color:var(--aqua)}
 .mode-subject[data-subject="chemistry"]{border-color:rgba(215,241,113,.35);color:var(--lime)}
 .mode-subject[data-subject="language"]{border-color:rgba(255,128,109,.4);color:var(--coral)}
+.mode-subject[data-subject="physics"]{border-color:rgba(255,128,109,.4);color:var(--coral)}
+.mode-subject[data-subject="computer-science"]{border-color:rgba(215,241,113,.35);color:var(--lime)}
 .subject-filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 20px;padding:12px 14px;border:1px solid var(--line);background:var(--paper)}
 .subject-filters legend{padding:0 5px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
 .subject-filter-list{display:flex;gap:16px;flex-wrap:wrap}
