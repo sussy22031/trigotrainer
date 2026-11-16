@@ -15,14 +15,18 @@
 
   const questionElement = document.querySelector('#matrix-question');
   const answerForm = document.querySelector('#answer-form');
-  const answerEntry = document.querySelector('#answer-entry');
+  const answerInputs = document.querySelector('#answer-inputs');
+  const interaction = document.querySelector('#operation-interaction');
   const feedback = document.querySelector('#math-feedback');
   const scoreElement = document.querySelector('#score');
   const streakElement = document.querySelector('#streak');
   const accuracyElement = document.querySelector('#accuracy');
   const skipButton = document.querySelector('#skip-question');
   const applicationSwitcher = document.querySelector('#application-switcher');
+  const bankSelector = document.querySelector('#question-bank');
   const applications = method.apps.map(([vibe, heading, context, prompt]) => ({ vibe, heading, context, prompt }));
+  const requestedBank = params.get('bank');
+  let activeBank = method.banks.includes(requestedBank) ? requestedBank : method.defaultBank;
   const promptFrames = [
     'Use the displayed values to work out the result.',
     'A new set of field measurements is ready. Calculate the output.',
@@ -36,6 +40,8 @@
   let answered = 0;
   let locked = false;
   let advanceTimer;
+  const wikiCache = new Map();
+  let wikiRequest = 0;
 
   title.textContent = method.title + '.';
   document.title = `${method.title} | Mathematics Practice`;
@@ -43,8 +49,16 @@
   document.querySelector('#method-definition').textContent = `${method.description}  ${method.formula}`;
   document.querySelector('#footer-method').textContent = `${method.title} / exact integer practice`;
   document.querySelector('#operation-label').textContent = method.formula;
-  document.querySelector('#answer-label').textContent = 'Your result; enter matrix rows separated by semicolons and entries by commas';
-  answerEntry.placeholder = 'e.g. 1, 2; 3, 4';
+
+  window.MatrixQuestionBanks
+    .filter((bank) => method.banks.includes(bank.id))
+    .forEach((bank) => {
+      const option = document.createElement('option');
+      option.value = bank.id;
+      option.textContent = bank.label;
+      option.selected = bank.id === activeBank;
+      bankSelector.append(option);
+    });
 
   applications.forEach((application, index) => {
     const button = document.createElement('button');
@@ -114,10 +128,21 @@
     let result;
     let label;
     switch (method.id) {
-      case 'standard':
+      case 'standard': {
+        if (activeBank === 'matrix-vector') {
+          a = randomMatrix(2, 2);
+          b = randomVector(2).map((value) => [value]);
+          return matrixQuestion('A × v', [['A', a], ['v', b]], multiplyMatrices(a, b));
+        }
+        if (activeBank === 'vector-matrix') {
+          a = [randomVector(2)];
+          b = randomMatrix(2, 2);
+          return matrixQuestion('uᵀ × B', [['uᵀ', a], ['B', b]], multiplyMatrices(a, b));
+        }
         a = randomMatrix(2, 2);
         b = randomMatrix(2, 2);
         return matrixQuestion('A × B', [['A', a], ['B', b]], multiplyMatrices(a, b));
+      }
       case 'outer': {
         const u = randomVector(2);
         const v = randomVector(2);
@@ -128,7 +153,12 @@
         a = randomMatrix(2, 2);
         b = randomMatrix(2, 2);
         result = a.reduce((sum, row, i) => sum + row.reduce((rowSum, value, j) => rowSum + value * b[i][j], 0), 0);
-        return { display: `A =\n${formatMatrix(a)}\n\nB =\n${formatMatrix(b)}\n\n⟨A, B⟩F = ?`, answer: result, kind: 'scalar' };
+        return {
+          display: `A =\n${formatMatrix(a)}\n\nB =\n${formatMatrix(b)}\n\n⟨A, B⟩F = ?`,
+          answer: result,
+          kind: 'scalar',
+          inputs: { a, b },
+        };
       case 'cross': {
         const u = randomVector(3);
         const v = randomVector(3);
@@ -147,7 +177,7 @@
       case 'kronecker':
         a = randomMatrix(2, 2, -2, 2);
         b = randomMatrix(2, 2, -2, 2);
-        return matrixQuestion('A ⊗ B', [['A', a], ['B', b]], kron(a, b));
+        return { ...matrixQuestion('A ⊗ B', [['A', a], ['B', b]], kron(a, b)), inputs: { a, b } };
       case 'khatri-rao': {
         a = randomMatrix(2, 2, -2, 2);
         b = randomMatrix(2, 2, -2, 2);
@@ -202,13 +232,13 @@
           result = addMatrices(ab, ba);
           if (method.id === 'jordan') result = result.map((row) => row.map((value) => value / 2));
         }
-        return matrixQuestion(label, [['A', a], ['B', b]], result);
+        return { ...matrixQuestion(label, [['A', a], ['B', b]], result), inputs: { a, b } };
       }
       case 'boolean':
         a = randomMatrix(2, 2, 0, 1);
         b = randomMatrix(2, 2, 0, 1);
         result = a.map((row) => b[0].map((_, j) => Number(row.some((value, k) => value === 1 && b[k][j] === 1))));
-        return matrixQuestion('A ⊙bool B (OR / AND)', [['A', a], ['B', b]], result);
+        return { ...matrixQuestion('A ⊙bool B (OR / AND)', [['A', a], ['B', b]], result), mode: 'boolean' };
       case 'min-plus':
       case 'max-plus':
       case 'max-min':
@@ -243,6 +273,7 @@
         return {
           ...matrixQuestion(flip ? 'X * K (convolution; kernel flipped)' : 'X ⋆ K (cross-correlation; no flip)', [['X (input)', input], ['K (kernel)', kernel]], result),
           display: `${formatMatrix(input)}\nX (input)\n\n${formatMatrix(kernel)}\nK (kernel)\n\n${flip ? 'X * K (convolution; kernel flipped)' : 'X ⋆ K (cross-correlation; no flip)'} = ?`,
+          inputs: { input, appliedKernel },
         };
       }
       case 'circulant': {
@@ -274,30 +305,301 @@
     }
   }
 
-  function parseMatrix(value) {
-    const rows = value.trim().split(/[;\n]+/).map((row) => row.trim());
-    if (!rows.length || rows.some((row) => !row)) return null;
-    const matrix = rows.map((row) => {
-      const entries = row.split(/[,\s]+/).filter(Boolean);
-      if (!entries.length || entries.some((entry) => !/^[+-]?\d+$/.test(entry))) return null;
-      return entries.map(Number);
-    });
-    if (matrix.some((row) => row === null)) return null;
-    const columns = matrix[0].length;
-    if (matrix.some((row) => row.length !== columns)) return null;
-    return matrix;
-  }
-
   function sameMatrix(first, second) {
     return first.length === second.length
       && first.every((row, i) => row.length === second[i].length
         && row.every((value, j) => value === second[i][j]));
   }
 
+  function makeButton(text, className = 'operation-tool') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = text;
+    return button;
+  }
+
+  function addMatrixAnswerGrid(matrix, booleanMode = false) {
+    answerInputs.replaceChildren();
+    const grid = document.createElement('div');
+    grid.className = 'answer-grid';
+    grid.style.setProperty('--answer-columns', String(matrix[0].length));
+    grid.style.setProperty('--answer-min-width', `${matrix[0].length * 49}px`);
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', 'Result matrix');
+
+    matrix.forEach((row, rowIndex) => {
+      row.forEach((value, columnIndex) => {
+        const label = document.createElement('label');
+        label.className = 'answer-cell-label';
+        const coordinate = `row ${rowIndex + 1}, column ${columnIndex + 1}`;
+        if (booleanMode) {
+          const button = makeButton('0', 'boolean-cell');
+          button.dataset.value = '0';
+          button.setAttribute('aria-label', `${coordinate}: false`);
+          button.setAttribute('aria-pressed', 'false');
+          button.addEventListener('click', () => {
+            const next = button.dataset.value === '0' ? '1' : '0';
+            button.dataset.value = next;
+            button.textContent = next;
+            button.setAttribute('aria-label', `${coordinate}: ${next === '1' ? 'true' : 'false'}`);
+            button.setAttribute('aria-pressed', String(next === '1'));
+          });
+          label.append(button);
+        } else {
+          label.append(document.createTextNode(`c${rowIndex + 1}${columnIndex + 1}`));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.step = '1';
+          input.required = true;
+          input.inputMode = 'numeric';
+          input.setAttribute('aria-label', coordinate);
+          label.append(input);
+        }
+        grid.append(label);
+      });
+    });
+    answerInputs.append(grid);
+  }
+
+  function renderOperationInteraction() {
+    interaction.replaceChildren();
+    const instruction = document.querySelector('#answer-instruction');
+    const instructions = {
+      standard: 'Calculate each row–column pairing, then enter the result matrix.',
+      outer: 'Pair every entry of u with every entry of v; fill the resulting rank-one matrix.',
+      frobenius: 'Select matching entry pairs to accumulate their products, then enter the scalar total.',
+      cross: 'Use the skew-symmetric operator on v, then enter the three components of the cross product.',
+      hadamard: 'Multiply entries at matching positions; enter each output cell independently.',
+      kronecker: 'Choose an entry of A to preview its scaled B block, then fill the expanded matrix.',
+      'khatri-rao': 'Combine matching columns with a Kronecker product and enter the expanded columns.',
+      'face-splitting': 'Combine matching rows with a Kronecker product and enter the expanded rows.',
+      'tracy-singh': 'Compute each pair of blocks and place the products in their block positions.',
+      'kronecker-sum': 'Add the two identity-expanded operators and enter all output cells.',
+      commutator: 'Inspect the forward and reversed products, then enter AB − BA.',
+      anticommutator: 'Inspect both product orders, then enter their sum AB + BA.',
+      jordan: 'Inspect both product orders, average their sum, then enter the symmetric result.',
+      boolean: 'Toggle each output cell to false (0) or true (1) after checking the possible paths.',
+      'min-plus': 'For each cell, add along each intermediate route and keep the minimum.',
+      'max-plus': 'For each cell, add along each intermediate route and keep the maximum.',
+      'max-min': 'For each route take its weaker link, then keep the strongest bottleneck.',
+      modular: 'Multiply and add as usual, then reduce each result entry modulo 7.',
+      convolution: 'Select each valid window to inspect its local kernel response, then fill the output map.',
+      circulant: 'Apply the cyclic shifts in the structured matrix to the input vector.',
+      tensor: 'Multiply matching indexed tensor entries and sum over the shared indices.',
+    };
+    instruction.textContent = instructions[method.id] ?? 'Compute the operation and enter its result.';
+
+    if (method.id === 'frobenius' && question.inputs) {
+      const { a, b } = question.inputs;
+      const builder = document.createElement('div');
+      builder.className = 'pair-builder';
+      const total = document.createElement('p');
+      total.className = 'pair-total';
+      total.textContent = 'Accumulated total: 0';
+      let sum = 0;
+      a.forEach((row, i) => row.forEach((value, j) => {
+        const product = value * b[i][j];
+        const button = makeButton('', 'pair-cell');
+        button.setAttribute('aria-pressed', 'false');
+        const term = document.createElement('span');
+        term.textContent = `A${i + 1}${j + 1} × B${i + 1}${j + 1}`;
+        const values = document.createElement('strong');
+        values.textContent = `${value} × ${b[i][j]} = ${product}`;
+        button.append(term, values);
+        button.addEventListener('click', () => {
+          const selected = button.getAttribute('aria-pressed') === 'true';
+          button.setAttribute('aria-pressed', String(!selected));
+          sum += selected ? -product : product;
+          total.textContent = `Accumulated total: ${sum}`;
+        });
+        builder.append(button);
+      }));
+      interaction.append(builder, total);
+    }
+
+    if (['commutator', 'anticommutator', 'jordan'].includes(method.id) && question.inputs) {
+      const { a, b } = question.inputs;
+      const products = document.createElement('div');
+      products.className = 'operation-tools';
+      const preview = document.createElement('pre');
+      preview.className = 'operation-preview';
+      const forward = makeButton('Inspect AB');
+      const reverse = makeButton('Inspect BA');
+      forward.addEventListener('click', () => {
+        preview.textContent = `AB =\n${formatMatrix(multiplyMatrices(a, b))}`;
+      });
+      reverse.addEventListener('click', () => {
+        preview.textContent = `BA =\n${formatMatrix(multiplyMatrices(b, a))}`;
+      });
+      products.append(forward, reverse);
+      interaction.append(products, preview);
+    }
+
+    if (method.id === 'kronecker' && question.inputs) {
+      const { a, b } = question.inputs;
+      const buttons = document.createElement('div');
+      buttons.className = 'operation-tools';
+      const preview = document.createElement('pre');
+      preview.className = 'operation-preview';
+      a.forEach((row, i) => row.forEach((value, j) => {
+        const button = makeButton(`A${i + 1}${j + 1} = ${value}`);
+        button.addEventListener('click', () => {
+          preview.textContent = `A${i + 1}${j + 1} × B =\n${formatMatrix(b.map((bRow) => bRow.map((entry) => value * entry)))}`;
+        });
+        buttons.append(button);
+      }));
+      interaction.append(buttons, preview);
+    }
+
+    if (method.id === 'convolution' && question.inputs) {
+      const { input, appliedKernel } = question.inputs;
+      const buttons = document.createElement('div');
+      buttons.className = 'operation-tools';
+      const preview = document.createElement('pre');
+      preview.className = 'operation-preview';
+      for (let i = 0; i < input.length - appliedKernel.length + 1; i += 1) {
+        for (let j = 0; j < input[0].length - appliedKernel[0].length + 1; j += 1) {
+          const row = i;
+          const column = j;
+          const button = makeButton(`Window ${row + 1},${column + 1}`);
+          button.addEventListener('click', () => {
+            let sum = 0;
+            for (let r = 0; r < appliedKernel.length; r += 1) {
+              for (let c = 0; c < appliedKernel[0].length; c += 1) {
+                sum += input[row + r][column + c] * appliedKernel[r][c];
+              }
+            }
+            preview.textContent = `Input window at (${row + 1}, ${column + 1}) ⋅ kernel = ${sum}`;
+          });
+          buttons.append(button);
+        }
+      }
+      interaction.append(buttons, preview);
+    }
+  }
+
   function playSound(element) {
     if (!document.querySelector('#sound-toggle').checked) return;
     element.currentTime = 0;
     element.play().catch((error) => console.warn('Matrix practice sound could not be played.', error));
+  }
+
+  async function loadReferences(application) {
+    const requestId = ++wikiRequest;
+    const wikiHeading = document.querySelector('#wiki-heading');
+    const wikiTopic = document.querySelector('#wiki-topic');
+    const wikiOverview = document.querySelector('#wiki-overview');
+    const wikiExtract = document.querySelector('#wiki-extract');
+    const wikiStatus = document.querySelector('#wiki-status');
+    const articleLink = document.querySelector('#wiki-article-link');
+    const photos = document.querySelector('#wiki-photos');
+    const commonsLink = document.querySelector('#commons-search');
+    const term = `${application.heading} ${application.vibe}`;
+    wikiHeading.textContent = `${application.vibe} field notes`;
+    wikiTopic.textContent = application.heading;
+    wikiOverview.textContent = application.context;
+    wikiExtract.textContent = 'Loading sourced references…';
+    wikiStatus.textContent = 'Loading article and photo references…';
+    articleLink.hidden = true;
+    photos.hidden = true;
+    photos.replaceChildren();
+
+    const mediaSearch = new URL('https://commons.wikimedia.org/w/index.php');
+    mediaSearch.search = new URLSearchParams({ search: term, title: 'Special:MediaSearch', type: 'image' }).toString();
+    commonsLink.href = mediaSearch.href;
+
+    let data = wikiCache.get(term);
+    if (!data) {
+      const wikiParams = new URLSearchParams({
+        action: 'query',
+        generator: 'search',
+        gsrsearch: `${application.vibe} ${method.title}`,
+        gsrnamespace: '0',
+        gsrlimit: '1',
+        prop: 'extracts|info',
+        inprop: 'url',
+        exintro: '1',
+        explaintext: '1',
+        format: 'json',
+        origin: '*',
+      });
+      const commonsParams = new URLSearchParams({
+        action: 'query',
+        generator: 'search',
+        gsrsearch: `${application.heading.split(/\s+/).slice(0, 3).join(' ')} filetype:bitmap`,
+        gsrnamespace: '6',
+        gsrlimit: '3',
+        prop: 'imageinfo',
+        iiprop: 'url|extmetadata',
+        iiurlwidth: '640',
+        format: 'json',
+        origin: '*',
+      });
+      const fetchJson = async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Reference service returned HTTP ${response.status}.`);
+        return response.json();
+      };
+      const references = await Promise.all([
+        fetchJson(`https://en.wikipedia.org/w/api.php?${wikiParams}`).then((result) => ({ result }), (error) => ({ error })),
+        fetchJson(`https://commons.wikimedia.org/w/api.php?${commonsParams}`).then((result) => ({ result }), (error) => ({ error })),
+      ]);
+      const pages = references[0].result?.query?.pages;
+      const article = pages ? Object.values(pages)[0] : null;
+      const files = references[1].result?.query?.pages;
+      data = {
+        article,
+        articleError: references[0].error,
+        images: files ? Object.values(files).map((file) => file.imageinfo?.[0]).filter((image) => image?.thumburl) : [],
+        imageError: references[1].error,
+      };
+      if (!data.articleError && !data.imageError) wikiCache.set(term, data);
+    }
+
+    if (requestId !== wikiRequest) return;
+    if (data.article?.extract) wikiExtract.textContent = data.article.extract;
+    else if (data.articleError) wikiExtract.textContent = `Wikipedia reference unavailable: ${data.articleError.message}`;
+    else wikiExtract.textContent = 'No matching Wikipedia article summary was found. The application context above is still available.';
+    if (data.article?.fullurl) {
+      articleLink.href = data.article.fullurl;
+      articleLink.hidden = false;
+    }
+
+    data.images.forEach((imageInfo) => {
+      const figure = document.createElement('figure');
+      figure.className = 'wiki-photo';
+      const imageLink = document.createElement('a');
+      imageLink.target = '_blank';
+      imageLink.rel = 'noopener noreferrer';
+      imageLink.href = imageInfo.descriptionurl ?? imageInfo.url;
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.src = imageInfo.thumburl;
+      image.alt = `Photo reference: ${imageInfo.extmetadata?.ObjectName?.value ?? imageInfo.canonicaltitle ?? application.heading}`;
+      imageLink.append(image);
+      const caption = document.createElement('figcaption');
+      const metadataText = (key) => {
+        const raw = imageInfo.extmetadata?.[key]?.value;
+        if (!raw) return '';
+        return new DOMParser().parseFromString(raw, 'text/html').body.textContent.trim();
+      };
+      const artist = metadataText('Artist');
+      const license = metadataText('LicenseShortName');
+      caption.textContent = [artist && `Credit: ${artist}`, license && `License: ${license}`, 'Wikimedia Commons'].filter(Boolean).join(' · ');
+      figure.append(imageLink, caption);
+      photos.append(figure);
+    });
+    photos.hidden = data.images.length === 0;
+    const statuses = [];
+    if (data.articleError) statuses.push('Wikipedia unavailable');
+    else if (!data.article?.extract) statuses.push('no article match');
+    if (data.imageError) statuses.push('Wikimedia Commons unavailable');
+    else if (!data.images.length) statuses.push('no photo match');
+    wikiStatus.textContent = statuses.length ? statuses.join(' · ') : `References loaded · ${data.images.length} photo${data.images.length === 1 ? '' : 's'} credited below`;
+    if (statuses.length) {
+      wikiExtract.textContent += ` ${statuses.join('; ')}.`;
+    }
   }
 
   function selectApplication(index) {
@@ -311,6 +613,7 @@
     document.querySelector('#application-title').textContent = application.heading;
     document.querySelector('#application-context').textContent = application.context;
     document.querySelector('#application-action').textContent = application.prompt;
+    loadReferences(application);
     renderQuestion();
   }
 
@@ -327,19 +630,56 @@
     questionElement.textContent = `${promptFrames[randomInteger(0, promptFrames.length - 1)]}\n\n${question.display}`;
     document.querySelector('#question-context').textContent = applications[activeApplication].prompt;
     document.querySelector('#round-label').textContent = `round ${String(round).padStart(2, '0')}`;
-    answerEntry.value = '';
+    if (question.kind === 'scalar') {
+      answerInputs.replaceChildren();
+      const wrapper = document.createElement('label');
+      wrapper.className = 'answer-scalar';
+      wrapper.append(document.createTextNode('Scalar result'));
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = '1';
+      input.required = true;
+      input.inputMode = 'numeric';
+      input.setAttribute('aria-label', 'Scalar result');
+      wrapper.append(input);
+      answerInputs.append(wrapper);
+    } else {
+      addMatrixAnswerGrid(question.answer, question.mode === 'boolean');
+    }
+    renderOperationInteraction();
     feedback.textContent = '';
     feedback.className = 'math-feedback';
     locked = false;
   }
 
+  bankSelector.addEventListener('change', () => {
+    activeBank = bankSelector.value;
+    params.set('bank', activeBank);
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('bank', activeBank);
+    window.history.replaceState(null, '', newUrl);
+    renderQuestion();
+  });
+
   answerForm.addEventListener('submit', (event) => {
     event.preventDefault();
     if (locked) return;
     answered += 1;
-    const submitted = question.kind === 'scalar'
-      ? (/^[+-]?\d+$/.test(answerEntry.value.trim()) ? Number(answerEntry.value.trim()) : null)
-      : parseMatrix(answerEntry.value);
+    let submitted;
+    if (question.kind === 'scalar') {
+      const value = answerInputs.querySelector('input').value;
+      submitted = /^[+-]?\d+$/.test(value.trim()) ? Number(value) : null;
+    } else if (question.mode === 'boolean') {
+      const cells = [...answerInputs.querySelectorAll('.boolean-cell')];
+      submitted = question.answer.map((row, rowIndex) => (
+        row.map((_, columnIndex) => Number(cells[rowIndex * row.length + columnIndex].dataset.value))
+      ));
+    } else {
+      const cells = [...answerInputs.querySelectorAll('.answer-grid input')];
+      submitted = question.answer.map((row, rowIndex) => (
+        row.map((_, columnIndex) => Number(cells[rowIndex * row.length + columnIndex].value))
+      ));
+    }
     const correct = question.kind === 'scalar'
       ? submitted === question.answer
       : submitted !== null && sameMatrix(submitted, question.answer);

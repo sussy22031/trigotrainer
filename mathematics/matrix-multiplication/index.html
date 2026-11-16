@@ -13,6 +13,16 @@
     <main class="view">
       <div class="game-header"><div><p class="eyebrow">Algebra / matrices</p><h1>Explore matrix products.</h1></div><a class="back-button" href="../../index.html">← Menu</a></div>
       <p class="matrix-intro">Open a folder to browse a multiplication method. Each method includes three application scenarios, a themed practice mode, and a fresh question each round.</p>
+      <section class="matrix-randomizer" aria-labelledby="randomizer-title">
+        <p class="eyebrow">Random practice</p>
+        <h2 id="randomizer-title">Choose a question bank.</h2>
+        <p>Select one or more product families. The randomizer picks a matching method and question format.</p>
+        <div class="randomizer-banks" id="randomizer-banks" role="group" aria-label="Question banks"></div>
+        <div class="randomizer-action">
+          <button class="randomizer-button" id="random-question" type="button">Random question →</button>
+          <span id="randomizer-feedback" aria-live="polite"></span>
+        </div>
+      </section>
       <div class="matrix-folders" aria-label="Matrix multiplication methods">
         <details class="matrix-folder" open>
           <summary><span class="folder-icon" aria-hidden="true">▰</span><span><strong>Standard &amp; geometric products</strong><small>4 methods</small></span><span class="folder-chevron" aria-hidden="true">+</span></summary>
@@ -64,5 +74,7 @@
     </main>
     <footer><span>matrix multiplication</span><span>21 methods · 5 folders</span></footer>
   </div>
+  <script src="js/methods.js"></script>
+  <script src="js/randomizer.js"></script>
 </body>
 </html>

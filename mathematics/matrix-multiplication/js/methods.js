@@ -189,3 +189,39 @@ window.MatrixMethods = [
     ],
   },
 ];
+
+window.MatrixQuestionBanks = [
+  { id: 'matrix-matrix', label: 'Matrix × matrix' },
+  { id: 'vector-vector', label: 'Vector × vector' },
+  { id: 'matrix-vector', label: 'Matrix × vector' },
+  { id: 'vector-matrix', label: 'Vector × matrix' },
+  { id: 'commutative', label: 'Commutative products' },
+];
+
+const methodsByBank = {
+  'matrix-matrix': [
+    'standard', 'frobenius', 'hadamard', 'kronecker', 'khatri-rao', 'face-splitting',
+    'tracy-singh', 'kronecker-sum', 'commutator', 'anticommutator', 'jordan',
+    'boolean', 'min-plus', 'max-plus', 'max-min', 'modular', 'convolution', 'tensor',
+  ],
+  'vector-vector': ['outer', 'cross'],
+  'matrix-vector': ['standard', 'circulant'],
+  'vector-matrix': ['standard'],
+  commutative: ['frobenius', 'hadamard', 'anticommutator', 'jordan'],
+};
+
+window.MatrixMethods.forEach((method) => {
+  method.banks = Object.entries(methodsByBank)
+    .filter(([, methodIds]) => methodIds.includes(method.id))
+    .map(([bank]) => bank);
+  if (!method.banks.length) throw new Error(`Matrix method "${method.id}" has no question bank.`);
+  method.defaultBank = method.banks[0];
+});
+
+Object.entries(methodsByBank).forEach(([bank, methodIds]) => {
+  methodIds.forEach((id) => {
+    if (!window.MatrixMethods.some((method) => method.id === id)) {
+      throw new Error(`Question bank "${bank}" refers to unknown method "${id}".`);
+    }
+  });
+});

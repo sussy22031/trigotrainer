@@ -1,4 +1,16 @@
 .matrix-intro{max-width:760px;margin:0 0 26px;color:var(--muted);font-size:14px;line-height:1.7}
+.matrix-randomizer{margin:0 0 18px;padding:22px;border:1px solid var(--aqua);background:linear-gradient(130deg,rgba(120,214,202,.09),var(--paper) 60%)}
+.matrix-randomizer .eyebrow{margin-bottom:8px}
+.matrix-randomizer h2{margin:0;font-size:23px;letter-spacing:-.04em}
+.matrix-randomizer>p:not(.eyebrow){margin:8px 0 16px;color:var(--muted);font-size:13px;line-height:1.6}
+.randomizer-banks{display:flex;flex-wrap:wrap;gap:8px}
+.randomizer-banks label{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);color:var(--muted);background:var(--paper-light);font:10px 'DM Mono',monospace;cursor:pointer}
+.randomizer-banks input{margin:0;accent-color:var(--aqua)}
+.randomizer-banks label:has(input:checked){border-color:var(--aqua);color:var(--ink)}
+.randomizer-action{display:flex;align-items:center;gap:14px;margin-top:16px}
+.randomizer-button{min-height:42px;padding:10px 15px;border:1px solid var(--lime);border-radius:2px;color:#121614;background:var(--lime);font:11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.randomizer-button:hover,.randomizer-button:focus-visible{background:#e9ff94;outline:none}
+#randomizer-feedback{color:var(--coral);font:11px 'DM Mono',monospace}
 .matrix-folders{display:grid;gap:11px}
 .matrix-folder{overflow:hidden;border:1px solid var(--line);background:var(--paper)}
 .matrix-folder>summary{display:flex;align-items:center;gap:14px;min-height:78px;padding:16px 21px;cursor:pointer;list-style:none}
@@ -15,4 +27,4 @@
 .folder-contents a strong{font-size:13px}
 .folder-contents a span{grid-column:1;color:var(--muted);font:10px/1.5 'DM Mono',monospace}
 .folder-contents a b{grid-column:2;grid-row:1/3;align-self:center;color:var(--lime);font:10px 'DM Mono',monospace;text-transform:uppercase}
-@media(max-width:620px){.folder-contents{grid-template-columns:1fr}.matrix-folder>summary{padding:14px}.folder-contents a{padding:13px}.matrix-folder summary strong{font-size:14px}}
+@media(max-width:620px){.folder-contents{grid-template-columns:1fr}.matrix-folder>summary{padding:14px}.folder-contents a{padding:13px}.matrix-folder summary strong{font-size:14px}.matrix-randomizer{padding:18px}.randomizer-action{align-items:flex-start;flex-direction:column}}

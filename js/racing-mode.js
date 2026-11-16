@@ -59,7 +59,7 @@ function startRacingMode() {
   const toggleLabel = panel.querySelector('.race-toggle-label, #race-toggle-label');
   const feedback = document.querySelector('#feedback, #shift-feedback, #integral-feedback, #transform-feedback, #builder-feedback, #heat-feedback, #math-feedback');
   const round = document.querySelector('#round-label');
-  const question = document.querySelector('#shift-question, #function-display, #product-prompt, #sum-prompt, #heat-question, #question-note, #binomial-question, #math-question, #question, #prompt, .shift-question, .question-area, .naming-prompt');
+  const question = document.querySelector('#shift-question, #function-display, #product-prompt, #sum-prompt, #heat-question, #question-note, #binomial-question, #math-question, #matrix-question, #question, #prompt, .shift-question, .question-area, .naming-prompt');
   const history = [];
   let enabled = false;
   let startedAt = performance.now();
