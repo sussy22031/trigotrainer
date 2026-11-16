@@ -22,6 +22,8 @@ The binomial coefficient race includes selectable randomized Cak × Cak coeffici
 
 The addition-pairs drill, linked from the binomial coefficient race, asks for every ordered pair from two randomized arrays whose values sum to the target. Values are unique within each array and range from -10 to 10; Array A and B have separate configurable length ranges.
 
+The matrix multiplication hub organizes 21 methods into five folders. Each method page offers three real-world application contexts with distinct visual themes and randomized, exact-answer questions. Optional sound effects are off by default and stored in `Resources/SFX`.
+
 The trig-composition drill generates `shiftsct(shiftsct⁻¹(Cak))` expressions for all six trigonometric functions. Its settings control whether square-root, unit, or random positive-integer Cak powers can appear, with a configurable integer range for random powers.
 
 The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.

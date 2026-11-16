@@ -32,6 +32,7 @@ const subjectByPage = {
   'addition-pairs.html': 'mathematics',
   'non-x-calculus.html': 'mathematics',
   'hydrocarbon-isomerism.html': 'chemistry',
+  'matrix-multiplication.html': 'mathematics',
 };
 modeCards.forEach((card) => {
   card.dataset.subject = subjectByPage[card.getAttribute('href')] ?? '';
