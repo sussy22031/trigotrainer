@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Definite Integration | Mathematics Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/definite-integration.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark integral-mark">∫</span><span>mathematics practice</span></a><span class="session">practice / definite integrals</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow integral-eyebrow">Calculus / randomized conversion drill</p><h1>Make the bounds work.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="dummy-lesson" aria-labelledby="dummy-title">
+        <div class="lesson-heading"><p class="eyebrow integral-eyebrow">First idea</p><h2 id="dummy-title">What is a dummy variable?</h2></div>
+        <div class="dummy-copy">
+          <p>In a definite integral, the variable after the integrand tells you what is being accumulated. It is a temporary label, like a counter in a loop. Once the integral is evaluated, that label disappears: the integral is a number.</p>
+          <div class="dummy-example"><span>∫₀¹ (x + 1)² dx</span><b>=</b><span>∫₀¹ (t + 1)² dt</span></div>
+          <p>Both equal <strong>7/3</strong>. The <em>x</em> and <em>t</em> are dummy variables, so you can rename one without changing the value. The limits stay 0 and 1. By contrast, in <em>x · ∫₀¹ t² dt</em>, the outside <em>x</em> is not dummy: it remains in the result, which is <em>x/3</em>.</p>
+          <p class="bound-warning"><strong>Important:</strong> renaming a dummy variable keeps the limits. Changing variables by substitution usually changes the limits too; the drills below show why.</p>
+        </div>
+      </section>
+      <div class="integral-layout">
+        <section class="trainer integral-trainer" aria-label="Definite integration randomized practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> advanced drill / types 14–24</span><span id="round-label">round 01</span></div>
+          <div class="integral-content">
+            <div class="question-meta"><span id="question-family" class="question-family"></span><span id="question-type" class="question-type"></span></div>
+            <p class="prompt-label" id="question-instruction">Use a definite-integral conversion</p>
+            <div class="integral-question" id="integral-question" aria-live="polite"></div>
+            <label class="answer-label" id="answer-label" for="numeric-answer">Your answer</label>
+            <input id="numeric-answer" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="Enter a number">
+            <select id="choice-answer" hidden aria-label="Choose an equivalent integral"></select>
+            <div class="integral-feedback" id="integral-feedback" aria-live="polite"></div>
+            <div class="integral-actions">
+              <button id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+              <button id="check-answer" class="check-integral" type="button">Check answer <kbd>Enter</kbd></button>
+              <button id="next-question" type="button" disabled>Next question →</button>
+            </div>
+          </div>
+          <div class="integral-stats">
+            <div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div>
+            <div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div>
+            <div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div>
+          </div>
+        </section>
+        <aside class="rule-rail" aria-label="Definite integration reminders">
+          <p class="eyebrow integral-eyebrow">Quick reminders</p>
+          <ol>
+            <li><strong>Rename</strong><span>A dummy variable can change names; its bounds do not.</span></li>
+            <li><strong>Reverse</strong><span>Swapping bounds changes the sign.</span></li>
+            <li><strong>Substitute</strong><span>Transform the integrand, differential, and both limits.</span></li>
+            <li><strong>Reflect</strong><span>Even functions double on symmetric bounds; odd functions cancel.</span></li>
+          </ol>
+        </aside>
+      </div>
+    </main>
+    <footer><span>definite integration / advanced practice</span><span>11 question types · fresh constants each round</span></footer>
+  </div>
+  <script src="../js/definite-integration.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Titration Calculations | Chemistry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/chemistry.css">
+  <link rel="stylesheet" href="../css/titration.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark chemistry-mark">C</span><span>chemistry practice</span></a><span class="session">practice / titration</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow chemistry-eyebrow">Quantitative analysis / acid–base</p><h1>Find the unknown.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer chemistry-trainer" aria-label="Titration calculation practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <fieldset class="titration-type-options">
+          <legend>Calculate for</legend>
+          <div class="titration-type-list">
+            <label><input type="checkbox" value="analyteConcentration" checked> Analyte concentration</label>
+            <label><input type="checkbox" value="titrantConcentration" checked> Titrant concentration</label>
+            <label><input type="checkbox" value="analyteVolume" checked> Analyte volume</label>
+            <label><input type="checkbox" value="titrantVolume" checked> Titrant volume</label>
+            <label><input type="checkbox" value="analyteMoles" checked> Amount of analyte</label>
+            <label><input type="checkbox" value="titrantMoles" checked> Amount of titrant</label>
+            <label><input type="checkbox" value="analyteMass" checked> Analyte mass</label>
+          </div>
+        </fieldset>
+        <div class="prompt-area titration-prompt">
+          <div class="titration-compounds"><div><span class="compound-role">Analyte</span><strong id="analyte-compound"></strong></div><span class="reaction-mark" aria-hidden="true">↔</span><div><span class="compound-role">Titrant</span><strong id="titrant-compound"></strong></div></div>
+          <section class="question-format" id="question-format" aria-live="polite">
+            <div class="format-heading"><span id="format-index" class="format-index"></span><h2 id="format-title"></h2></div>
+            <p id="format-description"></p>
+            <dl id="given-values" class="given-values"></dl>
+          </section>
+          <div class="stoichiometric-note" id="stoichiometric-note"></div>
+          <form id="titration-form" class="titration-form">
+            <label for="titration-answer" id="answer-prompt">Calculate the unknown.</label>
+            <div class="titration-answer-row"><input id="titration-answer" type="number" step="any" inputmode="decimal" required><span id="answer-unit"></span><button class="alkane-submit" type="submit">Check answer</button></div>
+          </form>
+          <p class="question-note" id="question-note">Use the stoichiometric mole ratio at the equivalence point.</p>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <button id="next-question" class="next-titration" type="button">Next question</button>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+      <section class="titration-reference" aria-labelledby="titration-reference-title">
+        <div class="reference-heading"><p class="eyebrow chemistry-eyebrow">Memory sheet</p><h2 id="titration-reference-title">Work from the equivalence point.</h2></div>
+        <div class="titration-rule"><span class="method-index">RULE 01</span><div><h3>Match reacting equivalents</h3><p>At equivalence, acid equivalents equal base equivalents: <em>n</em><sub>acid</sub> × acid equivalents per mole = <em>n</em><sub>base</sub> × base equivalents per mole. For these monoprotic/diprotic pairs, this is <em>n</em><sub>acid</sub> × <em>z</em><sub>acid</sub> = <em>n</em><sub>base</sub> × <em>z</em><sub>base</sub>.</p></div></div>
+        <div class="titration-rule"><span class="method-index">RULE 02</span><div><h3>Convert solution data to moles</h3><p>Use <em>n</em> = <em>M</em> × <em>V</em>, with volume in litres. To convert millilitres to litres, divide by 1,000. Keep the reaction ratio attached to the correct substance.</p></div></div>
+        <div class="titration-rule"><span class="method-index">RULE 03</span><div><h3>Rearrange for the requested quantity</h3><p>Concentration: <em>M</em> = <em>n</em>/<em>V</em>. Volume: <em>V</em> = <em>n</em>/<em>M</em>. Amount: <em>n</em> = <em>M</em> × <em>V</em>. Mass: <em>m</em> = <em>n</em> × molar mass.</p></div></div>
+        <div class="titration-reference-table-wrap"><table class="titration-reference-table"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Unit used here</th><th scope="col">Useful relation</th></tr></thead><tbody>
+          <tr><th scope="row">Concentration</th><td><em>M</em></td><td>mol/L (M)</td><td><em>M</em> = <em>n</em>/<em>V</em></td></tr>
+          <tr><th scope="row">Amount</th><td><em>n</em></td><td>mol</td><td><em>n</em> = <em>M</em> × <em>V</em></td></tr>
+          <tr><th scope="row">Volume</th><td><em>V</em></td><td>L or mL</td><td>Convert mL to L before using molarity</td></tr>
+          <tr><th scope="row">Mass</th><td><em>m</em></td><td>g</td><td><em>m</em> = <em>n</em> × molar mass</td></tr>
+        </tbody></table></div>
+      </section>
+      <p class="titration-credit">Question structures and values are generated for this drill. Titration concepts follow OpenStax, <cite>Chemistry 2e</cite>, §4.5, “Quantitative Chemical Analysis,” Example 4.14. <a href="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis" target="_blank" rel="noreferrer">Read the source</a>.</p>
+    </main>
+    <footer><span>acid–base titration / stoichiometry</span><span>answer with the requested unit</span></footer>
+  </div>
+  <script type="module" src="../js/titration.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

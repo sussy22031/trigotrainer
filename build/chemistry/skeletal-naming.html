@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skeletal Naming | Chemistry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/chemistry.css">
+  <link rel="stylesheet" href="../css/skeletal-naming.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark naming-mark">C</span><span>chemistry practice</span></a><span class="session">practice / 06</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow naming-eyebrow">IUPAC nomenclature / systematic names</p><h1>Name the compound.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer naming-trainer" aria-label="IUPAC nomenclature practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <div class="naming-controls">
+          <fieldset class="practice-set-options">
+            <legend>Practice set</legend>
+            <div class="practice-set-list" id="practice-set-list"></div>
+          </fieldset>
+        </div>
+        <div class="naming-prompt">
+          <div class="naming-question-heading">
+            <div><p class="prompt-label">Name or identify the displayed structure</p><p class="question-note" id="question-note">Identify the parent framework, characteristic groups, and numbering.</p><p class="diagram-view-hint" id="diagram-view-hint" aria-live="polite">Skeletal question · press Tab to draw the structural formula</p></div>
+            <div class="naming-question-tools"><button class="question-name is-censored" id="question-category" type="button" aria-label="Reveal compound type" aria-pressed="false" title="Click to reveal compound type"></button><button class="diagram-zoom" id="diagram-zoom-out" type="button" aria-label="Zoom out" aria-keyshortcuts="-" title="Zoom out (−)">−</button><button class="diagram-zoom" id="diagram-zoom-in" type="button" aria-label="Zoom in" aria-keyshortcuts="+" title="Zoom in (+)">+</button><button class="diagram-theme-toggle" id="diagram-theme-toggle" type="button" aria-pressed="true">Light diagram</button></div>
+          </div>
+          <div class="naming-skeletal-frame diagram-dark" id="skeletal-view"><svg id="skeletal-diagram" viewBox="0 0 1000 540" tabindex="0" role="img" aria-label="Skeletal formula"></svg></div>
+          <form class="naming-answer" id="answer-form">
+            <label class="visually-hidden" for="answer-entry">Answer</label>
+            <input id="answer-entry" type="text" maxlength="80" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. 3-methylbut-1-ene" required>
+            <button class="naming-submit" type="submit">Check answer</button>
+          </form>
+          <form class="atom-count-answer" id="atom-count-form" hidden>
+            <p class="prompt-label">How many atoms of each element are in this structure?</p>
+            <div class="atom-count-fields" id="atom-count-fields"></div>
+            <button class="naming-submit" type="submit">Check counts</button>
+          </form>
+          <section class="naming-drawer" id="drawing-view" hidden aria-label="Structural formula drawing workspace">
+            <div class="naming-drawer-toolbar">
+              <span class="drawer-label">Draw the structural formula</span>
+              <div class="naming-drawer-actions">
+                <button id="drawer-place-atom" type="button" aria-label="Add element to drawing">+ Element</button>
+                <button id="drawer-clear" type="button">Clear canvas</button>
+                <button id="drawer-theme-toggle" type="button" aria-pressed="true">Light drawing</button>
+              </div>
+            </div>
+            <div class="naming-drawer-wrap" id="drawer-wrap">
+              <canvas id="naming-structure-canvas" width="1000" height="540" tabindex="0" aria-label="Structural formula drawing canvas. Right-click to add or edit an atom. Select atoms to create bonds, use arrow keys to navigate, and middle-click to pan."></canvas>
+              <div class="naming-arrow-listen" id="drawer-arrow-listen" aria-hidden="true" hidden><span>Direction</span></div>
+              <form class="drawer-atom-prompt" id="drawer-atom-prompt" hidden>
+                <label for="drawer-prompt-element">Atom or group (e.g. CH3)</label>
+                <div><input id="drawer-prompt-element" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="C or CH3" required><button type="submit">Place</button></div>
+                <button id="drawer-prompt-cancel" class="drawer-prompt-cancel" type="button">Cancel</button>
+              </form>
+            </div>
+            <div class="naming-drawer-status"><p id="drawer-status" aria-live="polite">Right-click to place or edit an atom. Select an atom; arrows navigate or extend (Shift+arrow forces a new atom), Backspace deletes, . adds a return bond, and , removes one. Shift-click removes a bond; middle-click pans.</p><span id="drawer-counts">0 atoms / 0 bonds</span></div>
+            <button class="naming-submit drawer-check" id="drawer-check" type="button">Check drawing</button>
+          </section>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="naming-bottom"><div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div><button id="skip-question" class="naming-skip" type="button">Skip question <kbd>Q</kbd></button></div>
+        </div>
+      </section>
+
+      <section class="naming-reference" aria-labelledby="naming-reference-title">
+        <div class="reference-heading"><p class="eyebrow naming-eyebrow">Memory sheet</p><h2 id="naming-reference-title">Build the name in order.</h2></div>
+        <p><a class="back-button" href="polymer-naming.html">Practise monomer and polymer names →</a></p>
+        <p class="reference-note">Practice sets follow the eight taxonomy branches above and divide each into selectable terminal types. Text and formula prompts are used where a skeletal drawing is not an appropriate representation.</p>
+        <div class="recall-method"><span class="method-index">RULE 01</span><div><h3>Choose the parent</h3><p>Use the longest <span class="glossary-term" tabindex="0" title="The main carbon chain used as the base of the compound name." aria-label="Parent chain: the main carbon chain used as the base of the compound name." data-tip="The main carbon chain used as the base of the compound name.">parent chain</span> that contains the principal <span class="glossary-term" tabindex="0" title="The key atom or group that determines the name ending, such as -ol or -oic acid." aria-label="Functional group: the key atom or group that determines the name ending, such as ol or oic acid." data-tip="The key atom or group that determines the name ending, such as -ol or -oic acid.">functional group</span> and as many <span class="glossary-term" tabindex="0" title="Connections between atoms; double and triple bonds count as multiple bonds." aria-label="Multiple bond: a double or triple connection between atoms." data-tip="A double or triple connection between atoms.">multiple bonds</span> as possible. For a ring used as the parent, add <em>cyclo-</em>; benzene is a retained parent name.</p></div></div>
+        <div class="recall-method"><span class="method-index">RULE 02</span><div><h3>Number for the lowest locants</h3><p>A <span class="glossary-term" tabindex="0" title="A number showing where a branch, bond, or group is attached." aria-label="Locant: a number showing where a branch, bond, or group is attached." data-tip="A number showing where a branch, bond, or group is attached.">locant</span> is the position number in a name. First give the principal <span class="glossary-term" tabindex="0" title="The ending of a compound name, such as -ol for an alcohol." aria-label="Suffix: the ending of a compound name, such as ol for an alcohol." data-tip="The ending of a compound name, such as -ol for an alcohol.">suffix</span> the lowest number, then give multiple bonds and <span class="glossary-term" tabindex="0" title="A side group attached to the main carbon chain, such as methyl or ethyl." aria-label="Substituent: a side group attached to the main carbon chain, such as methyl or ethyl." data-tip="A side group attached to the main carbon chain, such as methyl or ethyl.">substituents</span> the lowest possible locant sets. Compare sets from lowest number upward; the first smaller number wins, so compare 3,4 with 3,5 and choose 3,4. If both directions give the same set, the alphabetical tie-break assigns the lower locant to the substituent whose name comes first: for ethyl and methyl at positions 3 and 5, choose <em>3-ethyl-5-methyl</em>, not <em>5-ethyl-3-methyl</em>. Show the position of a double bond or group when it can occur in more than one place.</p></div></div>
+        <div class="recall-method"><span class="method-index">RULE 03</span><div><h3>Build parent + ending</h3><p>Replace the parent ending as needed: <em>-ane</em> for single bonds, <em>-ene</em> for a double bond, <em>-yne</em> for a triple bond, <em>-ol</em> for an alcohol, <em>-al</em> for an aldehyde, <em>-one</em> for a ketone, <em>-oic acid</em> for a carboxylic acid, and <em>-amine</em> for an amine.</p></div></div>
+        <div class="recall-method"><span class="method-index">RULE 04</span><div><h3>Identify every substituent</h3><p>Name branches such as <em>methyl</em> and <em>ethyl</em>, and halogens such as <em>chloro-</em> and <em>bromo-</em>. Use <em>di-</em>, <em>tri-</em>, and all locants when the same substituent appears more than once.</p></div></div>
+        <div class="recall-method"><span class="method-index">RULE 05</span><div><h3>Choose numbering, then sort the name chunks</h3><p>After numbering is decided, write different substituent chunks alphabetically (ignoring <span class="glossary-term" tabindex="0" title="Counting prefixes like di- and tri- that tell how many identical groups there are." aria-label="Multiplicative prefix: a counting prefix like di or tri that tells how many identical groups there are." data-tip="Counting prefixes like di- and tri- tell how many identical groups there are.">multiplicative prefixes</span> such as <em>di-</em> and <em>tri-</em>). For example, a heptane with ethyl on C4 and methyl on C3 is <em>4-ethyl-3-methylheptane</em>; if ethyl is on C3 and methyl on C4, it is <em>3-ethyl-4-methylheptane</em>. Ethyl is written first in both names; the locants tell which carbon each chunk belongs to.</p></div></div>
+        <div class="recall-method">
+          <span class="method-index">RULE 06</span>
+          <div>
+            <h3>Use parentheses for complex branches</h3>
+            <p>When a branch itself has substituents or internal numbering, enclose it in parentheses and number the branch starting with <em>C1</em> at the point of attachment: for example, <em>4-(1-chloroethyl)octane</em> and <em>5-(2-bromoethyl)nonane</em>. When two or more identical parenthesized groups appear, use <em>bis-</em>, <em>tris-</em>, or <em>tetrakis-</em> instead of <em>di-</em> or <em>tri-</em>, as in <em>4,5-bis(bromomethyl)octane</em>. Built-in prefixes inside complex groups count toward alphabetical order, so <em>methyl</em> comes before <em>(trifluoromethyl)</em>.</p>
+          </div>
+        </div>
+
+        <details class="reference-details" open>
+          <summary>Parent roots and common substituents</summary>
+          <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Carbons</th><th scope="col">Parent root</th><th scope="col">Example substituent</th></tr></thead><tbody>
+            <tr><th scope="row">1</th><td>meth-</td><td>methyl</td></tr><tr><th scope="row">2</th><td>eth-</td><td>ethyl</td></tr><tr><th scope="row">3</th><td>prop-</td><td>propyl</td></tr><tr><th scope="row">4</th><td>but-</td><td>butyl</td></tr><tr><th scope="row">5</th><td>pent-</td><td>pentyl</td></tr><tr><th scope="row">6</th><td>hex-</td><td>hexyl</td></tr><tr><th scope="row">7</th><td>hept-</td><td>heptyl</td></tr><tr><th scope="row">8</th><td>oct-</td><td>octyl</td></tr><tr><th scope="row">9</th><td>non-</td><td>nonyl</td></tr><tr><th scope="row">10</th><td>dec-</td><td>decyl</td></tr><tr><th scope="row">11</th><td>undec-</td><td>undecyl</td></tr><tr><th scope="row">12</th><td>dodec-</td><td>dodecyl</td></tr>
+          </tbody></table></div>
+          <p class="reference-note">The branched-alkane drill includes side chains up to 12 carbons (dodecyl). When that side chain makes the longest continuous chain, it becomes part of the parent; for example, the 12-carbon branch question is named <em>11-methyltricosane</em>, not dodecyl-substituted dodecane.</p>
+          <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Halogen atom</th><th scope="col">Prefix</th><th scope="col">Example</th></tr></thead><tbody>
+            <tr><th scope="row">F</th><td>fluoro-</td><td>2-fluorobutane</td></tr><tr><th scope="row">Cl</th><td>chloro-</td><td>1-chloropropane</td></tr><tr><th scope="row">Br</th><td>bromo-</td><td>2-bromobutane</td></tr><tr><th scope="row">I</th><td>iodo-</td><td>1-iodoethane</td></tr>
+          </tbody></table></div>
+        </details>
+        <details class="reference-details">
+          <summary>Locants, multiple bonds, and repeated groups</summary>
+          <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Feature</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead><tbody>
+            <tr><th scope="row">Double bond</th><td>parent-locant-ene</td><td>but-2-ene</td></tr><tr><th scope="row">Triple bond</th><td>parent-locant-yne</td><td>pent-1-yne</td></tr><tr><th scope="row">Alcohol</th><td>parent-locant-ol</td><td>propan-2-ol</td></tr><tr><th scope="row">Two same branches</th><td>locant,locant-dimethyl</td><td>2,2-dimethylpropane</td></tr><tr><th scope="row">Different branches</th><td>alphabetical prefixes</td><td>4-ethyl-3-methylheptane or 3-ethyl-4-methylheptane</td></tr><tr><th scope="row">Different halogens</th><td>alphabetical prefixes + locants</td><td>1-bromo-2-chloroethane</td></tr><tr><th scope="row">Ring parent</th><td>cyclo + parent</td><td>methylcyclohexane</td></tr>
+          </tbody></table></div>
+          <p class="reference-note">Commas separate numbers; hyphens separate numbers from words. Keep the locant attached to the feature it describes. Before a single <em>-ene</em> or <em>-yne</em> ending, use the stem without a final <em>a</em>: <em>hex-1-ene</em> and <em>hex-1-yne</em>, not <em>hexa-1-ene</em> or <em>hexa-1-yne</em>. For multiple double bonds, the linking <em>a</em> remains before <em>diene</em>, as in <em>hexa-1,3-diene</em>.</p>
+        </details>
+        <details class="reference-details">
+          <summary>Functional-group endings</summary>
+          <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Compound family</th><th scope="col">Ending</th><th scope="col">Example</th></tr></thead><tbody>
+            <tr><th scope="row">Alkane</th><td>-ane</td><td>hexane</td></tr><tr><th scope="row">Alkene</th><td>-ene</td><td>but-1-ene</td></tr><tr><th scope="row">Alkyne</th><td>-yne</td><td>but-2-yne</td></tr><tr><th scope="row">Alkadiene</th><td>-diene with locants</td><td>hexa-1,3-diene</td></tr><tr><th scope="row">Alcohol</th><td>-ol</td><td>propan-1-ol</td></tr><tr><th scope="row">Aldehyde</th><td>-al</td><td>propanal</td></tr><tr><th scope="row">Ketone</th><td>-one</td><td>butan-2-one</td></tr><tr><th scope="row">Carboxylic acid</th><td>-oic acid</td><td>ethanoic acid</td></tr><tr><th scope="row">Amine</th><td>-amine</td><td>propan-1-amine</td></tr><tr><th scope="row">Amide</th><td>-amide</td><td>ethanamide</td></tr><tr><th scope="row">Nitrile</th><td>-nitrile</td><td>propanenitrile</td></tr><tr><th scope="row">Ester</th><td>alkyl alkanoate</td><td>methyl ethanoate</td></tr><tr><th scope="row">Ether</th><td>alkoxyalkane</td><td>methoxyethane</td></tr><tr><th scope="row">Thiol</th><td>-thiol</td><td>ethanethiol</td></tr><tr><th scope="row">Phenol</th><td>retained parent</td><td>4-methylphenol</td></tr><tr><th scope="row">Imine</th><td>-imine</td><td>ethanimine</td></tr><tr><th scope="row">Sulfonic acid</th><td>-sulfonic acid</td><td>methanesulfonic acid</td></tr><tr><th scope="row">Haloalkane / haloarene</th><td>fluoro-, chloro-, bromo-, iodo-</td><td>1-bromo-2-chloroethane</td></tr><tr><th scope="row">Acyl halide</th><td>alkanoyl halide</td><td>ethanoyl chloride</td></tr><tr><th scope="row">Acid anhydride</th><td>acid-derived anhydride</td><td>ethanoic anhydride</td></tr><tr><th scope="row">Nitro compound</th><td>nitro- prefix</td><td>nitrobenzene</td></tr>
+          </tbody></table></div>
+          <p class="reference-note">When a molecule has more than one functional group, the principal group is named as the suffix; other groups are named as prefixes when required. The drill questions each use one principal family.</p>
+        </details>
+        <details class="reference-details">
+          <summary>All compound types available in this naming drill</summary>
+          <p class="reference-note">This index covers every type in the selectable practice sets. Use the family-specific cue as a reminder, then apply the parent, locant, and alphabetical-order rules above.</p>
+          <div class="naming-table-wrap"><table class="naming-table"><thead><tr><th scope="col">Practice type</th><th scope="col">Naming cue</th></tr></thead><tbody id="naming-type-reference"></tbody></table></div>
+        </details>
+      </section>
+    </main>
+    <footer><span>structures / formulae / IUPAC names</span><span>I focuses answer / Tab switches structure modes / Q skips question</span></footer>
+  </div>
+  <script type="module" src="../js/skeletal-naming.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

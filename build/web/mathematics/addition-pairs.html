@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Addition Pairs | Mathematics Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/math-drills.css">
+  <link rel="stylesheet" href="../css/binomial-race.css">
+  <link rel="stylesheet" href="../css/addition-pairs.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">∑</span><span>mathematics practice</span></a><span class="session">algebra / addition pairs</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Algebra / integer pairs</p><h1>Find every pair.</h1></div><a class="back-button" href="binomial-race.html">← Binomial race</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a href="binomial-race.html">Coefficient race</a>
+        <a aria-current="page" href="addition-pairs.html">Addition pairs</a>
+        <a href="ncr-memorisation.html">nCr memorisation</a>
+        <a href="non-x-calculus.html">d/dg(x) calculus</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Addition pairs practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> integer pair drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <div class="ncr-settings race-range-settings pair-range-settings" aria-label="Array length ranges">
+              <fieldset class="race-range">
+                <legend>Array A length</legend>
+                <label class="ncr-number-setting" for="array-a-minimum">Minimum
+                  <input id="array-a-minimum" type="number" min="1" max="21" step="1" value="2" required>
+                </label>
+                <label class="ncr-number-setting" for="array-a-maximum">Maximum
+                  <input id="array-a-maximum" type="number" min="1" max="21" step="1" value="5" required>
+                </label>
+              </fieldset>
+              <fieldset class="race-range">
+                <legend>Array B length</legend>
+                <label class="ncr-number-setting" for="array-b-minimum">Minimum
+                  <input id="array-b-minimum" type="number" min="1" max="21" step="1" value="2" required>
+                </label>
+                <label class="ncr-number-setting" for="array-b-maximum">Maximum
+                  <input id="array-b-maximum" type="number" min="1" max="21" step="1" value="5" required>
+                </label>
+              </fieldset>
+            </div>
+            <p class="prompt-label" id="question-instruction">Arrays contain distinct integers from -10 to 10. Enter every ordered pair (one value from A, then one from B) that adds to N; use semicolons between pairs.</p>
+            <div class="math-question coefficient-question" id="addition-question" aria-live="polite"></div>
+            <form id="answer-form" class="math-answer-form">
+              <label class="visually-hidden" for="answer-entry">All ordered pairs that sum to N</label>
+              <input id="answer-entry" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. 4,-2; 2,0" required>
+              <button class="answer-submit" type="submit">Check <kbd>Enter</kbd></button>
+              <button class="small-button" id="skip-question" type="button">Next <kbd>Q</kbd></button>
+            </form>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <div class="math-feedback ncr-settings-feedback" id="settings-feedback" aria-live="polite"></div>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+    </main>
+    <footer><span>all ordered pairs / integer sums</span><span>separate array-length ranges / optional speedrun</span></footer>
+  </div>
+  <script type="module" src="../js/addition-pairs.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

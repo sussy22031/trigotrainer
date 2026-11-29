@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nCr Memorisation | Mathematics Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/math-drills.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">C</span><span>mathematics practice</span></a><span class="session">algebra / combinations</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Algebra / combinations</p><h1>Memorise your nCr values.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a aria-current="page" href="ncr-memorisation.html">nCr memorisation</a>
+        <a href="fraction-arithmetic.html">Fraction arithmetic</a>
+        <a href="trig-substitution.html">Trig substitution</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Binomial coefficient memorisation practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> exact-value drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <div class="ncr-settings">
+              <label class="mode-picker" for="n-mode">Choose n
+                <select id="n-mode">
+                  <option value="fixed">Use a fixed n</option>
+                  <option value="random">Randomise n in a range</option>
+                </select>
+              </label>
+              <label class="ncr-number-setting" id="fixed-n-setting" for="fixed-n">Fixed n
+                <input id="fixed-n" type="number" min="0" max="100" value="10" step="1">
+              </label>
+              <div class="ncr-range-settings" id="n-range-settings" hidden>
+                <label class="ncr-number-setting" for="minimum-n">Minimum n
+                  <input id="minimum-n" type="number" min="0" max="100" value="5" step="1">
+                </label>
+                <label class="ncr-number-setting" for="maximum-n">Maximum n
+                  <input id="maximum-n" type="number" min="0" max="100" value="12" step="1">
+                </label>
+              </div>
+            </div>
+            <p class="prompt-label" id="question-instruction">Enter the exact value of this binomial coefficient.</p>
+            <div class="math-question" id="ncr-question" aria-live="polite"></div>
+            <form id="answer-form" class="math-answer-form">
+              <label class="visually-hidden" for="answer-entry">Value of the binomial coefficient</label>
+              <input id="answer-entry" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Enter an integer" required>
+              <button class="answer-submit" type="submit">Check <kbd>Enter</kbd></button>
+              <button class="small-button" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+            </form>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <div class="math-feedback ncr-settings-feedback" id="settings-feedback" aria-live="polite"></div>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+      <section class="pascal-cheat-sheet" aria-labelledby="pascal-heading">
+        <p class="eyebrow">Quick reference</p>
+        <h2 id="pascal-heading">Pascal's triangle</h2>
+        <p class="pascal-intro">Each entry is nCr. Read across row <em>n</em> to find the coefficients for that value of <em>n</em>.</p>
+        <div class="pascal-table-wrap">
+          <table class="pascal-table">
+            <caption class="visually-hidden">Pascal's triangle from n equals 0 to n equals 10</caption>
+            <tbody>
+              <tr><th scope="row">n = 0</th><td>1</td></tr>
+              <tr><th scope="row">n = 1</th><td>1</td><td>1</td></tr>
+              <tr><th scope="row">n = 2</th><td>1</td><td>2</td><td>1</td></tr>
+              <tr><th scope="row">n = 3</th><td>1</td><td>3</td><td>3</td><td>1</td></tr>
+              <tr><th scope="row">n = 4</th><td>1</td><td>4</td><td>6</td><td>4</td><td>1</td></tr>
+              <tr><th scope="row">n = 5</th><td>1</td><td>5</td><td>10</td><td>10</td><td>5</td><td>1</td></tr>
+              <tr><th scope="row">n = 6</th><td>1</td><td>6</td><td>15</td><td>20</td><td>15</td><td>6</td><td>1</td></tr>
+              <tr><th scope="row">n = 7</th><td>1</td><td>7</td><td>21</td><td>35</td><td>35</td><td>21</td><td>7</td><td>1</td></tr>
+              <tr><th scope="row">n = 8</th><td>1</td><td>8</td><td>28</td><td>56</td><td>70</td><td>56</td><td>28</td><td>8</td><td>1</td></tr>
+              <tr><th scope="row">n = 9</th><td>1</td><td>9</td><td>36</td><td>84</td><td>126</td><td>126</td><td>84</td><td>36</td><td>9</td><td>1</td></tr>
+              <tr><th scope="row">n = 10</th><td>1</td><td>10</td><td>45</td><td>120</td><td>210</td><td>252</td><td>210</td><td>120</td><td>45</td><td>10</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer><span>nCr / exact integer answers</span><span>set n yourself or practise a random range</span></footer>
+  </div>
+  <script src="../js/ncr-memorisation.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

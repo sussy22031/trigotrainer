@@ -1,0 +1,13 @@
+.asymptote-prompt{padding:44px 36px}
+.rational-function{display:flex;align-items:center;justify-content:center;min-height:96px;margin:12px auto 14px;color:var(--ink);font:500 clamp(24px,4vw,39px) 'DM Mono',monospace}
+.rational-function .fraction{display:inline-grid;justify-items:stretch;text-align:center}
+.rational-function .numerator{padding:0 14px 9px;border-bottom:2px solid var(--aqua)}
+.rational-function .denominator{padding:9px 14px 0}
+.question-note code{color:var(--aqua);font-family:'DM Mono',monospace}
+.asymptote-answer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;max-width:760px;margin:24px auto 0}
+.asymptote-answer input{min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:14px 'DM Mono',monospace}
+.asymptote-answer input:focus{border-color:var(--aqua);outline:none}
+.asymptote-answer .answer-submit{padding:9px 13px;border:1px solid var(--lime);border-radius:2px;background:rgba(215,241,113,.08);color:var(--lime);font:12px 'DM Mono',monospace;cursor:pointer}
+.asymptote-answer .answer-submit:hover,.asymptote-answer .answer-submit:focus-visible{background:rgba(215,241,113,.18);outline:none}
+.asymptote-answer .small-button{min-height:44px;padding:9px 13px}
+@media(max-width:650px){.asymptote-prompt{padding:30px 18px}.asymptote-answer{grid-template-columns:1fr 1fr}.asymptote-answer input{grid-column:1/-1}}

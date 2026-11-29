@@ -1,0 +1,62 @@
+.language-mode .mode-number,.language-eyebrow{color:var(--coral)}
+.language-mode:hover,.language-mode:focus-visible{border-color:var(--coral)}
+.language-mark{border-color:var(--coral);color:var(--coral);transform:none}
+.language-mark{font-family:'Space Grotesk',sans-serif}
+.writing-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:start;gap:28px}
+.writing-trainer{border-top:2px solid var(--coral)}
+.writing-mode-switch{display:flex;gap:4px;padding:14px 22px 0;background:var(--paper)}
+.writing-mode-switch button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:12px 'DM Mono',monospace;cursor:pointer}
+.writing-mode-switch button[aria-pressed="true"]{border-color:var(--coral);background:rgba(255,128,109,.1);color:var(--ink)}
+.writing-mode-switch button:focus-visible{outline:2px solid rgba(255,128,109,.3);outline-offset:2px}
+.writing-type-options{margin:0;padding:14px 22px 16px;border:0;border-bottom:1px solid var(--line);background:var(--paper)}
+.writing-type-options legend{margin-bottom:10px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.writing-type-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px 14px}
+.writing-type-list label{display:flex;align-items:center;gap:7px;color:var(--ink);font:12px 'Space Grotesk',sans-serif;cursor:pointer}
+.writing-type-list input{width:15px;height:15px;flex:none;margin:0;accent-color:var(--coral)}
+.writing-type-list input:focus-visible{outline:2px solid rgba(255,128,109,.45);outline-offset:2px}
+.writing-workspace{padding:22px}
+.writing-question{padding:18px;border:1px solid var(--line);background:var(--paper-light)}
+.writing-question:focus-visible{outline:2px solid rgba(255,128,109,.35);outline-offset:2px}
+.writing-question-top{display:flex;justify-content:space-between;gap:12px;color:var(--coral);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.question-count{color:var(--muted)}
+.writing-excerpt{margin:17px 0 8px;color:var(--ink);font:500 18px/1.65 'Space Grotesk',sans-serif;white-space:pre-line}
+.writing-excerpt[lang="zh-Hant"]{font-size:20px;line-height:1.9}
+.excerpt-credit{margin:0;color:var(--muted);font:10px/1.5 'DM Mono',monospace}
+.vocabulary-focus{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:15px;padding:11px 13px;border-left:2px solid var(--aqua);background:rgba(120,214,202,.07)}
+.vocabulary-focus[hidden]{display:none}
+.vocabulary-focus span:first-child{color:var(--aqua);font:600 16px 'DM Mono',monospace}
+.vocabulary-focus span:last-child{color:var(--muted);font-size:12px}
+.writing-prompt{margin:17px 0 0;color:var(--ink);font-size:14px;line-height:1.6}
+.craft-note{margin-top:15px;border-top:1px solid var(--line)}
+.craft-note summary{padding:12px 0 2px;color:var(--aqua);font:11px 'DM Mono',monospace;cursor:pointer}
+.craft-note p{margin:9px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.writing-answer-form{margin-top:18px}
+.writing-answer-form>label,.draft-review legend{display:block;margin-bottom:8px;color:var(--ink);font:500 13px 'Space Grotesk',sans-serif}
+.writing-answer-form textarea{display:block;width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:14px/1.6 'Space Grotesk',sans-serif}
+.writing-answer-form textarea:focus-visible{border-color:var(--coral);outline:2px solid rgba(255,128,109,.2)}
+.draft-review{margin:16px 0 0;padding:0;border:0}
+.draft-review legend{margin-bottom:9px}
+#draft-review-list{display:grid;gap:8px}
+#draft-review-list label{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:12px;line-height:1.45;cursor:pointer}
+#draft-review-list input{flex:none;margin:2px 0 0;accent-color:var(--aqua)}
+.writing-actions{display:flex;gap:10px;margin-top:16px}
+.writing-actions button{min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);font:500 12px 'Space Grotesk',sans-serif;cursor:pointer}
+.writing-actions .write-submit{border-color:var(--coral)}
+.writing-actions button:hover,.writing-actions button:focus-visible{border-color:var(--aqua);outline:none}
+.writing-actions .write-submit:hover{background:rgba(255,128,109,.1)}
+.writing-actions .next-writing{margin-left:auto;color:var(--muted)}
+.writing-feedback{min-height:24px;margin:12px 0 0;color:var(--aqua);font-size:12px}
+.interaction-guide{padding:18px 0 0;border-top:2px solid var(--aqua)}
+.interaction-guide .eyebrow{margin-bottom:12px}
+.interaction-guide h2{margin:0 0 16px;font-size:22px;line-height:1.15}
+.interaction-guide ol{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:methods}
+.interaction-guide li{display:grid;gap:4px;padding:13px 0;border-top:1px solid var(--line);counter-increment:methods}
+.interaction-guide li strong{color:var(--ink);font-size:13px}
+.interaction-guide li strong::before{content:counter(methods,decimal-leading-zero) ' / ';color:var(--aqua);font:10px 'DM Mono',monospace}
+.interaction-guide li span{color:var(--muted);font-size:12px;line-height:1.5}
+.keyboard-hint{margin:18px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+kbd{padding:2px 5px;border:1px solid var(--line);border-radius:2px;color:var(--ink);font:10px 'DM Mono',monospace}
+.writing-credit{max-width:850px;margin:28px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.writing-credit cite{color:var(--ink)}
+@media(max-width:850px){.writing-layout{grid-template-columns:1fr}.interaction-guide{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.interaction-guide .eyebrow,.interaction-guide h2,.keyboard-hint{grid-column:1/-1}.interaction-guide ol{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}}
+@media(max-width:560px){.writing-workspace{padding:16px}.writing-mode-switch,.writing-type-options{padding-right:16px;padding-left:16px}.interaction-guide{display:block}.interaction-guide ol{display:grid;grid-template-columns:1fr}.writing-actions{flex-wrap:wrap}.writing-actions button{flex:1}.writing-actions .next-writing{margin-left:0}}

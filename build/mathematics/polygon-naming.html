@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polygon Naming | Geometry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/chemistry.css">
+  <link rel="stylesheet" href="../css/polygons.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark polygon-mark">◇</span><span>polygon practice</span></a><span class="session">practice / 05</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow polygon-eyebrow">Geometry / polygon names</p><h1>Name the polygon.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer polygon-trainer" aria-label="Polygon naming practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <form class="range-controls" id="range-form">
+          <label style="font-size: 6px; color: var(--muted);">Recommended range for starter is 1-100 sides, and then you should go recognise the prefixes yourself stupid.</label>
+          <br></br>
+          <label>From sides<input id="range-start" type="number" min="3" max="1000" value="3" required></label>
+          <span class="range-separator" aria-hidden="true">to</span>
+          <label>To sides<input id="range-end" type="number" min="3" max="1000" value="1000" required></label>
+          <button class="range-apply" type="submit">Apply range</button>
+          <span class="range-note" id="range-note" aria-live="polite">Choose any range from 3 to 1,000 sides.</span>
+        </form>
+        <div class="prompt-area polygon-prompt">
+          <p class="prompt-label">Type the polygon name for</p>
+          <p class="side-count-display"><strong id="side-count">5</strong><span>sides</span></p>
+          <div class="polygon-visual"><svg id="polygon" class="polygon-diagram" role="img" aria-label="Regular polygon"></svg></div>
+          <form class="typed-answer" id="answer-form">
+            <label class="visually-hidden" for="answer-entry">Polygon name</label>
+            <input id="answer-entry" type="text" maxlength="60" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type a name, e.g. pentagon" required>
+            <button class="answer-submit" type="submit">Check name</button>
+          </form>
+          <p class="question-note" id="question-note">Use the side count and the prefix list below.</p>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+
+      <section class="polygon-reference" aria-labelledby="prefix-title">
+        <div class="reference-heading"><p class="eyebrow polygon-eyebrow">Memory sheet</p><h2 id="prefix-title">Build the name from its parts.</h2></div>
+        <div class="recall-method">
+          <span class="method-index">RULE 01</span>
+          <div><h3>For 5-19, join the listed stem to -gon</h3><p>Examples: <em>penta</em> + <em>gon</em> = <em>pentagon</em>; <em>undeca</em> + <em>gon</em> = <em>undecagon</em>. Common names like <em>triangle</em>, <em>quadrilateral</em> and <em>nonagon</em> are exceptions.</p></div>
+        </div>
+        <div class="recall-method">
+          <span class="method-index">RULE 02</span>
+          <div><h3>For 21-99, join tens + kai + ones</h3><p>For example, 37 uses <em>triaconta</em> (30) + <em>kai</em> + <em>hepta</em> (7) + <em>gon</em>. Some references omit <em>kai</em>; this quiz uses the listed systematic form.</p></div>
+        </div>
+        <details class="prefix-reference">
+          <summary>All side-count prefixes and names: 1-100</summary>
+          <p class="reference-note">One- and two-sided forms are degenerate and are not ordinary plane polygons. Above 20, systematic Greek names have variants; the quiz accepts the listed variants.</p>
+          <div class="prefix-table-wrap"><table class="prefix-table"><thead><tr><th scope="col">Sides</th><th scope="col">Prefix construction</th><th scope="col">Name(s)</th></tr></thead><tbody id="prefix-list"></tbody></table></div>
+        </details>
+        <details class="prefix-reference">
+          <summary>Systematic side-count names: 101-1,000</summary>
+          <p class="reference-note">Join the hundreds prefix to the remaining tens and units, then add <em>-gon</em>. You may also place <em>kai</em> between the hundreds prefix and the remainder, as well as between tens and units. This quiz accepts both listed forms; 1,000 is the special name <em>chiliagon</em>.</p>
+          <div class="prefix-table-wrap"><table class="prefix-table"><thead><tr><th scope="col">Sides</th><th scope="col">Prefix construction</th><th scope="col">Name</th></tr></thead><tbody id="extended-prefix-list"></tbody></table></div>
+        </details>
+      </section>
+    </main>
+    <footer><span>polygon names / 3-1,000 sides</span><span>type the name, then press Enter</span></footer>
+  </div>
+  <script src="../js/polygon-naming.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

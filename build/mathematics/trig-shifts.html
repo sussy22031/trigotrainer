@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift &amp; Sign | Angle Switch</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/trig-shifts.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">∠</span><span>angle switch</span></a><span class="session">practice / 07</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Mode 07 / shift &amp; sign</p><h1>Reduce the shift.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <div class="shift-layout">
+        <section class="shift-trainer" aria-label="Trigonometric shift practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+          <div class="shift-content">
+            <p class="prompt-label">Rewrite as a signed function of x</p>
+            <div class="shift-question" id="shift-question" aria-live="polite"></div>
+            <div class="response-row"><span class="response-label">Your response</span><output class="shift-response" id="shift-response" aria-live="polite">+sin(x)</output></div>
+            <div class="shift-feedback" id="shift-feedback" aria-live="polite"></div>
+            <div class="shift-controls" aria-label="Answer controls">
+              <div class="function-keys" aria-label="Choose a function">
+                <button type="button" data-function="0"><span class="key-label">S</span><span>sin</span></button>
+                <button type="button" data-function="1"><span class="key-label">C</span><span>cos</span></button>
+                <button type="button" data-function="2"><span class="key-label">T</span><span>tan</span></button>
+                <button type="button" data-function="3"><span class="key-label">⇧ S</span><span>csc</span></button>
+                <button type="button" data-function="4"><span class="key-label">⇧ C</span><span>sec</span></button>
+                <button type="button" data-function="5"><span class="key-label">⇧ T</span><span>cot</span></button>
+              </div>
+              <div class="action-keys">
+                <button class="sign-key" id="flip-sign" type="button" aria-label="Flip the answer sign" title="Flip sign (+ or −)"><span aria-hidden="true">±</span><small>flip sign</small></button>
+                <button class="shift-action" id="skip-question" type="button"><span>Skip</span><kbd>Q</kbd></button>
+                <button class="shift-action check-shift" id="check-answer" type="button"><span>Check answer</span><kbd>Enter</kbd></button>
+              </div>
+            </div>
+          </div>
+          <div class="shift-stats">
+            <div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div>
+            <div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div>
+            <div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div>
+          </div>
+        </section>
+        <aside class="race-panel" aria-label="Keyboard controls and speedrun">
+          <div class="race-top"><div><p class="eyebrow">Optional mode</p><h2>Speedrun</h2></div><button id="race-toggle" class="race-toggle" type="button" aria-pressed="false"><span class="race-indicator"></span><span id="race-toggle-label">Off</span><kbd>M</kbd></button></div>
+          <div class="race-clock"><span class="panel-label">Current question</span><strong id="timer">00:00</strong></div>
+          <div class="race-records">
+            <div class="record-row"><span>Personal best</span><strong id="personal-best">--</strong></div>
+            <div class="record-row"><span>Average</span><strong id="average-time">--</strong></div>
+          </div>
+          <div class="run-history"><div class="history-heading"><span class="panel-label">Solved times</span><span id="run-count">0</span></div><ol id="time-history"><li class="empty-history">No runs yet</li></ol></div>
+          <div class="key-guide">
+            <span class="panel-label">Keyboard</span>
+            <div><kbd>S</kbd><span>sin</span><kbd>⇧ S</kbd><span>csc</span></div>
+            <div><kbd>C</kbd><span>cos</span><kbd>⇧ C</kbd><span>sec</span></div>
+            <div><kbd>T</kbd><span>tan</span><kbd>⇧ T</kbd><span>cot</span></div>
+            <div><kbd>+ / −</kbd><span>flip sign</span><kbd>Q</kbd><span>skip</span></div>
+            <div><kbd>Enter</kbd><span>check</span><kbd>M</kbd><span>speedrun</span></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer><span>exact value training</span><span>cofunction · reference angle · quadrant sign</span></footer>
+    <footer><span>ok so my progress(I took 1 year of calculus) is that I started from 14 second to 4-6 seconds, however, equation like tan(pi+x) is so obvious that I can do it in 2 second. So to make stuff faster, I have to shorten my thinking path.</span></footer>
+  </div>
+  <script src="../js/trig-shifts.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

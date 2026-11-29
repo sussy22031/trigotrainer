@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balancing Chemical Equations | Chemistry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/chemistry.css">
+  <link rel="stylesheet" href="../css/balancing.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark chemistry-mark">C</span><span>chemistry practice</span></a><span class="session">practice / combustion</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow chemistry-eyebrow">Chemical change / combustion</p><h1>Balance the equation.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer chemistry-trainer" aria-label="Combustion equation balancing practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <fieldset class="randomizer-options">
+          <legend>Question pools</legend>
+          <div class="randomizer-list">
+            <label><input type="checkbox" value="hydrocarbons" checked> Hydrocarbons (C1-C24)</label>
+            <label><input type="checkbox" value="oxygenates" checked> Oxygenated compounds (C1-C4)</label>
+          </div>
+        </fieldset>
+        <div class="prompt-area balancing-prompt">
+          <p class="prompt-label">Enter the lowest whole-number coefficients.</p>
+          <form id="equation-form" class="equation-form">
+            <div class="equation" aria-label="Combustion equation">
+              <label><span class="visually-hidden">Combustible compound coefficient</span><input id="fuel-coefficient" type="number" min="1" step="1" required></label>
+              <span id="fuel-formula" class="formula"></span><span class="operator">+</span>
+              <label><span class="visually-hidden">Oxygen coefficient</span><input id="oxygen-coefficient" type="number" min="1" step="1" required></label>
+              <span class="formula">O<sub>2</sub></span><span class="operator">→</span>
+              <label><span class="visually-hidden">Carbon dioxide coefficient</span><input id="carbon-dioxide-coefficient" type="number" min="1" step="1" required></label>
+              <span class="formula">CO<sub>2</sub></span><span class="operator">+</span>
+              <label><span class="visually-hidden">Water coefficient</span><input id="water-coefficient" type="number" min="1" step="1" required></label>
+              <span class="formula">H<sub>2</sub>O</span>
+            </div>
+            <button class="alkane-submit" type="submit">Check balance</button>
+          </form>
+          <p class="question-note" id="question-note">Balance carbon first, then hydrogen, then oxygen.</p>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <button id="next-question" class="next-equation" type="button">Next compound</button>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+    </main>
+    <footer><span>combustion / selected question pools</span><span>enter coefficients / press Enter to check</span></footer>
+  </div>
+  <script type="module" src="../js/balancing-chemical-equations.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

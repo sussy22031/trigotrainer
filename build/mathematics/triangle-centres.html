@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triangle Centres | Geometry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/triangle-centres.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">△</span><span>geometry practice</span></a><span class="session">mathematics / centres</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Coordinate geometry / triangle centres</p><h1>Find the centre.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer" aria-label="Triangle centre practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> live drill</span><span id="round-label">round 01</span></div>
+        <div class="prompt-area centre-prompt">
+          <p class="prompt-label" id="prompt-label">Find the centroid of triangle ABC.</p>
+          <div class="triangle-visual"><svg id="triangle-plot" viewBox="0 0 500 360" role="img" aria-label="Triangle ABC on a coordinate grid"></svg></div>
+          <p class="vertex-list" id="vertex-list"></p>
+          <form id="answer-form" class="centre-answer">
+            <label for="x-answer">x-coordinate</label><input id="x-answer" type="number" step="any" required>
+            <label for="y-answer">y-coordinate</label><input id="y-answer" type="number" step="any" required>
+            <button class="answer-submit" type="submit">Check centre</button>
+          </form>
+          <p class="centre-hint">Round each coordinate to 2 decimal places.</p>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+    </main>
+    <footer><span>orthocentre · circumcentre · incentre · centroid</span><span>coordinate answers / 2 d.p.</span></footer>
+  </div>
+  <script src="../js/triangle-centres.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

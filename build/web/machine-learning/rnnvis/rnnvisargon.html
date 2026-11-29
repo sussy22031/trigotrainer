@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>選修單元：循環神經網絡 (RNN)｜前向傳播與反向傳播互動視覺化</title>
+<style>
+  :root {
+    --bg-main: #18191a;
+    --bg-card: #242526;
+    --bg-panel: #1e1f20;
+    --border-color: #3a3b3c;
+    --text-main: #e4e6eb;
+    --text-muted: #b0b3b8;
+    --accent-orange: #d97706;
+    --accent-orange-hover: #b45309;
+    --color-fwd: #3b82f6;      /* 藍色：前向傳播 */
+    --color-loss: #eab308;     /* 黃色：計算誤差 Loss */
+    --color-bwd: #ef4444;      /* 紅色：反向傳播梯度 */
+    --color-recurrent: #a855f7;/* 紫色：時間步記憶傳遞 */
+    --color-done: #10b981;     /* 綠色：已完成步驟 */
+  }
+
+  * { box-sizing: border-box; font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1050px;
+    margin: 0 auto;
+  }
+
+  /* 頂部導航與標題 */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .badge-btn {
+    background-color: var(--accent-orange);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+  }
+
+  h1, h2, h3 { margin-top: 0; color: #fff; }
+  
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .info-box {
+    background-color: var(--bg-panel);
+    border-left: 4px solid var(--accent-orange);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* 參數控制輸入區 */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: end;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 8px 12px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.95rem;
+  }
+
+  .btn {
+    background-color: #3a3b3c;
+    color: #fff;
+    border: 1px solid #4e4f50;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background-color: #4e4f50; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background-color: var(--accent-orange);
+    border-color: var(--accent-orange);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background-color: var(--accent-orange-hover); }
+
+  /* 狀態標籤列 (Legend) */
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+    background-color: var(--bg-panel);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* 視覺化畫布區 (SVG) */
+  .canvas-wrapper {
+    background-color: #141516;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px;
+    overflow-x: auto;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  svg {
+    min-width: 780px;
+    height: 360px;
+  }
+
+  .node-circle {
+    fill: #242526;
+    stroke: #555;
+    stroke-width: 2.5px;
+    transition: all 0.3s ease;
+  }
+
+  .node-text {
+    fill: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .node-val {
+    fill: #9ca3af;
+    font-size: 11px;
+    text-anchor: middle;
+    font-family: monospace;
+  }
+
+  .edge-line {
+    stroke: #444;
+    stroke-width: 2px;
+    fill: none;
+    transition: all 0.3s ease;
+  }
+
+  /* 動態高亮樣式 */
+  .active-fwd-node { stroke: var(--color-fwd) !important; fill: rgba(59, 130, 246, 0.25) !important; stroke-width: 3.5px !important; }
+  .active-loss-node { stroke: var(--color-loss) !important; fill: rgba(234, 179, 8, 0.25) !important; stroke-width: 3.5px !important; }
+  .active-bwd-node { stroke: var(--color-bwd) !important; fill: rgba(239, 68, 68, 0.25) !important; stroke-width: 3.5px !important; }
+  .active-rec-node { stroke: var(--color-recurrent) !important; fill: rgba(168, 85, 247, 0.25) !important; stroke-width: 3.5px !important; }
+
+  .active-fwd-edge { stroke: var(--color-fwd) !important; stroke-width: 3.5px !important; }
+  .active-bwd-edge { stroke: var(--color-bwd) !important; stroke-width: 3.5px !important; stroke-dasharray: 6, 4; }
+  .active-rec-edge { stroke: var(--color-recurrent) !important; stroke-width: 3.5px !important; }
+
+  /* 步驟控制與公式解釋區 */
+  .step-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  .step-banner {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  .step-title {
+    font-weight: 700;
+    color: var(--accent-orange);
+    margin-bottom: 4px;
+  }
+
+  .math-code {
+    font-family: "Courier New", Courier, monospace;
+    background: #111;
+    padding: 6px 10px;
+    border-radius: 4px;
+    display: block;
+    margin-top: 6px;
+    color: #93c5fd;
+    font-size: 0.9rem;
+  }
+
+  /* 追蹤表格 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+
+  th, td {
+    border: 1px solid var(--border-color);
+    padding: 8px 10px;
+    text-align: center;
+    font-family: monospace;
+  }
+
+  th {
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    font-family: sans-serif;
+  }
+
+  .active-row {
+    background-color: rgba(217, 119, 6, 0.18);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 頂部標籤列 -->
+  <div class="top-bar">
+    <span class="badge-btn">☰ 深度學習單元：序列模型</span>
+    <span style="color: var(--text-muted); font-size: 0.9rem;">選修單元：RNN 前向與反向傳播 (BPTT)</span>
+  </div>
+
+  <!-- 重點說明卡片 -->
+  <div class="card">
+    <h2>循環神經網絡（RNN）：前向傳播與隨時間反向傳播 (BPTT)</h2>
+    <div class="info-box">
+      <strong>核心概念：</strong>
+      <ul>
+        <li><strong>前向傳播 (Forward Pass)：</strong> 由時間步 $t=0$ 到 $t=2$，隱藏狀態 $h_t$ 會同時接收當前輸入 $x_t$ 及上一時刻的記憶 $h_{t-1}$。</li>
+        <li><strong>隨時間反向傳播 (BPTT)：</strong> 由最後一刻 $t=2$ 逆向推回 $t=0$。留意每個 $h_t$ 的梯度 $\frac{\partial L}{\partial h_t}$ 來自兩個方向：當前輸出誤差 $\frac{\partial L_t}{\partial y_t}$，以及<strong>未來時間步傳回來的梯度</strong> `dh_next`。</li>
+      </ul>
+    </div>
+
+    <!-- 互動設定控制 -->
+    <h3>互動示範：RNN 逐步計算與梯度追蹤（可自行調整數值）</h3>
+    <div class="controls-grid">
+      <div class="input-group">
+        <label>輸入序列 X (3 個時間步)</label>
+        <input type="text" id="inputX" value="0.5, -0.2, 0.8">
+      </div>
+      <div class="input-group">
+        <label>目標值序列 Y (Targets)</label>
+        <input type="text" id="inputY" value="1.0, 0.0, 1.0">
+      </div>
+      <div class="input-group">
+        <label>權重 (W_xh, W_hh, W_hy)</label>
+        <input type="text" id="inputW" value="0.8, 0.5, 1.2">
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="initSimulation()">生成數據並開始</button>
+        <button class="btn" onclick="randomizeInputs()">隨機數值</button>
+      </div>
+    </div>
+
+    <!-- 顏色圖例 -->
+    <div class="legend-bar">
+      <div class="legend-item"><span class="dot" style="background: var(--color-fwd);"></span> 前向傳播 (Forward)</div>
+      <div class="legend-item"><span class="dot" style="background: var(--color-recurrent);"></span> 記憶狀態傳遞 (h_{t-1} → h_t)</div>
+      <div class="legend-item"><span class="dot" style="background: var(--color-loss);"></span> 誤差計算 (Loss)</div>
+      <div class="legend-item"><span class="dot" style="background: var(--color-bwd);"></span> 反向傳播梯度 (BPTT Gradients)</div>
+    </div>
+
+    <!-- 步驟按鈕列 -->
+    <div class="step-controls">
+      <button class="btn" id="btnPrev" onclick="stepMove(-1)">◀ 上一步</button>
+      <button class="btn btn-primary" id="btnNext" onclick="stepMove(1)">下一步 ▶</button>
+      <button class="btn" id="btnAuto" onclick="toggleAuto()">▶ 自動播放</button>
+      <button class="btn" onclick="resetSteps()">↺ 重設</button>
+      <button class="btn" onclick="jumpToEnd()">⏭ 直達結果</button>
+      <span id="stepCounter" style="margin-left: auto; font-weight: bold; color: var(--text-muted);">[步驟 0 / 0]</span>
+    </div>
+
+    <!-- 當前步驟解說橫幅 -->
+    <div class="step-banner">
+      <div class="step-title" id="stepTitle">準備開始</div>
+      <div id="stepDesc">請按「下一步」觀察 RNN 展開圖（Unrolled RNN）的前向與反向傳播流程。</div>
+      <code class="math-code" id="stepMath">h_t = tanh(W_xh * x_t + W_hh * h_{t-1})</code>
+    </div>
+
+    <!-- SVG 展開網絡圖 -->
+    <div class="canvas-wrapper">
+      <svg id="rnnSvg" viewBox="0 0 820 350">
+        <defs>
+          <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#555" />
+          </marker>
+          <marker id="arrow-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+          </marker>
+          <marker id="arrow-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+          </marker>
+          <marker id="arrow-rec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+          </marker>
+        </defs>
+
+        <!-- 連線層 -->
+        <g id="edgesLayer"></g>
+        <!-- 節點層 -->
+        <g id="nodesLayer"></g>
+      </svg>
+    </div>
+
+    <!-- 變數追蹤表 (Trace Table) -->
+    <h3>追蹤表（Trace Table）：前向狀態與反向梯度</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>時間步 $t$</th>
+          <th>輸入 $x_t$</th>
+          <th>隱藏狀態 $h_t$</th>
+          <th>預測輸出 $\hat{y}_t$</th>
+          <th>目標 $y_t$</th>
+          <th>誤差 $L_t$</th>
+          <th>輸出梯度 $dy_t$</th>
+          <th>總隱藏梯度 $dh_t$</th>
+          <th>傳回上一步 $dh_{\text{prev}}$</th>
+        </tr>
+      </thead>
+      <tbody id="traceTableBody">
+      </tbody>
+    </table>
+
+    <!-- 權重累積梯度總結 -->
+    <div style="margin-top: 16px; display: flex; gap: 16px; flex-wrap: wrap;">
+      <div class="info-box" style="flex: 1; margin-bottom: 0;">
+        <strong>累積權重梯度（BPTT 總和）：</strong>
+        <div id="gradSummary" style="font-family: monospace; margin-top: 6px; color: #fca5a5;">
+          dW_xh = 0.000 | dW_hh = 0.000 | dW_hy = 0.000
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 全域狀態
+  let simData = {};
+  let steps = [];
+  let currentStep = 0;
+  let autoTimer = null;
+
+  // 時間步座標配置
+  const colX = {
+    h_init: 70,
+    t0: 240,
+    t1: 470,
+    t2: 700
+  };
+  const rowY = {
+    loss: 50,
+    y: 130,
+    h: 215,
+    x: 300
+  };
+
+  function parseArray(str, fallback) {
+    const arr = str.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    return arr.length >= 3 ? arr.slice(0, 3) : fallback;
+  }
+
+  function randomizeInputs() {
+    const rx = () => (Math.random() * 2 - 1).toFixed(1);
+    const ry = () => (Math.random() > 0.5 ? 1.0 : 0.0).toFixed(1);
+    document.getElementById('inputX').value = `${rx()}, ${rx()}, ${rx()}`;
+    document.getElementById('inputY').value = `${ry()}, ${ry()}, ${ry()}`;
+    initSimulation();
+  }
+
+  // 1. 執行純數學的前向與反向傳播並記錄每一步
+  function calculateRNN(X, Y, W) {
+    const [W_xh, W_hh, W_hy] = W;
+    const h = { '-1': 0.0 };
+    const a = {};
+    const y_hat = {};
+    const loss = {};
+    const dy = {};
+    const dh = {};
+    const dh_raw = {};
+    const dh_prev = {};
+
+    // Forward
+    for (let t = 0; t < 3; t++) {
+      a[t] = W_xh * X[t] + W_hh * h[t - 1];
+      h[t] = Math.tanh(a[t]);
+      y_hat[t] = W_hy * h[t];
+      loss[t] = 0.5 * Math.pow(y_hat[t] - Y[t], 2);
+    }
+
+    // Backward (BPTT)
+    let dW_xh = 0, dW_hh = 0, dW_hy = 0;
+    const accGrads = {};
+    let dh_next = 0.0;
+
+    for (let t = 2; t >= 0; t--) {
+      dy[t] = y_hat[t] - Y[t]; // dL/dy_hat
+      dW_hy += dy[t] * h[t];
+
+      dh[t] = W_hy * dy[t] + dh_next;
+      dh_raw[t] = dh[t] * (1 - h[t] * h[t]); // tanh derivative
+
+      dW_xh += dh_raw[t] * X[t];
+      dW_hh += dh_raw[t] * h[t - 1];
+
+      dh_prev[t] = W_hh * dh_raw[t];
+      dh_next = dh_prev[t];
+
+      accGrads[t] = { dW_xh, dW_hh, dW_hy };
+    }
+
+    return { X, Y, W, h, a, y_hat, loss, dy, dh, dh_raw, dh_prev, accGrads };
+  }
+
+  // 2. 建立視覺化步驟清單
+  function buildSteps(d) {
+    const [W_xh, W_hh, W_hy] = d.W;
+    const s = [];
+
+    s.push({
+      title: "初始化狀態 (t = -1)",
+      desc: "設定初始隱藏狀態 h_{-1} = 0.0，準備接收序列的第一個輸入 x_0。",
+      math: `h_{-1} = 0.000 | W_xh=${W_xh}, W_hh=${W_hh}, W_hy=${W_hy}`,
+      nodes: { 'h-1': 'active-rec-node' },
+      edges: {},
+      revealFwd: -1,
+      revealBwd: 3,
+      gradText: "dW_xh = 0.000 | dW_hh = 0.000 | dW_hy = 0.000"
+    });
+
+    // Forward steps
+    for (let t = 0; t < 3; t++) {
+      const hPrevName = t === 0 ? 'h-1' : `h${t-1}`;
+      s.push({
+        title: `[前向傳播 t=${t}] 計算隱藏狀態 h_${t}`,
+        desc: `結合當前輸入 x_${t} (${d.X[t]}) 與上一時刻記憶 h_${t-1} (${d.h[t-1].toFixed(3)})，經 tanh 激活得到 h_${t}。`,
+        math: `h_${t} = tanh(${W_xh}*${d.X[t]} + ${W_hh}*${d.h[t-1].toFixed(3)}) = ${d.h[t].toFixed(3)}`,
+        nodes: { [`x${t}`]: 'active-fwd-node', [hPrevName]: 'active-rec-node', [`h${t}`]: 'active-fwd-node' },
+        edges: { [`e_x${t}_h${t}`]: 'active-fwd-edge', [`e_${hPrevName}_h${t}`]: 'active-rec-edge' },
+        revealFwd: t,
+        revealBwd: 3,
+        activeRow: t,
+        gradText: "dW_xh = 0.000 | dW_hh = 0.000 | dW_hy = 0.000"
+      });
+
+      s.push({
+        title: `[前向傳播 t=${t}] 預測輸出 y_${t} 與誤差 L_${t}`,
+        desc: `由隱藏狀態 h_${t} 計算預測值 y_hat_${t}，並與目標值 y_${t} (${d.Y[t]}) 比較計算平方誤差。`,
+        math: `y_hat_${t} = ${W_hy} * ${d.h[t].toFixed(3)} = ${d.y_hat[t].toFixed(3)}  |  L_${t} = 0.5 * (${d.y_hat[t].toFixed(3)} - ${d.Y[t]})² = ${d.loss[t].toFixed(3)}`,
+        nodes: { [`h${t}`]: 'active-fwd-node', [`y${t}`]: 'active-fwd-node', [`L${t}`]: 'active-loss-node' },
+        edges: { [`e_h${t}_y${t}`]: 'active-fwd-edge', [`e_y${t}_L${t}`]: 'active-fwd-edge' },
+        revealFwd: t,
+        revealBwd: 3,
+        activeRow: t,
+        gradText: "dW_xh = 0.000 | dW_hh = 0.000 | dW_hy = 0.000"
+      });
+    }
+
+    // Backward steps (BPTT)
+    for (let t = 2; t >= 0; t--) {
+      const hPrevName = t === 0 ? 'h-1' : `h${t-1}`;
+      const incomingGrad = t === 2 ? 0 : d.dh_prev[t+1];
+      const g = d.accGrads[t];
+
+      const bwdNodes = { [`L${t}`]: 'active-bwd-node', [`y${t}`]: 'active-bwd-node', [`h${t}`]: 'active-bwd-node', [hPrevName]: 'active-rec-node' };
+      const bwdEdges = { [`e_y${t}_L${t}`]: 'active-bwd-edge', [`e_h${t}_y${t}`]: 'active-bwd-edge', [`e_${hPrevName}_h${t}`]: 'active-bwd-edge', [`e_x${t}_h${t}`]: 'active-bwd-edge' };
+      if (t < 2) {
+        bwdNodes[`h${t+1}`] = 'active-bwd-node';
+        bwdEdges[`e_h${t}_h${t+1}`] = 'active-bwd-edge';
+      }
+
+      s.push({
+        title: `[反向傳播 BPTT t=${t}] 匯合梯度並回傳至 t=${t-1}`,
+        desc: t === 2
+          ? `從最後一個時間步 t=2 開始：計算輸出梯度 dy_2，傳回 h_2，再穿過 tanh 導數傳給權重與上一時刻 h_1。`
+          : `關鍵步驟！h_${t} 同時接收當前輸出梯度 (W_hy*dy_${t}) 與未來時間步 t=${t+1} 傳回的梯度 (${incomingGrad.toFixed(3)})，相加後繼續向左傳遞。`,
+        math: `dy_${t} = ${d.dy[t].toFixed(3)} | dh_${t} = W_hy*dy_${t} + dh_next = ${(W_hy*d.dy[t]).toFixed(3)} + ${incomingGrad.toFixed(3)} = ${d.dh[t].toFixed(3)} | 傳回 dh_prev = ${d.dh_prev[t].toFixed(3)}`,
+        nodes: bwdNodes,
+        edges: bwdEdges,
+        revealFwd: 2,
+        revealBwd: t,
+        activeRow: t,
+        gradText: `dW_xh = ${g.dW_xh.toFixed(3)} | dW_hh = ${g.dW_hh.toFixed(3)} | dW_hy = ${g.dW_hy.toFixed(3)}`
+      });
+    }
+
+    return s;
+  }
+
+  // 3. 繪製 SVG 畫布
+  function renderSVG(stepObj) {
+    const edgesLayer = document.getElementById('edgesLayer');
+    const nodesLayer = document.getElementById('nodesLayer');
+    edgesLayer.innerHTML = '';
+    nodesLayer.innerHTML = '';
+
+    const tx = [colX.t0, colX.t1, colX.t2];
+
+    function drawEdge(id, x1, y1, x2, y2, label = '') {
+      const cls = stepObj.edges[id] || '';
+      let marker = 'url(#arrow-default)';
+      if (cls.includes('fwd')) marker = 'url(#arrow-fwd)';
+      if (cls.includes('bwd')) marker = 'url(#arrow-bwd)';
+      if (cls.includes('rec')) marker = 'url(#arrow-rec)';
+
+      // 反向傳播時，將箭頭方向反轉以顯示梯度流動
+      const isBwd = cls.includes('bwd');
+      const sx = isBwd ? x2 : x1;
+      const sy = isBwd ? y2 : y1;
+      const ex = isBwd ? x1 : x2;
+      const ey = isBwd ? y1 : y2;
+
+      // 縮短線段避免蓋住圓圈 (半徑 26)
+      const angle = Math.atan2(ey - sy, ex - sx);
+      const pad = 28;
+      const lx1 = sx + Math.cos(angle) * pad;
+      const ly1 = sy + Math.sin(angle) * pad;
+      const lx2 = ex - Math.cos(angle) * pad;
+      const ly2 = ey - Math.sin(angle) * pad;
+
+      edgesLayer.innerHTML += `<line class="edge-line ${cls}" x1="${lx1}" y1="${ly1}" x2="${lx2}" y2="${ly2}" marker-end="${marker}" />`;
+      if (label) {
+        const mx = (lx1 + lx2) / 2;
+        const my = (ly1 + ly2) / 2 - 8;
+        edgesLayer.innerHTML += `<text x="${mx}" y="${my}" fill="#888" font-size="11" text-anchor="middle">${label}</text>`;
+      }
+    }
+
+    function drawNode(id, cx, cy, label, subVal = '') {
+      const cls = stepObj.nodes[id] || '';
+      nodesLayer.innerHTML += `
+        <circle class="node-circle ${cls}" cx="${cx}" cy="${cy}" r="25" />
+        <text class="node-text" x="${cx}" y="${cy}">${label}</text>
+        <text class="node-val" x="${cx}" y="${cy + 38}">${subVal}</text>
+      `;
+    }
+
+    // 繪製初始 h_{-1}
+    drawNode('h-1', colX.h_init, rowY.h, 'h₋₁', '0.000');
+
+    for (let t = 0; t < 3; t++) {
+      const x = tx[t];
+      const hPrevId = t === 0 ? 'h-1' : `h${t-1}`;
+      const prevX = t === 0 ? colX.h_init : tx[t-1];
+
+      // 連線
+      drawEdge(`e_${hPrevId}_h${t}`, prevX, rowY.h, x, rowY.h, 'W_hh');
+      drawEdge(`e_x${t}_h${t}`, x, rowY.x, x, rowY.h, 'W_xh');
+      drawEdge(`e_h${t}_y${t}`, x, rowY.h, x, rowY.y, 'W_hy');
+      drawEdge(`e_y${t}_L${t}`, x, rowY.y, x, rowY.loss, '');
+
+      // 決定節點下方顯示的數值（前向數值 vs 反向梯度）
+      const showFwd = t <= stepObj.revealFwd;
+      const showBwd = t >= stepObj.revealBwd;
+
+      const hSub = showBwd ? `dh=${simData.dh[t].toFixed(2)}` : (showFwd ? `h=${simData.h[t].toFixed(2)}` : '');
+      const ySub = showBwd ? `dy=${simData.dy[t].toFixed(2)}` : (showFwd ? `ŷ=${simData.y_hat[t].toFixed(2)}` : '');
+      const lSub = showFwd ? `L=${simData.loss[t].toFixed(2)}` : '';
+
+      drawNode(`x${t}`, x, rowY.x, `x_${t}`, `x=${simData.X[t]}`);
+      drawNode(`h${t}`, x, rowY.h, `h_${t}`, hSub);
+      drawNode(`y${t}`, x, rowY.y, `ŷ_${t}`, ySub);
+      drawNode(`L${t}`, x, rowY.loss, `L_${t}`, lSub);
+    }
+  }
+
+  // 4. 更新追蹤表格與介面
+  function updateUI() {
+    const stepObj = steps[currentStep];
+    document.getElementById('stepCounter').textContent = `[步驟 ${currentStep + 1} / ${steps.length}]`;
+    document.getElementById('stepTitle').textContent = stepObj.title;
+    document.getElementById('stepDesc').textContent = stepObj.desc;
+    document.getElementById('stepMath').textContent = stepObj.math;
+    document.getElementById('gradSummary').textContent = stepObj.gradText;
+
+    document.getElementById('btnPrev').disabled = (currentStep === 0);
+    document.getElementById('btnNext').disabled = (currentStep === steps.length - 1);
+
+    renderSVG(stepObj);
+
+    // 更新表格
+    const tbody = document.getElementById('traceTableBody');
+    tbody.innerHTML = '';
+    for (let t = 0; t < 3; t++) {
+      const f = t <= stepObj.revealFwd;
+      const b = t >= stepObj.revealBwd;
+      const rowCls = (stepObj.activeRow === t) ? 'active-row' : '';
+
+      tbody.innerHTML += `
+        <tr class="${rowCls}">
+          <td>t = ${t}</td>
+          <td>${simData.X[t].toFixed(2)}</td>
+          <td style="color:#60a5fa">${f ? simData.h[t].toFixed(3) : '-'}</td>
+          <td style="color:#60a5fa">${f ? simData.y_hat[t].toFixed(3) : '-'}</td>
+          <td>${simData.Y[t].toFixed(2)}</td>
+          <td style="color:#facc15">${f ? simData.loss[t].toFixed(3) : '-'}</td>
+          <td style="color:#f87171">${b ? simData.dy[t].toFixed(3) : '-'}</td>
+          <td style="color:#f87171">${b ? simData.dh[t].toFixed(3) : '-'}</td>
+          <td style="color:#c084fc">${b ? simData.dh_prev[t].toFixed(3) : '-'}</td>
+        </tr>
+      `;
+    }
+  }
+
+  // 5. 控制按鈕邏輯
+  function initSimulation() {
+    stopAuto();
+    const X = parseArray(document.getElementById('inputX').value, [0.5, -0.2, 0.8]);
+    const Y = parseArray(document.getElementById('inputY').value, [1.0, 0.0, 1.0]);
+    const W = parseArray(document.getElementById('inputW').value, [0.8, 0.5, 1.2]);
+
+    simData = calculateRNN(X, Y, W);
+    steps = buildSteps(simData);
+    currentStep = 0;
+    updateUI();
+  }
+
+  function stepMove(delta) {
+    const next = currentStep + delta;
+    if (next >= 0 && next < steps.length) {
+      currentStep = next;
+      updateUI();
+    } else {
+      stopAuto();
+    }
+  }
+
+  function resetSteps() {
+    stopAuto();
+    currentStep = 0;
+    updateUI();
+  }
+
+  function jumpToEnd() {
+    stopAuto();
+    currentStep = steps.length - 1;
+    updateUI();
+  }
+
+  function toggleAuto() {
+    const btn = document.getElementById('btnAuto');
+    if (autoTimer) {
+      stopAuto();
+    } else {
+      if (currentStep === steps.length - 1) currentStep = 0;
+      btn.textContent = '⏸ 停止自動';
+      autoTimer = setInterval(() => {
+        if (currentStep < steps.length - 1) {
+          stepMove(1);
+        } else {
+          stopAuto();
+        }
+      }, 1400);
+    }
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    document.getElementById('btnAuto').textContent = '▶ 自動播放';
+  }
+
+  // 頁面載入時自動初始化
+  window.onload = initSimulation;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+.centre-prompt{padding:30px 36px}
+.triangle-visual{width:min(100%,560px);margin:0 auto;border:1px solid var(--line);background:#171c19}
+.triangle-visual svg{display:block;width:100%;height:auto}
+.triangle-grid{stroke:#303933;stroke-width:1}
+.triangle-axis{stroke:#849087;stroke-width:1.5}
+.triangle-edge{fill:rgba(120,214,202,.08);stroke:var(--aqua);stroke-width:2}
+.triangle-vertex{fill:var(--lime)}
+.triangle-centre{fill:var(--coral);stroke:#121614;stroke-width:2}
+.triangle-plot-label{fill:var(--muted);font:11px 'DM Mono',monospace}
+.triangle-plot-label.vertex{fill:var(--lime)}
+.vertex-list{margin:14px 0 20px;color:var(--muted);font:13px 'DM Mono',monospace}
+.centre-answer{display:grid;grid-template-columns:1fr 130px 1fr 130px auto;align-items:center;gap:8px;max-width:750px;margin:0 auto}
+.centre-answer label{color:var(--muted);font:10px 'DM Mono',monospace;text-align:right;text-transform:uppercase}
+.centre-answer input{min-width:0;width:100%;min-height:42px;padding:9px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:14px 'DM Mono',monospace}
+.centre-answer input:focus{border-color:var(--aqua);outline:none}
+.answer-submit{min-height:42px;padding:9px 14px;border:1px solid var(--lime);border-radius:2px;background:rgba(215,241,113,.08);color:var(--lime);font:12px 'DM Mono',monospace;cursor:pointer}
+.answer-submit:hover,.answer-submit:focus-visible{background:rgba(215,241,113,.18);outline:none}
+.centre-hint{margin:12px 0 0;color:var(--muted);font:11px 'DM Mono',monospace}
+@media(max-width:700px){.centre-prompt{padding:25px 18px}.centre-answer{grid-template-columns:1fr 1fr}.centre-answer label{text-align:left}.centre-answer button{grid-column:1/-1}}

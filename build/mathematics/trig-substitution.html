@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trigonometric Composition | Mathematics Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/math-drills.css">
+  <link rel="stylesheet" href="../css/cak-ui.css">
+  <link rel="stylesheet" href="../css/trig-substitution.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">∫</span><span>mathematics practice</span></a><span class="session">trigonometry / inverse composition</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Trigonometry / inverse functions</p><h1>Unwrap the trig.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a href="ncr-memorisation.html">nCr memorisation</a>
+        <a href="fraction-arithmetic.html">Fraction arithmetic</a>
+        <a aria-current="page" href="trig-substitution.html">Trig substitution</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer" aria-label="Trigonometric composition practice">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> inverse-function drill</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <section class="trig-settings" aria-label="Trigonometric expression settings">
+              <div class="settings-heading"><h2>Expression settings</h2><span>Choose possible powers</span></div>
+              <div class="power-options">
+                <label><input id="possible-sqrt" type="checkbox" checked> Possible √ (w = ½)</label>
+                <label><input id="possible-one" type="checkbox" checked> Possible 1 (omit w)</label>
+                <label class="random-w-option"><input id="possible-random-w" type="checkbox" checked> Possible random positive integer w</label>
+              </div>
+              <fieldset class="cak-range trig-w-range">
+                <legend>Random w range</legend>
+                <label for="trig-w-min">Min <input id="trig-w-min" type="number" min="1" max="12" step="1" value="2"></label>
+                <label for="trig-w-max">Max <input id="trig-w-max" type="number" min="1" max="12" step="1" value="5"></label>
+              </fieldset>
+            </section>
+            <section class="cak-ui trig-cak-ui" aria-label="Cak randomizer settings">
+              <h2>Cak.UI <span>Randomize the expression inside the trig functions</span></h2>
+              <div class="cak-setting-grid">
+                <fieldset class="cak-range">
+                  <legend>y power</legend>
+                  <label for="trig-cak-y-min">Min <input id="trig-cak-y-min" type="number" min="-1000" max="1000" step="1" value="-2"></label>
+                  <label for="trig-cak-y-max">Max <input id="trig-cak-y-max" type="number" min="-1000" max="1000" step="1" value="3"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>z power</legend>
+                  <label for="trig-cak-z-min">Min <input id="trig-cak-z-min" type="number" min="-1000" max="1000" step="1" value="-2"></label>
+                  <label for="trig-cak-z-max">Max <input id="trig-cak-z-max" type="number" min="-1000" max="1000" step="1" value="3"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>n coefficient <label class="decimal-toggle" for="trig-cak-n-decimal"><input id="trig-cak-n-decimal" type="checkbox"> decimals</label></legend>
+                  <label for="trig-cak-n-min">Min <input id="trig-cak-n-min" type="number" min="-1000" max="1000" step="1" value="1"></label>
+                  <label for="trig-cak-n-max">Max <input id="trig-cak-n-max" type="number" min="-1000" max="1000" step="1" value="6"></label>
+                </fieldset>
+                <fieldset class="cak-range">
+                  <legend>m coefficient <label class="decimal-toggle" for="trig-cak-m-decimal"><input id="trig-cak-m-decimal" type="checkbox"> decimals</label></legend>
+                  <label for="trig-cak-m-min">Min <input id="trig-cak-m-min" type="number" min="-1000" max="1000" step="1" value="1"></label>
+                  <label for="trig-cak-m-max">Max <input id="trig-cak-m-max" type="number" min="-1000" max="1000" step="1" value="6"></label>
+                </fieldset>
+              </div>
+            </section>
+            <p class="prompt-label" id="question-stage">Simplify the composition.</p>
+            <div class="math-question trig-question" id="math-question" aria-live="polite"></div>
+            <div class="math-choices" id="math-choices" aria-label="Answer choices"></div>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+            <div class="math-feedback settings-error" id="settings-error" aria-live="polite"></div>
+            <button class="small-button trig-skip" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+      <section class="trig-reference" aria-label="Composition identity">
+        <h2>Right-triangle inverse composition</h2>
+        <p>Each question has the form <strong>f(g⁻¹(Cak))</strong> where <strong>f ≠ g</strong>. Draw a right triangle for θ = g⁻¹(u) with sides 1, u, and √(1 ± u²) or √(u² − 1), then read off the ratio for the outer trig function f(θ).</p>
+      </section>
+    </main>
+    <footer><span>trig function / matching inverse</span><span>randomized Cak powers</span></footer>
+  </div>
+  <script type="module" src="../js/trig-substitution.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

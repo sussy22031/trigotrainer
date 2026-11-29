@@ -1,0 +1,29 @@
+.race-panel{min-width:0;border:1px solid var(--line);background:var(--paper);padding:19px 18px}
+.shared-race-panel{margin-top:14px}
+.race-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.race-top .eyebrow{margin:0 0 6px;color:var(--aqua);font-size:9px}
+.race-top h2{margin:0;font-size:22px;line-height:1}
+.race-toggle{display:flex;align-items:center;gap:7px;padding:6px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font:11px 'DM Mono',monospace;cursor:pointer}
+.race-toggle:hover,.race-toggle:focus-visible{border-color:var(--aqua);outline:none}
+.race-indicator{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.race-toggle[aria-pressed="true"]{border-color:var(--coral);color:var(--coral)}
+.race-toggle[aria-pressed="true"] .race-indicator{background:var(--coral);box-shadow:0 0 10px rgba(255,128,109,.55)}
+.race-toggle kbd,.key-guide kbd{padding:3px 5px;border:1px solid var(--line);border-radius:2px;color:var(--muted);font:10px 'DM Mono',monospace;white-space:nowrap}
+.race-clock{display:grid;gap:7px;padding:18px 0;border-bottom:1px solid var(--line)}
+.race-clock strong{color:var(--aqua);font:500 32px 'DM Mono',monospace;font-variant-numeric:tabular-nums}
+.panel-label{color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.race-records{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.record-row{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+.record-row strong{color:var(--ink);font:12px 'DM Mono',monospace}
+.run-history{padding:14px 0;border-bottom:1px solid var(--line)}
+.history-heading{display:flex;justify-content:space-between;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase}
+.race-history{display:grid;gap:6px;max-height:98px;margin:10px 0 0;padding:0;overflow:auto;list-style:none}
+.race-history li{display:flex;justify-content:space-between;color:var(--muted);font:11px 'DM Mono',monospace}
+.race-history li strong{color:var(--ink);font-weight:400}
+.race-history .empty-history{display:block;color:var(--muted)}
+.key-guide{display:grid;gap:8px;padding-top:14px}
+.key-guide>.panel-label{margin-bottom:2px}
+.key-guide>div{display:grid;grid-template-columns:42px 1fr 42px 1fr;align-items:center;gap:5px;color:var(--muted);font-size:10px}
+.key-guide kbd{text-align:center}
+.shift-layout>.race-panel{padding:19px 18px}
+@media(max-width:620px){.shared-race-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.shared-race-panel .race-top,.shared-race-panel .race-clock{grid-column:1/-1}.shared-race-panel .race-records{align-content:start;border-bottom:0}.shared-race-panel .run-history{border-bottom:0}.shared-race-panel .key-guide{grid-column:1/-1;border-top:1px solid var(--line)}}

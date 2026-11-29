@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Demo: RNN Unfolded Step-by-Step</title>
+<style>
+  :root {
+    --bg-main: #141413;
+    --bg-card: #1c1c1a;
+    --bg-panel: #222220;
+    --border: #383834;
+    --text-main: #e8e6df;
+    --text-muted: #9e9c94;
+    --accent: #b4690e;
+    --accent-bright: #f59e0b;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --purple: #a855f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+  }
+
+  /* Controls Row */
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    background: var(--bg-panel);
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .input-group label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .input-group input {
+    background: #141413;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 10px;
+    border-radius: 6px;
+    width: 140px;
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    background: #2b2b28;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #3a3a36; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: #d97706;
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #d97706; }
+
+  /* Slider Bar */
+  .slider-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .slider-header strong {
+    color: var(--accent-bright);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-bright);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Sequence Strip (ECCH6 style) */
+  .strip-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 18px;
+    background: #181816;
+  }
+
+  .strip-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+  }
+
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+  }
+
+  .step-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .step-card.active-current {
+    border-color: var(--blue);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .step-card.active-prev {
+    border-color: var(--purple);
+    background: rgba(168, 85, 247, 0.08);
+  }
+
+  .step-card.completed {
+    border-color: #2e4d36;
+  }
+
+  .step-idx {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.78rem;
+  }
+
+  .val-x { color: var(--green); }
+  .val-h { color: #60a5fa; font-weight: 600; }
+  .val-y { color: var(--orange); }
+
+  /* Two-Column Visualization + Code */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 780px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .viz-panel, .code-panel {
+    background: #181816;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .panel-heading {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* SVG Diagram inside Viz Panel */
+  .svg-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .math-box {
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  /* Code Panel */
+  pre {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+
+  .code-line {
+    padding: 1px 6px;
+    border-radius: 4px;
+    display: block;
+    color: #c5c2b8;
+  }
+
+  .code-line.highlight {
+    background: rgba(245, 158, 11, 0.22);
+    border-left: 3px solid var(--accent-bright);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Legend & Playback Bar */
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .playback-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .status-banner {
+    background: var(--bg-panel);
+    border-left: 4px solid var(--accent-bright);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: #f3f2ee;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Interactive Demo: RNN Unfolded Forward Propagation (Step-by-Step)</h2>
+  <p class="subtitle">
+    Adjust the <strong>Time Step Slider</strong> or press <strong>Next Step</strong> to observe how <code>prev_hidden</code> ($h_{t-1}$) combines with the current input ($x_t$) to update the hidden state ($h_t$) and calculate output ($y_t$).
+  </p>
+
+  <!-- Parameter Settings -->
+  <div class="controls-grid">
+    <div class="input-group">
+      <label>Sequence Length ($T$)</label>
+      <input type="number" id="seqLenInput" value="6" min="3" max="10">
+    </div>
+    <div class="input-group">
+      <label>Input Weight ($U$)</label>
+      <input type="number" id="wInput" value="0.8" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Recurrent Weight ($W$)</label>
+      <input type="number" id="wRec" value="0.6" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Output Weight ($V$)</label>
+      <input type="number" id="wOut" value="1.2" step="0.1">
+    </div>
+    <button class="btn btn-primary" onclick="generateAndReset()">Generate Sequence & Start</button>
+  </div>
+
+  <!-- Time Step Slider -->
+  <div class="slider-panel">
+    <div class="slider-header">
+      <span>Time Step Slider (Unfolding Progress)</span>
+      <strong id="sliderLabel">Step 0 / 6 (Initialization: h₀ = 0.00)</strong>
+    </div>
+    <input type="range" id="timeSlider" min="0" max="6" value="0" oninput="onSliderChange(this.value)">
+    <div class="slider-ticks" id="sliderTicks"></div>
+  </div>
+
+  <!-- Sequence Strip -->
+  <div class="strip-box">
+    <div class="strip-title">▼ Unfolded Sequence History (<code>neuron['outputs']</code> across time steps)</div>
+    <div class="cards-row" id="cardsContainer"></div>
+  </div>
+
+  <!-- Main Diagram & Live Code -->
+  <div class="main-grid">
+    <!-- Left: RNN Cell Diagram -->
+    <div class="viz-panel">
+      <div class="panel-heading">
+        <span>Active RNN Cell Computation</span>
+        <span id="cellStepTag" style="color:var(--accent-bright)">t = init</span>
+      </div>
+      <div class="svg-container">
+        <svg width="360" height="210" viewBox="0 0 360 210">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#888"/>
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+            </marker>
+          </defs>
+
+          <!-- prev_hidden to h_t -->
+          <line id="linePrevH" x1="78" y1="105" x2="145" y2="105" stroke="#a855f7" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="112" y="95" fill="#c084fc" font-size="11" text-anchor="middle">W</text>
+
+          <!-- x_t to h_t -->
+          <line id="lineInputX" x1="185" y1="162" x2="185" y2="140" stroke="#22c55e" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="200" y="156" fill="#4ade80" font-size="11">U</text>
+
+          <!-- h_t to y_t -->
+          <line id="lineOutY" x1="185" y1="70" x2="185" y2="48" stroke="#f97316" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="200" y="64" fill="#fb923c" font-size="11">V</text>
+
+          <!-- h_t to next -->
+          <line x1="225" y1="105" x2="295" y2="105" stroke="#555" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+          <text x="318" y="109" fill="#777" font-size="11">h_t+1</text>
+
+          <!-- Node: prev_hidden -->
+          <rect x="12" y="83" width="66" height="44" rx="8" fill="#23192e" stroke="#a855f7" stroke-width="2"/>
+          <text x="45" y="101" fill="#e9d5ff" font-size="11" text-anchor="middle">prev_h</text>
+          <text id="svgPrevH" x="45" y="118" fill="#fff" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">0.00</text>
+
+          <!-- Node: h_t (Center) -->
+          <circle id="nodeHt" cx="185" cy="105" r="33" fill="#17253b" stroke="#3b82f6" stroke-width="3"/>
+          <text x="185" y="100" fill="#93c5fd" font-size="11" text-anchor="middle">tanh(a_t)</text>
+          <text id="svgHt" x="185" y="118" fill="#fff" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">0.00</text>
+
+          <!-- Node: x_t (Bottom) -->
+          <circle cx="185" cy="184" r="21" fill="#142e1f" stroke="#22c55e" stroke-width="2"/>
+          <text id="svgXt" x="185" y="188" fill="#fff" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">x = -</text>
+
+          <!-- Node: y_t (Top) -->
+          <circle cx="185" cy="24" r="21" fill="#331d0e" stroke="#f97316" stroke-width="2"/>
+          <text id="svgYt" x="185" y="28" fill="#fff" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">y = -</text>
+        </svg>
+
+        <div class="math-box" id="mathFormulaBox">
+          Click "Next Step" or drag the slider to begin processing the sequence.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Code Trace -->
+    <div class="code-panel">
+      <div class="panel-heading">
+        <span>Python Code Trace (<code>forward_propagate_sequence</code>)</span>
+      </div>
+      <pre id="codeBlock">
+<span class="code-line" id="c0">def forward_propagate_sequence(network, sequence):</span>
+<span class="code-line" id="c1">    # Reset history lists & zero-initialize prev_hidden</span>
+<span class="code-line" id="c2">    neuron['outputs'] = list()</span>
+<span class="code-line" id="c3">    prev_hidden = [0.0]</span>
+<span class="code-line" id="c4"> </span>
+<span class="code-line" id="c5">    for row in sequence:</span>
+<span class="code-line" id="c6">        inputs = row[:-1]</span>
+<span class="code-line" id="c7">        # 1. Update Hidden State (h_t)</span>
+<span class="code-line" id="c8">        act_h = U * inputs + W * prev_hidden</span>
+<span class="code-line" id="c9">        h_t = tanh(act_h)</span>
+<span class="code-line" id="c10">        hidden_neuron['outputs'].append(h_t)</span>
+<span class="code-line" id="c11"> </span>
+<span class="code-line" id="c12">        # 2. Calculate Output (y_t)</span>
+<span class="code-line" id="c13">        y_t = sigmoid(V * h_t)</span>
+<span class="code-line" id="c14">        output_neuron['outputs'].append(y_t)</span>
+<span class="code-line" id="c15"> </span>
+<span class="code-line" id="c16">        # Carry memory forward to next step</span>
+<span class="code-line" id="c17">        prev_hidden = current_hidden</span></pre>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-row">
+    <div class="legend-item"><span class="swatch" style="background:var(--purple)"></span> <code>prev_hidden</code> ($h_{t-1}$)</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--blue)"></span> Active Time Step ($t$)</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--green)"></span> Sequence Input ($x_t$)</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--orange)"></span> Sigmoid Output ($y_t$)</div>
+  </div>
+
+  <!-- Playback Controls -->
+  <div class="playback-row">
+    <button class="btn" onclick="stepBy(-1)">Prev Step</button>
+    <button class="btn" onclick="stepBy(1)">Next Step</button>
+    <button class="btn" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+    <button class="btn" onclick="stopAuto()">Stop</button>
+    <button class="btn" onclick="jumpTo(0)">Reset</button>
+    <button class="btn" onclick="jumpTo(seqData.length)">Jump to End</button>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-banner" id="statusBar">
+    [Step 0/6] Initialized prev_hidden = 0.00 before looping through sequence.
+  </div>
+</div>
+
+<script>
+  let seqData = [];
+  let currentStep = 0; // 0 = init, 1..T = time steps
+  let autoTimer = null;
+
+  function sigmoid(z) {
+    return 1 / (1 + Math.exp(-z));
+  }
+
+  function generateAndReset() {
+    stopAuto();
+    const T = Math.min(10, Math.max(3, parseInt(document.getElementById('seqLenInput').value) || 6));
+    const U = parseFloat(document.getElementById('wInput').value) || 0.8;
+    const W = parseFloat(document.getElementById('wRec').value) || 0.6;
+    const V = parseFloat(document.getElementById('wOut').value) || 1.2;
+
+    seqData = [];
+    let prev_h = 0.0;
+
+    for (let t = 0; t < T; t++) {
+      // Generate clean binary or small integer inputs (0 or 1) like the parity problem
+      const x_t = Math.random() > 0.45 ? 1 : 0;
+      const a_t = (U * x_t) + (W * prev_h);
+      const h_t = Math.tanh(a_t);
+      const y_t = sigmoid(V * h_t);
+
+      seqData.push({
+        t: t,
+        x: x_t,
+        prev_h: prev_h,
+        a_t: a_t,
+        h: h_t,
+        y: y_t
+      });
+      prev_h = h_t;
+    }
+
+    const slider = document.getElementById('timeSlider');
+    slider.max = T;
+    slider.value = 0;
+
+    // Render tick labels
+    const ticks = document.getElementById('sliderTicks');
+    let tickHTML = `<span>Init (h₀)</span>`;
+    for (let t = 0; t < T; t++) {
+      tickHTML += `<span>t=${t}</span>`;
+    }
+    ticks.innerHTML = tickHTML;
+
+    jumpTo(0);
+  }
+
+  function onSliderChange(val) {
+    stopAuto();
+    jumpTo(parseInt(val));
+  }
+
+  function stepBy(delta) {
+    stopAuto();
+    const next = Math.min(seqData.length, Math.max(0, currentStep + delta));
+    jumpTo(next);
+  }
+
+  function jumpTo(step) {
+    currentStep = step;
+    document.getElementById('timeSlider').value = step;
+    renderAll();
+  }
+
+  function toggleAuto() {
+    if (autoTimer) {
+      stopAuto();
+      return;
+    }
+    if (currentStep >= seqData.length) {
+      currentStep = 0;
+    }
+    document.getElementById('autoBtn').textContent = 'Playing...';
+    autoTimer = setInterval(() => {
+      if (currentStep < seqData.length) {
+        currentStep++;
+        document.getElementById('timeSlider').value = currentStep;
+        renderAll();
+      } else {
+        stopAuto();
+      }
+    }, 1100);
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    document.getElementById('autoBtn').textContent = 'Auto Play';
+  }
+
+  function highlightCode(lines) {
+    for (let i = 0; i <= 17; i++) {
+      const el = document.getElementById('c' + i);
+      if (el) el.classList.remove('highlight');
+    }
+    lines.forEach(idx => {
+      const el = document.getElementById('c' + idx);
+      if (el) el.classList.add('highlight');
+    });
+  }
+
+  function renderAll() {
+    const T = seqData.length;
+    const U = parseFloat(document.getElementById('wInput').value) || 0.8;
+    const W = parseFloat(document.getElementById('wRec').value) || 0.6;
+    const V = parseFloat(document.getElementById('wOut').value) || 1.2;
+
+    // 1. Render Sequence Cards
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    seqData.forEach((item, idx) => {
+      const stepNum = idx + 1;
+      const isProcessed = stepNum <= currentStep;
+      const isCurrent = stepNum === currentStep;
+      const isPrev = stepNum === currentStep - 1;
+
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      if (isCurrent) card.classList.add('active-current');
+      else if (isPrev) card.classList.add('active-prev');
+      else if (isProcessed) card.classList.add('completed');
+
+      card.innerHTML = `
+        <div class="step-idx">t = ${idx} ${isCurrent ? '●' : (isPrev ? '(prev)' : '')}</div>
+        <div class="badge-row">
+          <span class="val-x">x_${idx} = ${item.x}</span>
+          <span class="val-h">h_${idx} = ${isProcessed ? item.h.toFixed(2) : '?'}</span>
+          <span class="val-y">y_${idx} = ${isProcessed ? item.y.toFixed(2) : '?'}</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    // 2. Update Diagram & Text
+    if (currentStep === 0) {
+      document.getElementById('sliderLabel').textContent = `Step 0 / ${T} (Initialization: prev_hidden = 0.00)`;
+      document.getElementById('cellStepTag').textContent = `Before Loop (Init)`;
+      document.getElementById('svgPrevH').textContent = `0.00`;
+      document.getElementById('svgXt').textContent = `x = -`;
+      document.getElementById('svgHt').textContent = `0.00`;
+      document.getElementById('svgYt').textContent = `y = -`;
+
+      document.getElementById('mathFormulaBox').innerHTML = `
+        <strong>Initialization:</strong><br>
+        • History lists <code>neuron['outputs']</code> cleared.<br>
+        • <code>prev_hidden</code> set to <strong>0.00</strong> so $t=0$ starts with a clean slate.
+      `;
+
+      highlightCode([1, 2, 3]);
+      document.getElementById('statusBar').textContent =
+        `[Step 0/${T}] Ready: History lists reset and prev_hidden initialized to 0.00.`;
+    } else {
+      const d = seqData[currentStep - 1];
+      document.getElementById('sliderLabel').textContent =
+        `Step ${currentStep} / ${T} (Processing Time Step t = ${d.t})`;
+      document.getElementById('cellStepTag').textContent = `Time Step t = ${d.t}`;
+
+      document.getElementById('svgPrevH').textContent = d.prev_h.toFixed(2);
+      document.getElementById('svgXt').textContent = `x=${d.x}`;
+      document.getElementById('svgHt').textContent = d.h.toFixed(2);
+      document.getElementById('svgYt').textContent = d.y.toFixed(2);
+
+      document.getElementById('mathFormulaBox').innerHTML = `
+        <strong>Time Step t = ${d.t}:</strong><br>
+        1. $a_{${d.t}} = (${U} \\times ${d.x}) + (${W} \\times ${d.prev_h.toFixed(2)}) = $ <strong>${d.a_t.toFixed(3)}</strong><br>
+        2. $h_{${d.t}} = \\tanh(${d.a_t.toFixed(3)}) = $ <strong style="color:#60a5fa">${d.h.toFixed(3)}</strong><br>
+        3. $y_{${d.t}} = \\text{sigmoid}(${V} \\times ${d.h.toFixed(3)}) = $ <strong style="color:#f97316">${d.y.toFixed(3)}</strong>
+      `;
+
+      highlightCode([5, 6, 8, 9, 10, 13, 14, 17]);
+      document.getElementById('statusBar').textContent =
+        `[Step ${currentStep}/${T}] t=${d.t}: Input x_${d.t}=${d.x} + prev_hidden (${d.prev_h.toFixed(2)}) → h_${d.t}=${d.h.toFixed(2)}, y_${d.t}=${d.y.toFixed(2)}`;
+    }
+  }
+
+  // Initialize on load
+  window.onload = generateAndReset;
+</script>
+
+</body>
+</html>

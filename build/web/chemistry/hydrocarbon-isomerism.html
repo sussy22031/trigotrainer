@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hydrocarbon Isomerism | Chemistry Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/chemistry.css">
+  <link rel="stylesheet" href="../css/hydrocarbon-isomerism.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark chemistry-mark">C</span><span>chemistry practice</span></a><span class="session">organic / isomerism</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow chemistry-eyebrow">Organic chemistry / structural &amp; stereoisomers</p><h1>Classify the isomer pair.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <section class="trainer chemistry-trainer" aria-label="Hydrocarbon isomerism practice">
+        <div class="trainer-top"><span class="status"><span class="status-dot"></span> procedural isomer drill</span><span id="round-label">round 01</span></div>
+        <div class="isomer-controls">
+          <fieldset class="isomer-filter-group">
+            <legend>Isomerism pools</legend>
+            <div class="isomer-checkbox-row">
+              <label><input type="checkbox" value="chain" checked> Chain (skeletal)</label>
+              <label><input type="checkbox" value="position" checked> Position</label>
+              <label><input type="checkbox" value="functional" checked> Functional (ring–chain)</label>
+              <label><input type="checkbox" value="geometric" checked> Geometric (cis/trans)</label>
+            </div>
+          </fieldset>
+          <fieldset class="isomer-range-group">
+            <legend>Carbon count (C4–C24)</legend>
+            <div class="isomer-range-inputs">
+              <label for="min-carbons">Min C
+                <input id="min-carbons" type="number" min="4" max="24" value="4" required>
+              </label>
+              <label for="max-carbons">Max C
+                <input id="max-carbons" type="number" min="4" max="24" value="12" required>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="prompt-area chemistry-prompt isomer-prompt">
+          <p class="prompt-label">Both hydrocarbons share the molecular formula <strong id="shared-formula" class="shared-formula"></strong></p>
+          <div class="isomer-pair-grid">
+            <article class="isomer-card" aria-label="Compound A">
+              <span class="isomer-badge">Compound A</span>
+              <svg id="isomer-svg-a" class="isomer-svg" viewBox="0 0 320 155" role="img" aria-label="Structure of compound A"></svg>
+              <strong id="isomer-name-a" class="isomer-name"></strong>
+              <code id="isomer-condensed-a" class="isomer-condensed"></code>
+            </article>
+            <article class="isomer-card" aria-label="Compound B">
+              <span class="isomer-badge">Compound B</span>
+              <svg id="isomer-svg-b" class="isomer-svg" viewBox="0 0 320 155" role="img" aria-label="Structure of compound B"></svg>
+              <strong id="isomer-name-b" class="isomer-name"></strong>
+              <code id="isomer-condensed-b" class="isomer-condensed"></code>
+            </article>
+          </div>
+          <p class="question-note" id="question-note">What type of isomerism relates Compound A and Compound B?</p>
+          <div class="chemistry-answers isomer-answers" id="isomer-choices" role="group" aria-label="Isomerism types">
+            <button type="button" class="chemistry-answer" data-type="chain"><span class="choice-number">1</span><span>Chain (skeletal) isomerism</span></button>
+            <button type="button" class="chemistry-answer" data-type="position"><span class="choice-number">2</span><span>Position isomerism</span></button>
+            <button type="button" class="chemistry-answer" data-type="functional"><span class="choice-number">3</span><span>Functional group (ring–chain)</span></button>
+            <button type="button" class="chemistry-answer" data-type="geometric"><span class="choice-number">4</span><span>Geometric (cis/trans or E/Z)</span></button>
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <button id="skip-question" class="small-button isomer-skip" type="button">Skip <kbd>Q</kbd></button>
+        </div>
+        <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+      </section>
+      <section class="isomer-reference">
+        <p class="eyebrow chemistry-eyebrow">Quick reference</p>
+        <h2>How to distinguish hydrocarbon isomers</h2>
+        <div class="isomer-ref-grid">
+          <div><h3>1. Chain (Skeletal)</h3><p>Different longest carbon chain or branching pattern (e.g., <em>octane</em> vs. <em>2-methylheptane</em> or <em>2,2-dimethylhexane</em>).</p></div>
+          <div><h3>2. Position</h3><p>Same main carbon chain and unsaturation type, but the double bond, triple bond, or substituent sits at a different locant (e.g., <em>hept-1-ene</em> vs. <em>hept-3-ene</em>, or <em>2-methylhexane</em> vs. <em>3-methylhexane</em>).</p></div>
+          <div><h3>3. Functional (Ring–Chain)</h3><p>Different homologous series / ring vs. open chain with the same formula (e.g., <em>hex-1-ene</em> vs. <em>cyclohexane</em>, or <em>pent-1-yne</em> vs. <em>penta-1,3-diene</em> / <em>cyclopentene</em>).</p></div>
+          <div><h3>4. Geometric (Cis/Trans)</h3><p>Identical connectivity and numbering, but different 3D spatial arrangement across a C=C double bond or ring (e.g., <em>cis-hex-3-ene</em> vs. <em>trans-hex-3-ene</em>).</p></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>procedural hydrocarbon randomizer (C4–C24)</span><span>press 1–4 to classify · Q to skip</span></footer>
+  </div>
+  <script type="module" src="../js/hydrocarbon-isomerism.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>

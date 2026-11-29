@@ -1,0 +1,8 @@
+.trig-question{min-height:125px;font-size:clamp(21px,3.1vw,32px)}
+.trig-settings{margin-bottom:14px}
+.trig-cak-ui{margin-bottom:19px}
+.trig-w-range{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trig-w-range>label{display:grid}
+.trig-w-range input[type="number"]{min-height:34px}
+.trig-reference{margin-top:22px}
+@media(max-width:620px){.trig-question{font-size:21px}.trig-w-range{max-width:none}}

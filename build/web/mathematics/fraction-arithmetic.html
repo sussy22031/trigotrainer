@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraction Arithmetic | Mathematics Practice</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/math-drills.css">
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="../index.html"><span class="brand-mark">÷</span><span>mathematics practice</span></a><span class="session">arithmetic / fractions</span></header>
+    <main class="view">
+      <div class="game-header"><div><p class="eyebrow">Arithmetic / rational numbers</p><h1>Make fractions fast.</h1></div><a class="back-button" href="../index.html">← Menu</a></div>
+      <nav class="math-nav" aria-label="More mathematics practice">
+        <a href="binomial-expansion.html">Binomial expansion</a>
+        <a href="ncr-memorisation.html">nCr memorisation</a>
+        <a aria-current="page" href="fraction-arithmetic.html">Fraction arithmetic</a>
+        <a href="trig-substitution.html">Trig substitution</a>
+      </nav>
+      <div class="math-drill-layout">
+        <section class="trainer math-trainer fraction-trainer" aria-label="Fraction addition and subtraction">
+          <div class="trainer-top"><span class="status"><span class="status-dot"></span> 150 ms answer delay</span><span id="round-label">round 01</span></div>
+          <div class="math-content">
+            <p class="prompt-label">Add or subtract. Give an exact fraction or a decimal.</p>
+            <div class="math-question" id="math-question" aria-live="polite"></div>
+            <form id="answer-form" class="math-answer-form">
+              <label class="visually-hidden" for="answer-entry">Answer as a fraction or number</label>
+              <input id="answer-entry" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. -7/4 or -1.75" required>
+              <button class="answer-submit" type="submit">Check <kbd>Enter</kbd></button>
+              <button class="small-button" id="skip-question" type="button">Skip <kbd>Q</kbd></button>
+            </form>
+            <div class="math-feedback" id="math-feedback" aria-live="polite"></div>
+          </div>
+          <div class="stats"><div class="stat"><span class="stat-value" id="score">0</span><span class="stat-name">correct</span></div><div class="stat"><span class="stat-value" id="streak">0</span><span class="stat-name">streak</span></div><div class="stat"><span class="stat-value" id="accuracy">0%</span><span class="stat-name">accuracy</span></div></div>
+        </section>
+      </div>
+    </main>
+    <footer><span>signed fractions / addition and subtraction</span><span>answers accept reduced fractions or decimals</span></footer>
+  </div>
+  <script src="../js/fraction-arithmetic.js"></script>
+  <script type="module" src="../js/racing-mode.js"></script>
+</body>
+</html>
