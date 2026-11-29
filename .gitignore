@@ -1,6 +1,6 @@
 output.txt
 node_modules/
 build/*
-# !build/android/
+!build/android/
 # !build/ios/
 README.md

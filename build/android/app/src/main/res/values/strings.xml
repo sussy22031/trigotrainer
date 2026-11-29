@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TrigoTrainer</string>
+    <string name="title_activity_main">TrigoTrainer</string>
+    <string name="package_name">com.trigotrainer.app</string>
+    <string name="custom_url_scheme">com.trigotrainer.app</string>
+</resources>
