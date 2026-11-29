@@ -1,0 +1,39 @@
+{
+  "name": "trigotrainer",
+  "version": "1.0.0",
+  "description": "The skeletal-naming trainer normalizes its question bank to a common shape:",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "mobile:sync": "npm run build && cap sync",
+    "android:sync": "npm run build && cap sync android",
+    "ios:sync": "npm run build && cap sync ios",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sussy22031/trigotrainer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/sussy22031/trigotrainer/issues"
+  },
+  "homepage": "https://github.com/sussy22031/trigotrainer#readme",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

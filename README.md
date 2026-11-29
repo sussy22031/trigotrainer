@@ -28,6 +28,8 @@ The trig-composition drill generates `shiftsct(shiftsct⁻¹(Cak))` expressions 
 
 The polymer naming drill has 20 monomer/polymer pairs in each answer direction; those question sets are available in the skeletal-naming taxonomy and on the focused polymer page. Question-based practice pages share the optional Speedrun panel implemented in `js/racing-mode.js`.
 
+The chemistry section includes a React periodic-table memorisation drill for all 118 elements. Set an atomic-number range, practise element names or atomic numbers, and optionally use the shared Speedrun widget. Vite outputs to `build/web/`; Capacitor's Android and iOS projects are in `build/android/` and `build/ios/`. See [build_instruction.md](build_instruction.md) for setup and native build requirements.
+
 ## Page organization
 
 The root `index.html` is the practice menu. Subject pages are grouped under `mathematics/`, `chemistry/`, `physics/`, `language/`, `computer-science/graphics/`, and `machine-learning/rnnvis/`. Matrix multiplication's hub and method pages live together in `mathematics/matrix-multiplication/`.

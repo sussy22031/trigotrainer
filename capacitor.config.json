@@ -1,0 +1,11 @@
+{
+  "appId": "com.trigotrainer.app",
+  "appName": "TrigoTrainer",
+  "webDir": "build/web",
+  "android": {
+    "path": "build/android"
+  },
+  "ios": {
+    "path": "build/ios"
+  }
+}

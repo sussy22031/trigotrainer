@@ -1,0 +1,24 @@
+.chemistry-eyebrow{color:var(--aqua)}
+.periodic-layout{grid-template-columns:minmax(0,1fr) 285px}
+.periodic-trainer{border-top:2px solid var(--aqua)}
+.element-settings{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;align-items:end;margin-bottom:26px;text-align:left}
+.element-settings .mode-picker,.element-settings .ncr-number-setting{display:grid;gap:8px;margin:0;color:var(--muted);font:11px 'DM Mono',monospace;text-transform:uppercase}
+.element-settings .mode-picker{justify-content:stretch}
+.element-settings select,.element-settings input{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--paper-light);color:var(--ink);font:12px 'DM Mono',monospace}
+.element-settings select:focus,.element-settings input:focus{border-color:var(--aqua);outline:none}
+.periodic-question{grid-template-columns:1fr;gap:12px;min-height:150px;margin-bottom:20px}
+.element-symbol-hint{color:var(--aqua);font-size:clamp(35px,6vw,58px)}
+.periodic-feedback{min-height:26px}
+.range-error{margin:0 0 10px;color:var(--coral);font:12px/1.5 'DM Mono',monospace}
+.range-summary{margin:0;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.math-answer-form button:disabled{cursor:not-allowed;opacity:.5}
+.element-reference{margin-top:38px;border:1px solid var(--line);background:var(--paper)}
+.element-reference summary{display:flex;justify-content:space-between;gap:14px;padding:17px 20px;color:var(--ink);cursor:pointer;font:12px 'DM Mono',monospace;letter-spacing:.04em}
+.element-reference summary span{color:var(--muted);font-size:10px}
+.element-reference-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;padding:0 14px 14px}
+.element-reference-card{position:relative;display:grid;min-height:83px;align-content:center;justify-items:center;gap:3px;border:1px solid var(--line);background:var(--paper-light);color:var(--muted);font-size:10px;text-align:center}
+.element-reference-card strong{color:var(--aqua);font:500 23px 'DM Mono',monospace}
+.reference-number{position:absolute;top:6px;left:7px;color:var(--muted);font:9px 'DM Mono',monospace}
+.periodic-shell footer{margin-top:32px}
+@media(max-width:820px){.periodic-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.element-settings{grid-template-columns:1fr 1fr}.element-settings .mode-picker{grid-column:1/-1}.element-reference summary{padding:15px 13px}.element-reference-grid{grid-template-columns:repeat(auto-fill,minmax(83px,1fr));padding:0 10px 10px}}
